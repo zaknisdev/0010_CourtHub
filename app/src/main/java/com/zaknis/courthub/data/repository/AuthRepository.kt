@@ -1,0 +1,86 @@
+package com.zaknis.courthub.data.repository
+
+import com.zaknis.courthub.data.local.TokenStore
+import com.zaknis.courthub.data.local.UserSummary
+import com.zaknis.courthub.data.remote.ApiService
+import com.zaknis.courthub.data.remote.dto.ApiResponse
+import com.zaknis.courthub.data.remote.dto.ChangePasswordRequest
+import com.zaknis.courthub.data.remote.dto.LoginDto
+import com.zaknis.courthub.data.remote.dto.LoginRequest
+import com.zaknis.courthub.data.remote.dto.RegisterRequest
+import com.zaknis.courthub.data.remote.dto.UserDto
+import com.zaknis.courthub.util.Resource
+import com.zaknis.courthub.util.safeApiCall
+import com.zaknis.courthub.util.safeApiCallNoData
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
+
+class AuthRepository(
+    private val api: ApiService,
+    private val tokenStore: TokenStore,
+) {
+    val isLoggedIn: Flow<Boolean> = tokenStore.refreshToken.map { it != null }
+
+    val currentUser: Flow<UserSummary?> = tokenStore.user
+
+    suspend fun login(email: String, password: String): Resource<UserDto> {
+        val result = safeApiCall {
+            val response = api.login(LoginRequest(email.trim(), password))
+            // Diubah di dalam safeApiCall supaya respons yang tidak lengkap menjadi Resource.Error.
+            ApiResponse(response.success, response.message, response.data?.toSession())
+        }
+        return when (result) {
+            is Resource.Success -> {
+                val session = result.data
+                tokenStore.save(session.accessToken, session.refreshToken, session.summary)
+                Resource.Success(session.user, result.message)
+            }
+            is Resource.Error -> result
+        }
+    }
+
+    suspend fun register(request: RegisterRequest): Resource<UserDto> =
+        safeApiCall { api.register(request) }
+
+    suspend fun me(): Resource<UserDto> = safeApiCall { api.me() }
+
+    /** Token lokal SELALU dihapus, walaupun API gagal atau coroutine dibatalkan. */
+    suspend fun logout(): Resource<Unit> =
+        try {
+            safeApiCallNoData { api.logout() }
+        } finally {
+            withContext(NonCancellable) { tokenStore.clear() }
+        }
+
+    suspend fun changePassword(
+        passwordLama: String,
+        passwordBaru: String,
+        konfirmasiPassword: String,
+    ): Resource<Unit> {
+        val request = ChangePasswordRequest(passwordLama, passwordBaru, konfirmasiPassword)
+        val result = safeApiCallNoData { api.changePassword(request) }
+        if (result is Resource.Success) tokenStore.markPasswordChanged()
+        return result
+    }
+
+    private class Session(
+        val accessToken: String,
+        val refreshToken: String,
+        val user: UserDto,
+        val summary: UserSummary,
+    )
+
+    /** null kalau respons login tidak lengkap. */
+    private fun LoginDto.toSession(): Session? {
+        return Session(
+            accessToken = accessToken ?: return null,
+            refreshToken = refreshToken ?: return null,
+            user = user ?: return null,
+            summary = user.toSummary(),
+        )
+    }
+
+    private fun UserDto.toSummary() = UserSummary(id, nama, role, status, harusGantiPassword)
+}

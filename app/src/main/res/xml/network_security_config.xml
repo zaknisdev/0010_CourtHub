@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Server CourtHub berjalan di jaringan lokal tanpa HTTPS dan alamatnya bisa diganti pengguna,
+    jadi cleartext HTTP diizinkan untuk semua host.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>
