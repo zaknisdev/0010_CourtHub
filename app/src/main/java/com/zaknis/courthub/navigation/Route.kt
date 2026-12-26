@@ -77,6 +77,22 @@ sealed class Route(val pattern: String) {
         fun create(id: Int) = "match_score/$id"
     }
 
+    data object MatchStats : Route("match_stats/{matchId}") {
+        const val ARG_ID = "matchId"
+        fun create(matchId: Int) = "match_stats/$matchId"
+    }
+
+    /** Leaderboard untuk semua peran; daftar dan pencarian pemain hanya untuk Pengurus. */
+    data object StatHub : Route("stat_hub")
+
+    data object PlayerStats : Route("player_stats/{userId}") {
+        const val ARG_ID = "userId"
+        fun create(userId: Int) = "player_stats/$userId"
+    }
+
+    /** Statistik milik user yang login. */
+    data object MyStats : Route("my_stats")
+
     data object Login : Route("login?pesan={pesan}") {
         const val ARG_PESAN = "pesan"
         fun create(pesan: String? = null) =
@@ -88,13 +104,9 @@ sealed class Route(val pattern: String) {
         fun create(wajib: Boolean) = "ganti_password?wajib=$wajib"
     }
 
-    data object SegeraHadir : Route("segera_hadir/{judul}?tahap={tahap}") {
+    data object SegeraHadir : Route("segera_hadir/{judul}") {
         const val ARG_JUDUL = "judul"
-        const val ARG_TAHAP = "tahap"
-
-        /** @param tahap tahap pengerjaan yang akan mengisi layar ini, mis. "H9". */
-        fun create(judul: String, tahap: String? = null) =
-            "segera_hadir/${Uri.encode(judul)}" + if (tahap == null) "" else "?tahap=$tahap"
+        fun create(judul: String) = "segera_hadir/${Uri.encode(judul)}"
     }
 
     companion object {

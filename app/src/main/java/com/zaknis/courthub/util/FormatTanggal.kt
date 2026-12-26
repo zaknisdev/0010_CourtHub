@@ -46,6 +46,9 @@ fun parseWaktuWib(iso: String): LocalDateTime =
 /** "16:00", format yang dipakai backend. */
 fun LocalTime.toApi(): String = format(JAM_API)
 
+/** Selalu satu desimal: 12.53 → "12,5", 12.0 → "12,0" */
+fun formatAngka(nilai: Double): String = "%.1f".format(LOCALE_INDONESIA, nilai)
+
 /** 85.7 → "85,7%", 80.0 → "80%" */
 fun formatPersen(nilai: Double): String =
-    if (nilai % 1.0 == 0.0) "${nilai.toInt()}%" else "%.1f%%".format(LOCALE_INDONESIA, nilai)
+    if (nilai % 1.0 == 0.0) "${nilai.toInt()}%" else "${formatAngka(nilai)}%"

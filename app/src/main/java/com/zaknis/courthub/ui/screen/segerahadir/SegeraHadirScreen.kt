@@ -13,13 +13,10 @@ import com.zaknis.courthub.ui.component.BackTopBar
 
 /** Pengganti sementara untuk fitur yang belum dibuat. */
 @Composable
-fun SegeraHadirScreen(judul: String, tahap: String?, onBack: () -> Unit) {
+fun SegeraHadirScreen(judul: String, onBack: () -> Unit) {
     Scaffold(topBar = { BackTopBar(judul, onBack) }) { innerPadding ->
         Box(Modifier.fillMaxSize().padding(innerPadding), Alignment.Center) {
-            Text(
-                if (tahap == null) "Segera hadir" else "Segera hadir ($tahap)",
-                style = MaterialTheme.typography.headlineSmall,
-            )
+            Text("Segera hadir", style = MaterialTheme.typography.headlineSmall)
         }
     }
 }

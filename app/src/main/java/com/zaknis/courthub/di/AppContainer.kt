@@ -16,6 +16,7 @@ import com.zaknis.courthub.data.repository.MemberRepository
 import com.zaknis.courthub.data.repository.ProfileRepository
 import com.zaknis.courthub.data.repository.ScheduleRepository
 import com.zaknis.courthub.data.repository.SettingsRepository
+import com.zaknis.courthub.data.repository.StatRepository
 import com.zaknis.courthub.util.FotoProcessor
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -69,6 +70,7 @@ class AppContainer(context: Context) {
     val scheduleRepository = ScheduleRepository(api, authRepository)
     val attendanceRepository = AttendanceRepository(api, authRepository)
     val matchRepository = MatchRepository(api, authRepository)
+    val statRepository = StatRepository(api, authRepository)
     val settingsRepository = SettingsRepository(api, settingsStore)
     val fotoProcessor = FotoProcessor(context)
 

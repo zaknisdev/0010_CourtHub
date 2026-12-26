@@ -15,6 +15,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.navigation.NavController
 import androidx.navigation.NavHostController
@@ -51,6 +52,9 @@ import com.zaknis.courthub.ui.screen.schedule.ScheduleScreen
 import com.zaknis.courthub.ui.screen.segerahadir.SegeraHadirScreen
 import com.zaknis.courthub.ui.screen.splash.SplashResult
 import com.zaknis.courthub.ui.screen.splash.SplashScreen
+import com.zaknis.courthub.ui.screen.stat.PlayerStatScreen
+import com.zaknis.courthub.ui.screen.stat.StatHubScreen
+import com.zaknis.courthub.ui.screen.stat.StatInputScreen
 import kotlinx.coroutines.launch
 
 private const val MSG_SESI_BERAKHIR = "Sesi berakhir, silakan login ulang"
@@ -63,6 +67,7 @@ private val LAYAR_DENGAN_TOMBOL_BAWAH = setOf(
     Route.AttendanceSession.pattern,
     Route.MatchList.pattern,
     Route.MatchRoster.pattern,
+    Route.MatchStats.pattern,
 )
 
 @Composable
@@ -171,6 +176,9 @@ fun AppNavHost(
                         onPertandingan = dropUnlessResumed {
                             navController.navigate(Route.MatchList.pattern)
                         },
+                        onStatistik = dropUnlessResumed {
+                            navController.navigate(Route.StatHub.pattern)
+                        },
                         onSegeraHadir = { navController.navigateSegeraHadir(it) },
                         onProfil = dropUnlessResumed {
                             navController.navigate(Route.Profil.pattern)
@@ -193,6 +201,12 @@ fun AppNavHost(
                         },
                         onPertandingan = dropUnlessResumed {
                             navController.navigate(Route.MatchList.pattern)
+                        },
+                        onStatistik = dropUnlessResumed {
+                            navController.navigate(Route.MyStats.pattern)
+                        },
+                        onLeaderboard = dropUnlessResumed {
+                            navController.navigate(Route.StatHub.pattern)
                         },
                         onSegeraHadir = { navController.navigateSegeraHadir(it) },
                         onProfil = dropUnlessResumed {
@@ -407,7 +421,7 @@ fun AppNavHost(
                             navController.navigate(Route.MatchScore.create(id))
                         },
                         onStatistik = dropUnlessResumed {
-                            navController.navigateSegeraHadir("Input Statistik", tahap = "H9")
+                            navController.navigate(Route.MatchStats.create(id))
                         },
                         onDihapus = { pesan ->
                             navController.popBackStack()
@@ -476,17 +490,63 @@ fun AppNavHost(
                 }
             }
             composable(
-                Route.SegeraHadir.pattern,
+                Route.MatchStats.pattern,
                 arguments = listOf(
-                    navArgument(Route.SegeraHadir.ARG_TAHAP) {
-                        type = NavType.StringType
-                        nullable = true
-                    }
+                    navArgument(Route.MatchStats.ARG_ID) { type = NavType.IntType }
                 ),
-            ) { entry ->
+            ) {
+                Guard(Role.PENGURUS) {
+                    StatInputScreen(
+                        onBack = dropUnlessResumed { navController.popBackStack() },
+                        onPesan = ::showActionMessage,
+                    )
+                }
+            }
+            composable(Route.StatHub.pattern) {
+                Guard {
+                    val user by container.authRepository.currentUser
+                        .collectAsStateWithLifecycle(initialValue = null)
+                    StatHubScreen(
+                        onBack = dropUnlessResumed { navController.popBackStack() },
+                        // Anggota hanya bisa menekan namanya sendiri.
+                        onPemain = { id ->
+                            val route = if (user?.role == Role.PENGURUS) {
+                                Route.PlayerStats.create(id)
+                            } else {
+                                Route.MyStats.pattern
+                            }
+                            navController.navigate(route) { launchSingleTop = true }
+                        },
+                        onPesan = ::showActionMessage,
+                    )
+                }
+            }
+            composable(
+                Route.PlayerStats.pattern,
+                arguments = listOf(
+                    navArgument(Route.PlayerStats.ARG_ID) { type = NavType.IntType }
+                ),
+            ) {
+                Guard(Role.PENGURUS) {
+                    PlayerStatScreen(
+                        isSaya = false,
+                        onBack = dropUnlessResumed { navController.popBackStack() },
+                        onPesan = ::showActionMessage,
+                    )
+                }
+            }
+            composable(Route.MyStats.pattern) {
+                Guard {
+                    PlayerStatScreen(
+                        isSaya = true,
+                        onBack = dropUnlessResumed { navController.popBackStack() },
+                        onPesan = ::showActionMessage,
+                    )
+                }
+            }
+            composable(Route.SegeraHadir.pattern) { entry ->
                 SegeraHadirScreen(
                     judul = entry.arguments?.getString(Route.SegeraHadir.ARG_JUDUL).orEmpty(),
-                    tahap = entry.arguments?.getString(Route.SegeraHadir.ARG_TAHAP),
                     onBack = dropUnlessResumed { navController.popBackStack() },
                 )
             }
@@ -527,6 +587,6 @@ private fun NavController.navigateSesi(id: Int) {
     navigate(Route.AttendanceSession.create(id)) { launchSingleTop = true }
 }
 
-private fun NavController.navigateSegeraHadir(judul: String, tahap: String? = null) {
-    navigate(Route.SegeraHadir.create(judul, tahap)) { launchSingleTop = true }
+private fun NavController.navigateSegeraHadir(judul: String) {
+    navigate(Route.SegeraHadir.create(judul)) { launchSingleTop = true }
 }

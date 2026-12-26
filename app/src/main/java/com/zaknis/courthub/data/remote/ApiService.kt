@@ -9,11 +9,14 @@ import com.zaknis.courthub.data.remote.dto.ChangeRoleRequest
 import com.zaknis.courthub.data.remote.dto.CreatedMemberDto
 import com.zaknis.courthub.data.remote.dto.FotoDto
 import com.zaknis.courthub.data.remote.dto.HealthDto
+import com.zaknis.courthub.data.remote.dto.LeaderboardDto
 import com.zaknis.courthub.data.remote.dto.LoginDto
 import com.zaknis.courthub.data.remote.dto.LoginRequest
 import com.zaknis.courthub.data.remote.dto.MatchDto
 import com.zaknis.courthub.data.remote.dto.MatchPageDto
 import com.zaknis.courthub.data.remote.dto.MatchRequest
+import com.zaknis.courthub.data.remote.dto.MatchStatsDto
+import com.zaknis.courthub.data.remote.dto.MatchStatsRequest
 import com.zaknis.courthub.data.remote.dto.MemberDto
 import com.zaknis.courthub.data.remote.dto.MemberPageDto
 import com.zaknis.courthub.data.remote.dto.MemberRequest
@@ -21,6 +24,8 @@ import com.zaknis.courthub.data.remote.dto.MyAttendanceDto
 import com.zaknis.courthub.data.remote.dto.OpenSessionRequest
 import com.zaknis.courthub.data.remote.dto.OpenedSessionDto
 import com.zaknis.courthub.data.remote.dto.PermissionRequest
+import com.zaknis.courthub.data.remote.dto.PlayerStatsDto
+import com.zaknis.courthub.data.remote.dto.PlayerSummaryPageDto
 import com.zaknis.courthub.data.remote.dto.ProfileRequest
 import com.zaknis.courthub.data.remote.dto.RecapDto
 import com.zaknis.courthub.data.remote.dto.RecordRequest
@@ -29,6 +34,7 @@ import com.zaknis.courthub.data.remote.dto.RegisterRequest
 import com.zaknis.courthub.data.remote.dto.RejectRequest
 import com.zaknis.courthub.data.remote.dto.RingkasanDto
 import com.zaknis.courthub.data.remote.dto.RosterRequest
+import com.zaknis.courthub.data.remote.dto.SavedStatsDto
 import com.zaknis.courthub.data.remote.dto.ScanRequest
 import com.zaknis.courthub.data.remote.dto.ScanResultDto
 import com.zaknis.courthub.data.remote.dto.ScheduleDto
@@ -37,6 +43,8 @@ import com.zaknis.courthub.data.remote.dto.ScheduleRequest
 import com.zaknis.courthub.data.remote.dto.ScoreRequest
 import com.zaknis.courthub.data.remote.dto.SessionDetailDto
 import com.zaknis.courthub.data.remote.dto.SessionPageDto
+import com.zaknis.courthub.data.remote.dto.StatRequest
+import com.zaknis.courthub.data.remote.dto.StatSearchPageDto
 import com.zaknis.courthub.data.remote.dto.TempPasswordDto
 import com.zaknis.courthub.data.remote.dto.TokenPairDto
 import com.zaknis.courthub.data.remote.dto.UserDto
@@ -264,4 +272,51 @@ interface ApiService {
 
     @DELETE("matches/{id}")
     suspend fun deleteMatch(@Path("id") id: Int): ApiResponse<Any>
+
+    @GET("matches/{id}/stats")
+    suspend fun matchStats(@Path("id") matchId: Int): ApiResponse<MatchStatsDto>
+
+    @PUT("matches/{id}/stats")
+    suspend fun saveMatchStats(
+        @Path("id") matchId: Int,
+        @Body body: MatchStatsRequest,
+    ): ApiResponse<SavedStatsDto>
+
+    @PUT("stats/{id}")
+    suspend fun updateStat(@Path("id") id: Int, @Body body: StatRequest): ApiResponse<Any>
+
+    @DELETE("stats/{id}")
+    suspend fun deleteStat(@Path("id") id: Int): ApiResponse<Any>
+
+    @GET("stats/players")
+    suspend fun playerStatsList(
+        @Query("q") q: String?,
+        @Query("posisi") posisi: String?,
+        @Query("page") page: Int,
+        @Query("limit") limit: Int,
+    ): ApiResponse<PlayerSummaryPageDto>
+
+    /** @param n jumlah pertandingan terakhir di `tren`. */
+    @GET("stats/players/{id}")
+    suspend fun playerStats(
+        @Path("id") userId: Int,
+        @Query("n") n: Int,
+    ): ApiResponse<PlayerStatsDto>
+
+    @GET("stats/me")
+    suspend fun myStats(@Query("n") n: Int): ApiResponse<PlayerStatsDto>
+
+    @GET("stats/leaderboard")
+    suspend fun leaderboard(
+        @Query("kategori") kategori: String,
+        @Query("jenis") jenis: String?,
+        @Query("limit") limit: Int,
+    ): ApiResponse<LeaderboardDto>
+
+    @GET("stats/search")
+    suspend fun searchStats(
+        @Query("q") q: String,
+        @Query("page") page: Int,
+        @Query("limit") limit: Int,
+    ): ApiResponse<StatSearchPageDto>
 }

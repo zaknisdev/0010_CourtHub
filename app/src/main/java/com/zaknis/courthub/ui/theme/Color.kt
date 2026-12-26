@@ -34,6 +34,11 @@ val PurpleDeep = Color(0xFF4C1D95)
 val RedPale = Color(0xFFFFDAD6)
 val RedDeep = Color(0xFF8C1D18)
 
+// Medali leaderboard, dipasangkan dengan teks Neutral950
+val MedaliEmas = Color(0xFFF2C94C)
+val MedaliPerak = Color(0xFFC4C9CF)
+val MedaliPerunggu = Color(0xFFD99A6C)
+
 // Batang persentase kehadiran
 val GreenBar = Color(0xFF2E7D32)
 val GreenBarLight = Color(0xFF6CCB7F)

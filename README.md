@@ -7,7 +7,7 @@ Aplikasi Android untuk manajemen UKM Basket: akun pengurus & anggota, jadwal, pr
 - Onboarding saat pertama kali membuka aplikasi
 - Login, pendaftaran anggota, dan ganti password (wajib kalau password diatur ulang Pengurus)
 - Sesi tersimpan: aplikasi langsung membuka Beranda, token diperbarui otomatis, dan kembali ke Login saat sesi berakhir
-- Beranda sesuai peran (Pengurus dan Anggota); menu selain Anggota, Jadwal, Presensi, Pertandingan, dan Profil masih "Segera hadir"
+- Beranda sesuai peran (Pengurus dan Anggota); menu selain Anggota, Jadwal, Presensi, Pertandingan, Statistik, dan Profil masih "Segera hadir"
 - Profil (Pengurus dan Anggota), dibuka dari avatar di Beranda:
   - ubah no HP dan tinggi badan; data lain diatur Pengurus
   - ganti atau hapus foto; foto dari galeri otomatis ditegakkan, dikecilkan (maks 1080 px), dan dikompres sebelum dikirim
@@ -32,6 +32,11 @@ Aplikasi Android untuk manajemen UKM Basket: akun pengurus & anggota, jadwal, pr
   - detail dengan skor per babak dan roster
   - khusus Pengurus: tambah, ubah, batalkan, dan hapus pertandingan
   - khusus Pengurus: atur roster (maksimal 12 pemain aktif) dan isi atau koreksi skor per kuarter, termasuk babak OT kalau seri
+- Statistik pemain:
+  - khusus Pengurus: input box score per pertandingan dengan poin otomatis, validasi langsung, dan pembanding total poin dengan skor tim; ubah dan hapus per pemain
+  - khusus Pengurus: daftar statistik semua pemain serta pencarian nama pemain atau lawan
+  - statistik per pemain: rata-rata, persentase tembakan, EFF, grafik tren 5/10 pertandingan terakhir, dan riwayat per pertandingan (Anggota hanya miliknya sendiri)
+  - leaderboard tim per kategori dengan filter jenis pertandingan
 - Pengaturan alamat server dengan tes koneksi
 - Mode terang dan gelap
 
@@ -79,4 +84,4 @@ Untuk HP fisik:
 | Minggu | Progres |
 | --- | --- |
 | Minggu 1 (15–21 Des) | Setup project, jaringan & token, login/register/ganti password, beranda per role, kelola anggota, profil |
-| Minggu 2 (22–28 Des) | Jadwal latihan: daftar, kalender, detail, dan form tambah/ubah; presensi: sesi QR, scan/kode, izin, koreksi, rekap; pertandingan: daftar & rekor, roster, skor per babak |
+| Minggu 2 (22–28 Des) | Jadwal latihan: daftar, kalender, detail, dan form tambah/ubah; presensi: sesi QR, scan/kode, izin, koreksi, rekap; pertandingan: daftar & rekor, roster, skor per babak; statistik: input box score, rata-rata & grafik tren, leaderboard |
