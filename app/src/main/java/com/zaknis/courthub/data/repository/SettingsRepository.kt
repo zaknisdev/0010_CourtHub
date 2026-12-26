@@ -8,7 +8,7 @@ import com.zaknis.courthub.util.Resource
 import com.zaknis.courthub.util.safeApiCall
 import kotlinx.coroutines.flow.Flow
 
-/** Alamat server (beserta pengecekan koneksinya) dan status onboarding. */
+/** Alamat server (beserta pengecekan koneksinya), status onboarding, dan versi foto. */
 class SettingsRepository(
     private val api: ApiService,
     private val settingsStore: SettingsStore,
@@ -16,6 +16,8 @@ class SettingsRepository(
     val serverUrl: Flow<String> = settingsStore.serverUrl
 
     val onboardingSelesai: Flow<Boolean> = settingsStore.onboardingSelesai
+
+    val fotoDiubahPada: Flow<Long> = settingsStore.fotoDiubahPada
 
     /** @return alamat yang disimpan, atau null kalau tidak valid. */
     suspend fun saveServerUrl(input: String): String? = settingsStore.saveServerUrl(input)

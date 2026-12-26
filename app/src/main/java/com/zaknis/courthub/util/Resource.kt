@@ -14,3 +14,9 @@ sealed class Resource<out T> {
         val fieldErrors: Map<String, String> = emptyMap(),
     ) : Resource<Nothing>()
 }
+
+/** Pesan untuk Snackbar. null untuk 401, karena AppNavHost sudah menampilkan "Sesi berakhir". */
+internal fun Resource<*>.pesanAksi(): String? = when (this) {
+    is Resource.Success -> message
+    is Resource.Error -> message.takeIf { code != 401 }
+}

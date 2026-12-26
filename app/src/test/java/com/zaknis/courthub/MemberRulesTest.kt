@@ -3,12 +3,11 @@ package com.zaknis.courthub
 import com.zaknis.courthub.data.local.Role
 import com.zaknis.courthub.data.remote.dto.MemberDto
 import com.zaknis.courthub.data.remote.dto.MemberStatus
-import com.zaknis.courthub.data.remote.uploadUrl
+import com.zaknis.courthub.ui.component.inisial
 import com.zaknis.courthub.ui.screen.member.MemberAction
 import com.zaknis.courthub.ui.screen.member.MemberField
 import com.zaknis.courthub.ui.screen.member.MemberInput
 import com.zaknis.courthub.ui.screen.member.availableActions
-import com.zaknis.courthub.ui.screen.member.inisial
 import com.zaknis.courthub.util.Resource
 import com.zaknis.courthub.util.toFieldErrors
 import org.junit.Assert.assertEquals
@@ -74,12 +73,9 @@ class MemberRulesTest {
     }
 
     @Test
-    fun `inisial dan url foto`() {
+    fun `inisial`() {
         assertEquals("BS", inisial("budi  santoso putra"))
         assertEquals("A", inisial("Ani"))
-        listOf("foto/a.png", "/uploads/foto/a.png", "uploads\\foto\\a.png").forEach {
-            assertEquals("http://10.0.2.2:3000/uploads/foto/a.png", uploadUrl(it))
-        }
     }
 
     private fun member(role: String = Role.ANGGOTA, status: String = MemberStatus.AKTIF) =
@@ -95,7 +91,7 @@ class MemberRulesTest {
             posisi = null,
             nomorPunggung = null,
             tinggiCm = null,
-            fotoPath = null,
+            fotoUrl = null,
             harusGantiPassword = false,
             createdAt = null,
         )

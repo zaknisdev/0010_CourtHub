@@ -26,9 +26,11 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zaknis.courthub.data.remote.dto.POSISI_BASKET
 import com.zaknis.courthub.ui.component.BackTopBar
 import com.zaknis.courthub.ui.component.ErrorBanner
+import com.zaknis.courthub.ui.component.ErrorState
 import com.zaknis.courthub.ui.component.FormColumn
 import com.zaknis.courthub.ui.component.FormTextField
 import com.zaknis.courthub.ui.component.LoadingButton
+import com.zaknis.courthub.ui.component.LoadingState
 
 @Composable
 fun MemberFormScreen(
@@ -53,13 +55,8 @@ fun MemberFormScreen(
         val loadError = state.loadError
         val fullSize = Modifier.fillMaxSize().padding(innerPadding)
         when {
-            state.isLoading -> LoadingContent(fullSize)
-            loadError != null -> MessageContent(
-                message = loadError,
-                modifier = fullSize,
-                actionLabel = "Coba Lagi",
-                onAction = viewModel::muat,
-            )
+            state.isLoading -> LoadingState(fullSize)
+            loadError != null -> ErrorState(loadError, viewModel::muat, fullSize)
             else -> FormColumn(innerPadding) { MemberFields(state, viewModel) }
         }
     }

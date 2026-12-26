@@ -29,7 +29,7 @@ data class MemberDto(
     @SerializedName("posisi") val posisi: String?,
     @SerializedName("nomor_punggung") val nomorPunggung: Int?,
     @SerializedName("tinggi_cm") val tinggiCm: Int?,
-    @SerializedName("foto_path") val fotoPath: String?,
+    @SerializedName("foto_url") val fotoUrl: String?,
     @SerializedName("harus_ganti_password") val harusGantiPassword: Boolean,
     @SerializedName("created_at") val createdAt: String?,
 )

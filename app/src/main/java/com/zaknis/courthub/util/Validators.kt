@@ -34,6 +34,14 @@ object Validators {
     fun tinggi(value: String): String? =
         optionalNumber(value, 1..999, "Tinggi harus angka 1-999 cm")
 
+    /** Batas untuk profil sendiri lebih ketat daripada form Pengurus, dan tidak boleh kosong. */
+    fun tinggiProfil(value: String): String? =
+        if (value.isBlank()) {
+            "Tinggi badan tidak bisa dikosongkan"
+        } else {
+            optionalNumber(value, 1..250, "Tinggi badan harus angka 1-250 cm")
+        }
+
     fun password(value: String): String? = when {
         value.isBlank() -> "Password wajib diisi"
         value.length < 8 -> "Password minimal 8 karakter"

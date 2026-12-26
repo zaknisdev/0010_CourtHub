@@ -1,0 +1,233 @@
+package com.zaknis.courthub.ui.screen.schedule
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.DateRangePicker
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SelectableDates
+import androidx.compose.material3.Text
+import androidx.compose.material3.TimePicker
+import androidx.compose.material3.TimePickerDialog
+import androidx.compose.material3.rememberDatePickerState
+import androidx.compose.material3.rememberDateRangePickerState
+import androidx.compose.material3.rememberTimePickerState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.zaknis.courthub.R
+import com.zaknis.courthub.data.model.Schedule
+import com.zaknis.courthub.ui.component.LabelBadge
+import com.zaknis.courthub.ui.component.LinkButton
+import com.zaknis.courthub.util.formatJam
+import com.zaknis.courthub.util.formatLengkap
+import com.zaknis.courthub.util.formatRentang
+import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.ZoneOffset
+
+@Composable
+fun TanggalHeader(tanggal: LocalDate, modifier: Modifier = Modifier) {
+    Text(
+        tanggal.formatLengkap(),
+        style = MaterialTheme.typography.titleSmall,
+        color = MaterialTheme.colorScheme.secondary,
+        modifier = modifier.padding(top = 4.dp).semantics { heading() },
+    )
+}
+
+@Composable
+fun ScheduleCard(jadwal: Schedule, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val coretan = if (jadwal.isDibatalkan) TextDecoration.LineThrough else null
+    Card(
+        onClick = onClick,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+        ),
+        modifier = modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    formatJam(jadwal.jamMulai, jadwal.jamSelesai),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    textDecoration = coretan,
+                    modifier = Modifier.weight(1f),
+                )
+                if (jadwal.berulang) {
+                    Icon(
+                        painterResource(R.drawable.ic_repeat),
+                        contentDescription = "Berulang setiap minggu",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(18.dp),
+                    )
+                }
+            }
+            Text(jadwal.lokasi, textDecoration = coretan)
+            jadwal.materi?.let {
+                Text(
+                    it,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textDecoration = coretan,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            ScheduleBadges(jadwal, Modifier.padding(top = 4.dp))
+        }
+    }
+}
+
+/** Tidak menampilkan apa pun kalau jadwal aktif dan belum punya sesi presensi. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun ScheduleBadges(jadwal: Schedule, modifier: Modifier = Modifier) {
+    if (!jadwal.isDibatalkan && !jadwal.punyaSesiPresensi) return
+    FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (jadwal.isDibatalkan) {
+            LabelBadge(
+                "Dibatalkan",
+                MaterialTheme.colorScheme.errorContainer,
+                MaterialTheme.colorScheme.onErrorContainer,
+            )
+        }
+        if (jadwal.punyaSesiPresensi) {
+            LabelBadge(
+                "Ada presensi",
+                MaterialTheme.colorScheme.primaryContainer,
+                MaterialTheme.colorScheme.onPrimaryContainer,
+            )
+        }
+    }
+}
+
+// Pemilih tanggal Material memakai milidetik UTC, bukan zona waktu perangkat.
+private fun LocalDate.toUtcMillis() = atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+
+private fun Long.toUtcDate() = Instant.ofEpochMilli(this).atZone(ZoneOffset.UTC).toLocalDate()
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun RentangTanggalDialog(
+    dari: LocalDate?,
+    sampai: LocalDate?,
+    onDismiss: () -> Unit,
+    onPilih: (dari: LocalDate, sampai: LocalDate) -> Unit,
+) {
+    val state = rememberDateRangePickerState(
+        initialSelectedStartDateMillis = dari?.toUtcMillis(),
+        initialSelectedEndDateMillis = sampai?.toUtcMillis(),
+    )
+    val awal = state.selectedStartDateMillis
+    val akhir = state.selectedEndDateMillis
+    DatePickerDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = {
+            LinkButton(
+                "Terapkan",
+                enabled = awal != null && akhir != null,
+                onClick = {
+                    if (awal != null && akhir != null) onPilih(awal.toUtcDate(), akhir.toUtcDate())
+                },
+            )
+        },
+        dismissButton = { LinkButton("Batal", onClick = onDismiss) },
+    ) {
+        // weight supaya kalender yang panjang tidak mendorong tombol keluar dari dialog.
+        DateRangePicker(
+            state = state,
+            modifier = Modifier.weight(1f),
+            title = {
+                Text("Rentang tanggal", Modifier.padding(start = 24.dp, top = 16.dp, end = 12.dp))
+            },
+            // Judul bawaan terpotong di layar HP karena teks bahasa Indonesianya panjang.
+            headline = {
+                Text(
+                    when {
+                        awal == null -> "Pilih tanggal mulai"
+                        akhir == null -> "Pilih tanggal akhir"
+                        else -> formatRentang(awal.toUtcDate(), akhir.toUtcDate())
+                    },
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.padding(start = 24.dp, end = 12.dp, bottom = 12.dp),
+                )
+            },
+        )
+    }
+}
+
+/** Tanggal sebelum [minimal] tidak bisa dipilih. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun TanggalDialog(
+    tanggal: LocalDate?,
+    minimal: LocalDate,
+    onDismiss: () -> Unit,
+    onPilih: (LocalDate) -> Unit,
+) {
+    val bisaDipilih = remember(minimal) {
+        object : SelectableDates {
+            override fun isSelectableDate(utcTimeMillis: Long) =
+                utcTimeMillis >= minimal.toUtcMillis()
+
+            override fun isSelectableYear(year: Int) = year >= minimal.year
+        }
+    }
+    val state = rememberDatePickerState(
+        initialSelectedDateMillis = tanggal?.toUtcMillis(),
+        selectableDates = bisaDipilih,
+    )
+    val dipilih = state.selectedDateMillis?.toUtcDate()
+    DatePickerDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = {
+            LinkButton(
+                "Pilih",
+                enabled = dipilih != null,
+                onClick = { dipilih?.let(onPilih) },
+            )
+        },
+        dismissButton = { LinkButton("Batal", onClick = onDismiss) },
+    ) { DatePicker(state) }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun JamDialog(
+    judul: String,
+    awal: LocalTime,
+    onDismiss: () -> Unit,
+    onPilih: (LocalTime) -> Unit,
+) {
+    val state = rememberTimePickerState(awal.hour, awal.minute, is24Hour = true)
+    TimePickerDialog(
+        title = { Text(judul, Modifier.padding(bottom = 16.dp)) },
+        onDismissRequest = onDismiss,
+        confirmButton = {
+            LinkButton("Pilih", onClick = { onPilih(LocalTime.of(state.hour, state.minute)) })
+        },
+        dismissButton = { LinkButton("Batal", onClick = onDismiss) },
+    ) { TimePicker(state) }
+}

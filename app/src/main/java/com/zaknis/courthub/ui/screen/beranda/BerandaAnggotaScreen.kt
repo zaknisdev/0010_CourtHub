@@ -3,10 +3,13 @@ package com.zaknis.courthub.ui.screen.beranda
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zaknis.courthub.R
+import com.zaknis.courthub.data.local.Role
 
 @Composable
 fun BerandaAnggotaScreen(
+    onJadwal: () -> Unit,
     onSegeraHadir: (judul: String) -> Unit,
+    onProfil: () -> Unit,
     onGantiPassword: () -> Unit,
     onLoggedOut: () -> Unit,
     viewModel: BerandaViewModel = viewModel(factory = BerandaViewModel.Factory),
@@ -15,15 +18,16 @@ fun BerandaAnggotaScreen(
 
     BerandaContent(
         viewModel = viewModel,
-        labelRole = "Anggota",
+        role = Role.ANGGOTA,
         menu = listOf(
-            segera("Profil", R.drawable.ic_person),
-            segera("Jadwal", R.drawable.ic_event),
+            MenuBeranda("Profil", R.drawable.ic_person, onProfil),
+            MenuBeranda("Jadwal", R.drawable.ic_event, onJadwal),
             segera("Presensi", R.drawable.ic_check_circle),
             segera("Statistik Saya", R.drawable.ic_bar_chart),
             segera("Iuran Saya", R.drawable.ic_credit_card),
             segera("Evaluasi AI", R.drawable.ic_sparkle),
         ),
+        onProfil = onProfil,
         onGantiPassword = onGantiPassword,
         onLoggedOut = onLoggedOut,
     )

@@ -11,14 +11,6 @@ import okhttp3.Response
 data class ServerOverride(val url: String)
 
 /**
- * URL file di folder uploads backend. Host-nya sementara, diganti [HostInterceptor] saat dikirim.
- */
-fun uploadUrl(path: String): String {
-    val relative = path.replace('\\', '/').trimStart('/').removePrefix("uploads/")
-    return SettingsStore.DEFAULT_SERVER_URL.removeSuffix("api/") + "uploads/" + relative
-}
-
-/**
  * Mengganti scheme/host/port setiap request sesuai alamat server terkini,
  * jadi Retrofit tidak perlu dibuat ulang saat alamat diganti.
  */

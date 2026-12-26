@@ -4,6 +4,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -21,6 +22,13 @@ class SettingsStore(private val dataStore: DataStore<Preferences>) {
         dataStore.edit { it[KEY_ONBOARDING_SELESAI] = true }
     }
 
+    /** Waktu terakhir ada foto yang diganti lewat aplikasi ini, 0 = belum pernah. */
+    val fotoDiubahPada: Flow<Long> = dataStore.data.map { it[KEY_FOTO_DIUBAH_PADA] ?: 0L }
+
+    suspend fun tandaiFotoDiubah() {
+        dataStore.edit { it[KEY_FOTO_DIUBAH_PADA] = System.currentTimeMillis() }
+    }
+
     /** @return alamat yang disimpan (sudah dirapikan), atau null kalau [input] bukan alamat valid. */
     suspend fun saveServerUrl(input: String): String? {
         val url = normalizeServerUrl(input) ?: return null
@@ -34,6 +42,7 @@ class SettingsStore(private val dataStore: DataStore<Preferences>) {
 
         private val KEY_SERVER_URL = stringPreferencesKey("server_url")
         private val KEY_ONBOARDING_SELESAI = booleanPreferencesKey("onboarding_selesai")
+        private val KEY_FOTO_DIUBAH_PADA = longPreferencesKey("foto_diubah_pada")
 
         /** "192.168.1.5:3000" → "http://192.168.1.5:3000/api/" (base path backend selalu /api). */
         fun normalizeServerUrl(input: String): String? {

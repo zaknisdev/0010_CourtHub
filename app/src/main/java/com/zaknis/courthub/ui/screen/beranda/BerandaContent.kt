@@ -25,7 +25,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -38,12 +37,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zaknis.courthub.R
+import com.zaknis.courthub.ui.component.AvatarImage
 import com.zaknis.courthub.ui.component.LinkButton
+import com.zaknis.courthub.ui.component.RoleBadge
 import com.zaknis.courthub.ui.component.ServerSettingsDialog
 
 class MenuBeranda(val judul: String, @DrawableRes val icon: Int, val onClick: () -> Unit)
@@ -53,8 +56,9 @@ class MenuBeranda(val judul: String, @DrawableRes val icon: Int, val onClick: ()
 @Composable
 fun BerandaContent(
     viewModel: BerandaViewModel,
-    labelRole: String,
+    role: String,
     menu: List<MenuBeranda>,
+    onProfil: () -> Unit,
     onGantiPassword: () -> Unit,
     onLoggedOut: () -> Unit,
     ringkasan: (@Composable () -> Unit)? = null,
@@ -68,7 +72,14 @@ fun BerandaContent(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Salam(state.nama, labelRole) },
+                title = { Salam(state.nama, role) },
+                navigationIcon = {
+                    IconButton(
+                        onClick = onProfil,
+                        enabled = !state.isLoggingOut,
+                        modifier = Modifier.semantics { contentDescription = "Profil" },
+                    ) { AvatarImage(state.nama, state.fotoUrl, size = 40.dp) }
+                },
                 actions = {
                     MenuAkun(
                         enabled = !state.isLoggingOut,
@@ -119,7 +130,7 @@ fun BerandaContent(
 }
 
 @Composable
-private fun Salam(nama: String, labelRole: String) {
+private fun Salam(nama: String, role: String) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(
             "Halo, $nama",
@@ -128,17 +139,7 @@ private fun Salam(nama: String, labelRole: String) {
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
-        Surface(
-            color = MaterialTheme.colorScheme.primaryContainer,
-            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-            shape = MaterialTheme.shapes.small,
-        ) {
-            Text(
-                labelRole,
-                style = MaterialTheme.typography.labelMedium,
-                modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
-            )
-        }
+        RoleBadge(role)
     }
 }
 

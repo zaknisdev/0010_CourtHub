@@ -14,7 +14,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -42,7 +41,14 @@ import com.zaknis.courthub.data.local.Role
 import com.zaknis.courthub.data.remote.dto.MemberDto
 import com.zaknis.courthub.data.remote.dto.POSISI_BASKET
 import com.zaknis.courthub.ui.component.BackTopBar
+import com.zaknis.courthub.ui.component.ErrorState
+import com.zaknis.courthub.ui.component.FotoEditor
+import com.zaknis.courthub.ui.component.InfoRow
 import com.zaknis.courthub.ui.component.LinkButton
+import com.zaknis.courthub.ui.component.LoadingState
+import com.zaknis.courthub.ui.component.RoleBadge
+import com.zaknis.courthub.ui.component.StatusBadge
+import com.zaknis.courthub.ui.component.labelRole
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -89,17 +95,14 @@ fun MemberDetailScreen(
         },
     ) { innerPadding ->
         Column(Modifier.fillMaxSize().padding(innerPadding)) {
-            if (state.isProcessing) LinearProgressIndicator(Modifier.fillMaxWidth())
+            if (state.isProcessing && !state.isFotoDiproses) {
+                LinearProgressIndicator(Modifier.fillMaxWidth())
+            }
             val error = state.error
             when {
-                member != null -> MemberInfo(member)
-                error != null -> MessageContent(
-                    message = error,
-                    modifier = Modifier.fillMaxSize(),
-                    actionLabel = "Coba Lagi",
-                    onAction = viewModel::muat,
-                )
-                else -> LoadingContent(Modifier.fillMaxSize())
+                member != null -> MemberInfo(member, state, viewModel)
+                error != null -> ErrorState(error, viewModel::muat, Modifier.fillMaxSize())
+                else -> LoadingState(Modifier.fillMaxSize())
             }
         }
     }
@@ -191,7 +194,11 @@ private fun ActionMenu(
 }
 
 @Composable
-private fun MemberInfo(member: MemberDto) {
+private fun MemberInfo(
+    member: MemberDto,
+    state: MemberDetailUiState,
+    viewModel: MemberDetailViewModel,
+) {
     Box(Modifier.fillMaxSize(), Alignment.TopCenter) {
         Column(
             modifier = Modifier
@@ -202,7 +209,14 @@ private fun MemberInfo(member: MemberDto) {
             verticalArrangement = Arrangement.spacedBy(12.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            MemberAvatar(member.nama, member.fotoPath, size = 96.dp)
+            FotoEditor(
+                nama = member.nama,
+                fotoUrl = member.fotoUrl,
+                isProcessing = state.isFotoDiproses,
+                enabled = !state.isProcessing,
+                onPilih = viewModel::gantiFoto,
+                onHapus = viewModel::hapusFoto,
+            )
             Text(
                 member.nama,
                 style = MaterialTheme.typography.headlineSmall,
@@ -210,7 +224,7 @@ private fun MemberInfo(member: MemberDto) {
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 StatusBadge(member.status)
-                if (member.role == Role.PENGURUS) PengurusBadge()
+                if (member.role == Role.PENGURUS) RoleBadge(member.role)
             }
             Column(Modifier.padding(top = 12.dp)) {
                 InfoRow("NIM", member.nim)
@@ -220,7 +234,7 @@ private fun MemberInfo(member: MemberDto) {
                 InfoRow("Posisi", member.posisi?.let(::labelPosisi))
                 InfoRow("Nomor punggung", member.nomorPunggung?.toString())
                 InfoRow("Tinggi", member.tinggiCm?.let { "$it cm" })
-                InfoRow("Peran", if (member.role == Role.PENGURUS) "Pengurus" else "Anggota")
+                InfoRow("Peran", labelRole(member.role))
                 InfoRow("Terdaftar", member.createdAt?.let(::formatTanggal))
                 InfoRow(
                     "Password",
@@ -232,24 +246,6 @@ private fun MemberInfo(member: MemberDto) {
                 )
             }
         }
-    }
-}
-
-@Composable
-private fun InfoRow(label: String, value: String?) {
-    Column {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            Text(
-                label,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.weight(2f),
-            )
-            Text(value ?: "Belum diisi", Modifier.weight(3f))
-        }
-        HorizontalDivider()
     }
 }
 

@@ -51,6 +51,16 @@ class AuthRepository(
         return result
     }
 
+    /**
+     * Untuk endpoint yang dibatasi per peran. 403 berarti role yang tersimpan sudah usang (mis.
+     * baru diturunkan Pengurus lain), jadi data user diambil ulang supaya tampilan dan
+     * SessionGuard mengikuti peran yang baru.
+     */
+    suspend fun <T> cekPeran(result: Resource<T>): Resource<T> {
+        if (result is Resource.Error && result.code == 403) me()
+        return result
+    }
+
     /** Token lokal SELALU dihapus, walaupun API gagal atau coroutine dibatalkan. */
     suspend fun logout(): Resource<Unit> =
         try {
@@ -90,6 +100,7 @@ class AuthRepository(
             summary = user.toSummary(),
         )
     }
-
-    private fun UserDto.toSummary() = UserSummary(id, nama, role, status, harusGantiPassword)
 }
+
+internal fun UserDto.toSummary() =
+    UserSummary(id, nama, role, status, harusGantiPassword, fotoUrl)

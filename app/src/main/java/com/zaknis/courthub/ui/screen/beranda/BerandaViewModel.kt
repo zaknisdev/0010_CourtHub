@@ -16,6 +16,7 @@ import kotlinx.coroutines.launch
 
 data class BerandaUiState(
     val nama: String = "",
+    val fotoUrl: String? = null,
     val isLoggingOut: Boolean = false,
     val isLoggedOut: Boolean = false,
 )
@@ -29,7 +30,7 @@ class BerandaViewModel(private val authRepository: AuthRepository) : ViewModel()
     init {
         viewModelScope.launch {
             authRepository.currentUser.filterNotNull().collect { user ->
-                _uiState.update { it.copy(nama = user.nama) }
+                _uiState.update { it.copy(nama = user.nama, fotoUrl = user.fotoUrl) }
             }
         }
     }

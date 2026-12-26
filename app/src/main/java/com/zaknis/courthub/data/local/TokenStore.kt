@@ -23,6 +23,8 @@ data class UserSummary(
     val role: String,
     val status: String,
     val harusGantiPassword: Boolean,
+    /** Path relatif dari backend, null = tidak ada foto. */
+    val fotoUrl: String? = null,
 )
 
 class TokenStore(private val dataStore: DataStore<Preferences>) {
@@ -41,6 +43,7 @@ class TokenStore(private val dataStore: DataStore<Preferences>) {
                 role = prefs[KEY_USER_ROLE].orEmpty(),
                 status = prefs[KEY_USER_STATUS].orEmpty(),
                 harusGantiPassword = prefs[KEY_USER_HARUS_GANTI_PASSWORD] ?: false,
+                fotoUrl = prefs[KEY_USER_FOTO_URL],
             )
         }
     }.distinctUntilChanged()
@@ -60,12 +63,24 @@ class TokenStore(private val dataStore: DataStore<Preferences>) {
         }
     }
 
+    /** Memperbarui foto, diabaikan kalau [userId] bukan user yang sedang login. */
+    suspend fun updateFoto(userId: Int, fotoUrl: String?) {
+        dataStore.edit {
+            if (it[KEY_USER_ID] == userId) it.putFotoUrl(fotoUrl)
+        }
+    }
+
     private fun MutablePreferences.putUser(user: UserSummary) {
         this[KEY_USER_ID] = user.id
         this[KEY_USER_NAMA] = user.nama
         this[KEY_USER_ROLE] = user.role
         this[KEY_USER_STATUS] = user.status
         this[KEY_USER_HARUS_GANTI_PASSWORD] = user.harusGantiPassword
+        putFotoUrl(user.fotoUrl)
+    }
+
+    private fun MutablePreferences.putFotoUrl(fotoUrl: String?) {
+        if (fotoUrl == null) remove(KEY_USER_FOTO_URL) else this[KEY_USER_FOTO_URL] = fotoUrl
     }
 
     /**
@@ -102,5 +117,6 @@ class TokenStore(private val dataStore: DataStore<Preferences>) {
         val KEY_USER_ROLE = stringPreferencesKey("user_role")
         val KEY_USER_STATUS = stringPreferencesKey("user_status")
         val KEY_USER_HARUS_GANTI_PASSWORD = booleanPreferencesKey("user_harus_ganti_password")
+        val KEY_USER_FOTO_URL = stringPreferencesKey("user_foto_url")
     }
 }

@@ -7,11 +7,20 @@ Aplikasi Android untuk manajemen UKM Basket: akun pengurus & anggota, jadwal, pr
 - Onboarding saat pertama kali membuka aplikasi
 - Login, pendaftaran anggota, dan ganti password (wajib kalau password diatur ulang Pengurus)
 - Sesi tersimpan: aplikasi langsung membuka Beranda, token diperbarui otomatis, dan kembali ke Login saat sesi berakhir
-- Beranda sesuai peran (Pengurus dan Anggota); menu selain Anggota masih "Segera hadir"
+- Beranda sesuai peran (Pengurus dan Anggota); menu selain Anggota, Jadwal, dan Profil masih "Segera hadir"
+- Profil (Pengurus dan Anggota), dibuka dari avatar di Beranda:
+  - ubah no HP dan tinggi badan; data lain diatur Pengurus
+  - ganti atau hapus foto; foto dari galeri otomatis ditegakkan, dikecilkan (maks 1080 px), dan dikompres sebelum dikirim
 - Kelola anggota (khusus Pengurus):
   - daftar dengan pencarian nama/NIM serta filter posisi, status, dan angkatan
   - persetujuan atau penolakan pendaftar baru
   - tambah dan ubah data, nonaktifkan/aktifkan, ganti peran, dan reset password dengan password sementara
+  - ganti atau hapus foto anggota
+- Jadwal latihan (Pengurus dan Anggota):
+  - tampilan daftar per tanggal dengan pencarian lokasi/materi serta filter status dan rentang tanggal
+  - tampilan kalender bulanan dengan penanda tanggal yang punya jadwal
+  - khusus Pengurus: tambah jadwal (tunggal atau berulang 2–12 minggu), ubah, batalkan, dan hapus
+  - jadwal yang sudah punya sesi presensi tidak bisa dihapus atau diganti tanggal dan jamnya
 - Pengaturan alamat server dengan tes koneksi
 - Mode terang dan gelap
 
@@ -20,7 +29,7 @@ Aplikasi Android untuk manajemen UKM Basket: akun pengurus & anggota, jadwal, pr
 - Kotlin, Jetpack Compose, Material 3, Navigation Compose
 - MVVM + Repository, dependency injection manual (`AppContainer`)
 - Retrofit + OkHttp + Gson
-- Coil (foto anggota)
+- Coil (menampilkan foto) dan ExifInterface (orientasi foto)
 - DataStore Preferences (token & pengaturan)
 - Kotlin Coroutines & Flow
 - minSdk 26, targetSdk 36
@@ -57,5 +66,5 @@ Untuk HP fisik:
 
 | Minggu | Progres |
 | --- | --- |
-| Minggu 1 | Setup project, lapisan jaringan, penyimpanan & refresh token otomatis; onboarding, login, daftar, ganti password, dan beranda per peran |
-| Minggu 2 | Kelola anggota: daftar, pencarian & filter, persetujuan pendaftar, detail, form tambah/ubah, dan aksi akun |
+| Minggu 1 (15–21 Des) | Setup project, jaringan & token, login/register/ganti password, beranda per role, kelola anggota, profil |
+| Minggu 2 (22–28 Des) | Jadwal latihan: daftar, kalender, detail, dan form tambah/ubah |

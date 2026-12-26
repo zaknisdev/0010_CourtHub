@@ -11,7 +11,10 @@ import com.zaknis.courthub.data.remote.HostInterceptor
 import com.zaknis.courthub.data.remote.TokenAuthenticator
 import com.zaknis.courthub.data.repository.AuthRepository
 import com.zaknis.courthub.data.repository.MemberRepository
+import com.zaknis.courthub.data.repository.ProfileRepository
+import com.zaknis.courthub.data.repository.ScheduleRepository
 import com.zaknis.courthub.data.repository.SettingsRepository
+import com.zaknis.courthub.util.FotoProcessor
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -58,12 +61,12 @@ class AppContainer(context: Context) {
 
     private val api = createApi(apiClient)
 
-    /** Untuk memuat foto. Tanpa AuthInterceptor karena folder uploads tidak butuh token. */
-    val imageClient = OkHttpClient.Builder().addInterceptor(hostInterceptor).build()
-
     val authRepository = AuthRepository(api, tokenStore)
-    val memberRepository = MemberRepository(api, authRepository)
+    val profileRepository = ProfileRepository(api, tokenStore, settingsStore)
+    val memberRepository = MemberRepository(api, authRepository, profileRepository)
+    val scheduleRepository = ScheduleRepository(api, authRepository)
     val settingsRepository = SettingsRepository(api, settingsStore)
+    val fotoProcessor = FotoProcessor(context)
 
     private fun createApi(client: OkHttpClient): ApiService = Retrofit.Builder()
         // Host sebenarnya diatur HostInterceptor; dari sini hanya path /api/ yang terpakai.

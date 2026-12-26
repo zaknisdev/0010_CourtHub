@@ -59,9 +59,10 @@ dependencies {
     implementation(libs.okhttp)
     implementation(libs.okhttp.logging.interceptor)
 
-    // Foto anggota
+    // Foto profil: menampilkan (Coil) dan membaca orientasi sebelum upload (EXIF)
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)
+    implementation(libs.androidx.exifinterface)
 
     testImplementation(libs.junit)
     testImplementation(libs.okhttp.mockwebserver)

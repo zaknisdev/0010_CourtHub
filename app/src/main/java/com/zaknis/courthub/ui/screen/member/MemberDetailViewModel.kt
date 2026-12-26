@@ -1,5 +1,6 @@
 package com.zaknis.courthub.ui.screen.member
 
+import android.net.Uri
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -8,13 +9,16 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.zaknis.courthub.data.local.Role
+import com.zaknis.courthub.data.remote.dto.FotoDto
 import com.zaknis.courthub.data.remote.dto.MemberDto
 import com.zaknis.courthub.data.remote.dto.MemberStatus
 import com.zaknis.courthub.data.repository.AuthRepository
 import com.zaknis.courthub.data.repository.MemberRepository
 import com.zaknis.courthub.di.appContainer
 import com.zaknis.courthub.navigation.Route
+import com.zaknis.courthub.util.FotoProcessor
 import com.zaknis.courthub.util.Resource
+import com.zaknis.courthub.util.pesanAksi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -48,6 +52,8 @@ data class MemberDetailUiState(
     val actions: List<MemberAction> = emptyList(),
     val error: String? = null,
     val isProcessing: Boolean = false,
+    /** Bagian dari [isProcessing]: yang sedang berjalan adalah ganti atau hapus foto. */
+    val isFotoDiproses: Boolean = false,
     val passwordSementara: String? = null,
     val pesan: String? = null,
 )
@@ -55,6 +61,7 @@ data class MemberDetailUiState(
 class MemberDetailViewModel(
     private val repository: MemberRepository,
     private val authRepository: AuthRepository,
+    private val fotoProcessor: FotoProcessor,
     private val id: Int,
 ) : ViewModel() {
 
@@ -126,6 +133,37 @@ class MemberDetailViewModel(
         muatSetelahAksi(result)
     }
 
+    fun gantiFoto(uri: Uri) = prosesFoto {
+        val jpeg = fotoProcessor.siapkan(uri)
+        if (jpeg == null) {
+            Resource.Error(FotoProcessor.MSG_GAGAL_DIBACA)
+        } else {
+            repository.gantiFoto(id, jpeg)
+        }
+    }
+
+    fun hapusFoto() = prosesFoto { repository.hapusFoto(id) }
+
+    private fun prosesFoto(aksi: suspend () -> Resource<FotoDto>) {
+        if (_uiState.value.isProcessing) return
+        _uiState.update { it.copy(isProcessing = true, isFotoDiproses = true) }
+        viewModelScope.launch {
+            val result = aksi()
+            _uiState.update {
+                it.copy(
+                    isProcessing = false,
+                    isFotoDiproses = false,
+                    member = if (result is Resource.Success) {
+                        it.member?.copy(fotoUrl = result.data.fotoUrl)
+                    } else {
+                        it.member
+                    },
+                    pesan = result.pesanAksi(),
+                )
+            }
+        }
+    }
+
     /** Dilewati kalau jaringan putus, supaya pesan error yang sama tidak muncul dua kali. */
     private fun muatSetelahAksi(result: Resource<*>) {
         if (result !is Resource.Error || result.code != null) muat()
@@ -145,6 +183,7 @@ class MemberDetailViewModel(
                 MemberDetailViewModel(
                     repository = appContainer.memberRepository,
                     authRepository = appContainer.authRepository,
+                    fotoProcessor = appContainer.fotoProcessor,
                     id = checkNotNull(handle[Route.MemberDetail.ARG_ID]),
                 )
             }

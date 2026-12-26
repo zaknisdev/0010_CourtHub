@@ -40,7 +40,7 @@ data class TokenPairDto(
     @SerializedName("refreshToken") val refreshToken: String?,
 )
 
-/** Field nullable di bagian bawah hanya dikirim oleh /auth/me dan /auth/register, tidak oleh login. */
+/** Field mulai dari nim tidak dikirim oleh login, hanya oleh /auth/me, /auth/register, dan /profile. */
 data class UserDto(
     @SerializedName("id") val id: Int,
     @SerializedName("nama") val nama: String,
@@ -48,7 +48,7 @@ data class UserDto(
     @SerializedName("role") val role: String,
     @SerializedName("status") val status: String,
     @SerializedName("harus_ganti_password") val harusGantiPassword: Boolean,
-    @SerializedName("foto_path") val fotoPath: String?,
+    @SerializedName("foto_url") val fotoUrl: String?,
     @SerializedName("nim") val nim: String?,
     @SerializedName("no_hp") val noHp: String?,
     @SerializedName("angkatan") val angkatan: Int?,

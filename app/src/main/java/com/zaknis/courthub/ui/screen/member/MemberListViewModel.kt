@@ -9,7 +9,9 @@ import com.zaknis.courthub.data.remote.dto.MemberDto
 import com.zaknis.courthub.data.remote.dto.MemberStatus
 import com.zaknis.courthub.data.repository.MemberRepository
 import com.zaknis.courthub.di.appContainer
+import com.zaknis.courthub.util.Pemuatan
 import com.zaknis.courthub.util.Resource
+import com.zaknis.courthub.util.pesanAksi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -32,19 +34,6 @@ data class MemberFilter(
     fun isAktif(tab: MemberTab): Boolean =
         q.isNotBlank() || angkatan != null ||
             (tab == MemberTab.ANGGOTA && (posisi != null || status != null))
-}
-
-enum class Pemuatan {
-    /** Daftar dikosongkan dan dimuat dari halaman pertama. */
-    AWAL,
-
-    /** Tarik untuk memuat ulang. */
-    SEGARKAN,
-
-    /** Memuat ulang semua halaman yang sudah terbuka tanpa indikator, posisi scroll tetap. */
-    DIAM,
-
-    HALAMAN_BERIKUTNYA,
 }
 
 data class MemberListUiState(
@@ -256,10 +245,4 @@ class MemberListViewModel(private val repository: MemberRepository) : ViewModel(
             initializer { MemberListViewModel(appContainer.memberRepository) }
         }
     }
-}
-
-/** Pesan untuk Snackbar. null untuk 401, karena AppNavHost sudah menampilkan "Sesi berakhir". */
-internal fun Resource<*>.pesanAksi(): String? = when (this) {
-    is Resource.Success -> message
-    is Resource.Error -> message.takeIf { code != 401 }
 }

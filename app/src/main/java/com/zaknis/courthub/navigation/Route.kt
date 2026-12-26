@@ -12,6 +12,7 @@ sealed class Route(val pattern: String) {
     data object Register : Route("register")
     data object BerandaPengurus : Route("beranda_pengurus")
     data object BerandaAnggota : Route("beranda_anggota")
+    data object Profil : Route("profil")
     data object MemberList : Route("member_list")
 
     data object MemberDetail : Route("member_detail/{id}") {
@@ -24,6 +25,20 @@ sealed class Route(val pattern: String) {
         const val ARG_ID = "id"
         const val ID_BARU = -1
         fun create(id: Int? = null) = if (id == null) "member_form" else "member_form?id=$id"
+    }
+
+    data object Schedule : Route("schedule")
+
+    data object ScheduleDetail : Route("schedule_detail/{id}") {
+        const val ARG_ID = "id"
+        fun create(id: Int) = "schedule_detail/$id"
+    }
+
+    /** Tanpa id = tambah jadwal, dengan id = ubah jadwal. */
+    data object ScheduleForm : Route("schedule_form?id={id}") {
+        const val ARG_ID = "id"
+        const val ID_BARU = -1
+        fun create(id: Int? = null) = if (id == null) "schedule_form" else "schedule_form?id=$id"
     }
 
     data object Login : Route("login?pesan={pesan}") {

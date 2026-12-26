@@ -3,11 +3,13 @@ package com.zaknis.courthub
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import com.google.gson.JsonParser
 import com.zaknis.courthub.data.local.Role
+import com.zaknis.courthub.data.local.SettingsStore
 import com.zaknis.courthub.data.local.TokenStore
 import com.zaknis.courthub.data.local.UserSummary
 import com.zaknis.courthub.data.remote.ApiService
 import com.zaknis.courthub.data.repository.AuthRepository
 import com.zaknis.courthub.data.repository.MemberRepository
+import com.zaknis.courthub.data.repository.ProfileRepository
 import com.zaknis.courthub.ui.screen.member.MemberInput
 import com.zaknis.courthub.util.Resource
 import kotlinx.coroutines.CoroutineScope
@@ -20,6 +22,7 @@ import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -28,7 +31,7 @@ import org.junit.rules.TemporaryFolder
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 
-/** Menguji bentuk request yang dikirim ke endpoint /members. */
+/** Menguji bentuk request yang dikirim ke endpoint /members dan /profile. */
 class MemberRepositoryTest {
 
     @get:Rule
@@ -37,6 +40,8 @@ class MemberRepositoryTest {
     private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
     private val server = MockWebServer()
     private lateinit var tokenStore: TokenStore
+    private lateinit var settingsStore: SettingsStore
+    private lateinit var profileRepository: ProfileRepository
     private lateinit var repository: MemberRepository
 
     @Before
@@ -52,7 +57,14 @@ class MemberRepositoryTest {
             .addConverterFactory(GsonConverterFactory.create())
             .build()
             .create(ApiService::class.java)
-        repository = MemberRepository(api, AuthRepository(api, tokenStore))
+        settingsStore = SettingsStore(
+            PreferenceDataStoreFactory.create(scope = scope) {
+                tmp.root.resolve("settings.preferences_pb")
+            }
+        )
+        profileRepository = ProfileRepository(api, tokenStore, settingsStore)
+        repository =
+            MemberRepository(api, AuthRepository(api, tokenStore), profileRepository)
     }
 
     @After
@@ -122,14 +134,60 @@ class MemberRepositoryTest {
         assertEquals(Role.ANGGOTA, tokenStore.user.first()?.role)
     }
 
+    @Test
+    fun `profil hanya mengirim field yang diubah`() = runBlocking {
+        enqueue(200, MEMBER)
+        profileRepository.ubah(noHp = null, tinggiCm = "180")
+
+        val request = server.takeRequest()
+        assertEquals("PATCH /api/profile", "${request.method} ${request.target}")
+        assertEquals("""{"tinggi_cm":"180"}""", request.body!!.utf8())
+    }
+
+    @Test
+    fun `foto dikirim sebagai multipart dan ringkasan user ikut berubah`() = runBlocking {
+        tokenStore.save("a", "r", UserSummary(7, "Budi", Role.ANGGOTA, "AKTIF", false))
+        enqueue(200, FOTO)
+        profileRepository.gantiFoto("isi".toByteArray())
+
+        val request = server.takeRequest()
+        val body = request.body!!.utf8()
+        assertEquals("POST /api/profile/photo", "${request.method} ${request.target}")
+        assertTrue(body, """name="foto"; filename="foto.jpg"""" in body)
+        assertTrue(body, "Content-Type: image/jpeg" in body)
+        assertEquals("/uploads/profiles/a.jpg", tokenStore.user.first()?.fotoUrl)
+        assertTrue(settingsStore.fotoDiubahPada.first() > 0)
+
+        enqueue(200, """{"foto_path":null,"foto_url":null}""")
+        profileRepository.hapusFoto()
+        assertEquals("DELETE", server.takeRequest().method)
+        assertNull(tokenStore.user.first()?.fotoUrl)
+    }
+
+    @Test
+    fun `foto anggota lain tidak mengubah foto user yang login`() = runBlocking {
+        tokenStore.save("a", "r", UserSummary(1, "Ani", Role.PENGURUS, "AKTIF", false))
+        enqueue(200, FOTO)
+        enqueue(200, FOTO)
+
+        repository.gantiFoto(7, "isi".toByteArray())
+        assertEquals("/api/members/7/photo", server.takeRequest().target)
+        assertNull(tokenStore.user.first()?.fotoUrl)
+
+        repository.gantiFoto(1, "isi".toByteArray())
+        assertEquals("/uploads/profiles/a.jpg", tokenStore.user.first()?.fotoUrl)
+    }
+
     private fun enqueue(code: Int, data: String) =
         server.enqueue(MockResponse(code, body = """{"success":true,"message":"ok","data":$data}"""))
 
     private companion object {
         const val MEMBER = """{"id":7,"nama":"Budi","nim":"20230140010","email":"b@b.c",
             "no_hp":"0812345678","role":"ANGGOTA","status":"AKTIF","angkatan":2023,"posisi":null,
-            "nomor_punggung":null,"tinggi_cm":null,"foto_path":null,"harus_ganti_password":false,
+            "nomor_punggung":null,"tinggi_cm":null,"foto_path":null,"foto_url":null,"harus_ganti_password":false,
             "created_at":"2026-12-15T10:00:00.000Z"}"""
+        const val FOTO =
+            """{"foto_path":"profiles/a.jpg","foto_url":"/uploads/profiles/a.jpg"}"""
         const val PAGE =
             """{"items":[$MEMBER],"pagination":{"page":2,"limit":20,"total":41,"totalPages":3}}"""
     }

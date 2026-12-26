@@ -34,7 +34,11 @@ import com.zaknis.courthub.ui.screen.member.MemberDetailScreen
 import com.zaknis.courthub.ui.screen.member.MemberFormScreen
 import com.zaknis.courthub.ui.screen.member.MemberListScreen
 import com.zaknis.courthub.ui.screen.onboarding.OnboardingScreen
+import com.zaknis.courthub.ui.screen.profil.ProfilScreen
 import com.zaknis.courthub.ui.screen.register.RegisterScreen
+import com.zaknis.courthub.ui.screen.schedule.ScheduleDetailScreen
+import com.zaknis.courthub.ui.screen.schedule.ScheduleFormScreen
+import com.zaknis.courthub.ui.screen.schedule.ScheduleScreen
 import com.zaknis.courthub.ui.screen.segerahadir.SegeraHadirScreen
 import com.zaknis.courthub.ui.screen.splash.SplashResult
 import com.zaknis.courthub.ui.screen.splash.SplashScreen
@@ -42,6 +46,8 @@ import kotlinx.coroutines.launch
 
 private const val MSG_SESI_BERAKHIR = "Sesi berakhir, silakan login ulang"
 private const val MSG_PASSWORD_DIGANTI = "Password berhasil diganti, silakan login kembali"
+
+private val LAYAR_DENGAN_FAB = setOf(Route.MemberList.pattern, Route.Schedule.pattern)
 
 @Composable
 fun AppNavHost(
@@ -140,7 +146,13 @@ fun AppNavHost(
                         onAnggota = dropUnlessResumed {
                             navController.navigate(Route.MemberList.pattern)
                         },
+                        onJadwal = dropUnlessResumed {
+                            navController.navigate(Route.Schedule.pattern)
+                        },
                         onSegeraHadir = { navController.navigateSegeraHadir(it) },
+                        onProfil = dropUnlessResumed {
+                            navController.navigate(Route.Profil.pattern)
+                        },
                         onGantiPassword = {
                             navController.navigate(Route.GantiPassword.create(wajib = false))
                         },
@@ -151,11 +163,28 @@ fun AppNavHost(
             composable(Route.BerandaAnggota.pattern) {
                 Guard {
                     BerandaAnggotaScreen(
+                        onJadwal = dropUnlessResumed {
+                            navController.navigate(Route.Schedule.pattern)
+                        },
                         onSegeraHadir = { navController.navigateSegeraHadir(it) },
+                        onProfil = dropUnlessResumed {
+                            navController.navigate(Route.Profil.pattern)
+                        },
                         onGantiPassword = {
                             navController.navigate(Route.GantiPassword.create(wajib = false))
                         },
                         onLoggedOut = { navController.navigateToLogin() },
+                    )
+                }
+            }
+            composable(Route.Profil.pattern) {
+                Guard {
+                    ProfilScreen(
+                        onBack = dropUnlessResumed { navController.popBackStack() },
+                        onGantiPassword = dropUnlessResumed {
+                            navController.navigate(Route.GantiPassword.create(wajib = false))
+                        },
+                        onPesan = ::showActionMessage,
                     )
                 }
             }
@@ -211,6 +240,63 @@ fun AppNavHost(
                     )
                 }
             }
+            composable(Route.Schedule.pattern) {
+                Guard {
+                    ScheduleScreen(
+                        onBack = dropUnlessResumed { navController.popBackStack() },
+                        onDetail = { id ->
+                            navController.navigate(Route.ScheduleDetail.create(id)) {
+                                launchSingleTop = true
+                            }
+                        },
+                        onTambah = dropUnlessResumed {
+                            navController.navigate(Route.ScheduleForm.create())
+                        },
+                        onPesan = ::showActionMessage,
+                    )
+                }
+            }
+            composable(
+                Route.ScheduleDetail.pattern,
+                arguments = listOf(
+                    navArgument(Route.ScheduleDetail.ARG_ID) { type = NavType.IntType }
+                ),
+            ) { entry ->
+                val id = entry.arguments?.getInt(Route.ScheduleDetail.ARG_ID)
+                Guard {
+                    ScheduleDetailScreen(
+                        onBack = dropUnlessResumed { navController.popBackStack() },
+                        onUbah = dropUnlessResumed {
+                            navController.navigate(Route.ScheduleForm.create(id))
+                        },
+                        onDihapus = { pesan ->
+                            navController.popBackStack()
+                            showActionMessage(pesan)
+                        },
+                        onPesan = ::showActionMessage,
+                    )
+                }
+            }
+            composable(
+                Route.ScheduleForm.pattern,
+                arguments = listOf(
+                    navArgument(Route.ScheduleForm.ARG_ID) {
+                        type = NavType.IntType
+                        defaultValue = Route.ScheduleForm.ID_BARU
+                    }
+                ),
+            ) {
+                Guard(Role.PENGURUS) {
+                    ScheduleFormScreen(
+                        onBack = dropUnlessResumed { navController.popBackStack() },
+                        onSelesai = { pesan ->
+                            navController.popBackStack()
+                            showActionMessage(pesan)
+                        },
+                        onPesan = ::showActionMessage,
+                    )
+                }
+            }
             composable(Route.SegeraHadir.pattern) { entry ->
                 SegeraHadirScreen(
                     judul = entry.arguments?.getString(Route.SegeraHadir.ARG_JUDUL).orEmpty(),
@@ -220,15 +306,15 @@ fun AppNavHost(
         }
 
         val entry by navController.currentBackStackEntryAsState()
-        val isMemberList = entry?.destination?.route == Route.MemberList.pattern
+        val adaFab = entry?.destination?.route in LAYAR_DENGAN_FAB
         SnackbarHost(
             hostState = snackbarHostState,
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .navigationBarsPadding()
                 .imePadding()
-                // Di daftar anggota ada FAB, jadi Snackbar tampil di atasnya.
-                .padding(bottom = if (isMemberList) 80.dp else 0.dp),
+                // Snackbar tampil di atas FAB supaya tidak menutupinya.
+                .padding(bottom = if (adaFab) 80.dp else 0.dp),
         )
     }
 }

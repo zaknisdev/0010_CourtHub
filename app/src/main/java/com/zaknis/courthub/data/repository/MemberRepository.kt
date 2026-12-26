@@ -4,6 +4,7 @@ import com.zaknis.courthub.data.remote.ApiService
 import com.zaknis.courthub.data.remote.dto.ApiResponse
 import com.zaknis.courthub.data.remote.dto.ChangeRoleRequest
 import com.zaknis.courthub.data.remote.dto.CreatedMemberDto
+import com.zaknis.courthub.data.remote.dto.FotoDto
 import com.zaknis.courthub.data.remote.dto.MemberDto
 import com.zaknis.courthub.data.remote.dto.MemberPageDto
 import com.zaknis.courthub.data.remote.dto.MemberRequest
@@ -16,6 +17,7 @@ import com.zaknis.courthub.util.safeApiCall
 class MemberRepository(
     private val api: ApiService,
     private val authRepository: AuthRepository,
+    private val profileRepository: ProfileRepository,
 ) {
     /** Parameter null atau kosong berarti tanpa filter tersebut. */
     suspend fun list(
@@ -52,15 +54,19 @@ class MemberRepository(
     suspend fun resetPassword(id: Int): Resource<TempPasswordDto> =
         call { api.resetMemberPassword(id) }
 
-    /**
-     * 403 berarti role yang tersimpan sudah usang (mis. baru diturunkan Pengurus lain). Data user
-     * diambil ulang supaya SessionGuard memindahkan pengguna ke beranda yang sesuai.
-     */
-    private suspend fun <T : Any> call(block: suspend () -> ApiResponse<T>): Resource<T> {
-        val result = safeApiCall(block)
-        if (result is Resource.Error && result.code == 403) authRepository.me()
+    suspend fun gantiFoto(id: Int, jpeg: ByteArray): Resource<FotoDto> =
+        simpanFoto(id, call { api.uploadMemberPhoto(id, fotoPart(jpeg)) })
+
+    suspend fun hapusFoto(id: Int): Resource<FotoDto> =
+        simpanFoto(id, call { api.deleteMemberPhoto(id) })
+
+    private suspend fun simpanFoto(id: Int, result: Resource<FotoDto>): Resource<FotoDto> {
+        if (result is Resource.Success) profileRepository.onFotoBerubah(id, result.data.fotoUrl)
         return result
     }
+
+    private suspend fun <T : Any> call(block: suspend () -> ApiResponse<T>): Resource<T> =
+        authRepository.cekPeran(safeApiCall(block))
 
     companion object {
         const val PAGE_SIZE = 20

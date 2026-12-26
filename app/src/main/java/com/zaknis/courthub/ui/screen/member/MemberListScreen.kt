@@ -1,6 +1,5 @@
 package com.zaknis.courthub.ui.screen.member
 
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,9 +14,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Badge
 import androidx.compose.material3.Button
@@ -26,10 +22,8 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -40,7 +34,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -48,10 +41,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -63,12 +54,22 @@ import com.zaknis.courthub.data.local.Role
 import com.zaknis.courthub.data.remote.dto.MemberDto
 import com.zaknis.courthub.data.remote.dto.MemberStatus
 import com.zaknis.courthub.data.remote.dto.POSISI_BASKET
+import com.zaknis.courthub.ui.component.AvatarImage
 import com.zaknis.courthub.ui.component.BackTopBar
+import com.zaknis.courthub.ui.component.ChipRow
+import com.zaknis.courthub.ui.component.EmptyState
+import com.zaknis.courthub.ui.component.ErrorState
 import com.zaknis.courthub.ui.component.LinkButton
+import com.zaknis.courthub.ui.component.LoadingState
+import com.zaknis.courthub.ui.component.MuatSaatDekatBawah
+import com.zaknis.courthub.ui.component.RoleBadge
+import com.zaknis.courthub.ui.component.SearchField
+import com.zaknis.courthub.ui.component.SelectChip
+import com.zaknis.courthub.ui.component.StatusBadge
+import com.zaknis.courthub.ui.component.TambahFab
+import com.zaknis.courthub.util.Pemuatan
 import java.time.Year
 
-/** Halaman berikutnya mulai dimuat saat tersisa sekian kartu di bawah layar. */
-private const val JARAK_MUAT = 5
 private const val JUMLAH_PILIHAN_ANGKATAN = 10
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -95,19 +96,7 @@ fun MemberListScreen(
         topBar = { BackTopBar("Anggota", onBack) },
         floatingActionButton = {
             if (state.tab == MemberTab.ANGGOTA) {
-                ExtendedFloatingActionButton(
-                    text = { Text("Tambah Anggota") },
-                    // Teks ExtendedFloatingActionButton diabaikan pembaca layar, jadi label ada di ikon.
-                    icon = {
-                        Icon(
-                            painterResource(R.drawable.ic_add),
-                            contentDescription = "Tambah Anggota",
-                        )
-                    },
-                    onClick = onTambah,
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary,
-                )
+                TambahFab("Tambah Anggota", onTambah)
             }
         },
     ) { innerPadding ->
@@ -184,29 +173,8 @@ private fun MemberTabs(selected: MemberTab, jumlahPendaftar: Int, onSelect: (Mem
 
 @Composable
 private fun FilterBar(tab: MemberTab, filter: MemberFilter, viewModel: MemberListViewModel) {
-    val focusManager = LocalFocusManager.current
     Column(Modifier.padding(top = 12.dp)) {
-        OutlinedTextField(
-            value = filter.q,
-            onValueChange = viewModel::cari,
-            placeholder = { Text("Cari nama atau NIM") },
-            leadingIcon = { Icon(painterResource(R.drawable.ic_search), contentDescription = null) },
-            trailingIcon = {
-                if (filter.q.isNotEmpty()) {
-                    IconButton(onClick = { viewModel.cari("") }) {
-                        Icon(
-                            painterResource(R.drawable.ic_close),
-                            contentDescription = "Hapus pencarian",
-                        )
-                    }
-                }
-            },
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-            // Hasil sudah muncul saat mengetik, jadi tombol Cari cukup menutup keyboard.
-            keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-        )
+        SearchField(filter.q, viewModel::cari, "Cari nama atau NIM")
         ChipRow {
             AngkatanChip(filter.angkatan, viewModel::pilihAngkatan)
             if (tab == MemberTab.ANGGOTA) {
@@ -227,23 +195,6 @@ private fun FilterBar(tab: MemberTab, filter: MemberFilter, viewModel: MemberLis
             }
         }
     }
-}
-
-@Composable
-private fun ChipRow(content: @Composable () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .horizontalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) { content() }
-}
-
-@Composable
-private fun SelectChip(label: String, selected: Boolean, onClick: () -> Unit) {
-    FilterChip(selected = selected, onClick = onClick, label = { Text(label) })
 }
 
 @Composable
@@ -288,19 +239,12 @@ private fun MemberList(
     viewModel: MemberListViewModel,
 ) {
     val listState = rememberLazyListState()
-    val isDekatBawah by remember {
-        derivedStateOf {
-            val info = listState.layoutInfo
-            val terakhir = info.visibleItemsInfo.lastOrNull()?.index ?: return@derivedStateOf false
-            terakhir >= info.totalItemsCount - 1 - JARAK_MUAT
-        }
-    }
-    // pemuatan ikut jadi key: kalau satu halaman belum memenuhi layar, halaman berikutnya
-    // langsung dimuat begitu yang sebelumnya selesai.
-    LaunchedEffect(isDekatBawah, state.pemuatan) {
-        // Setelah gagal, tunggu pengguna menekan Coba Lagi supaya tidak mencoba terus-menerus.
-        if (isDekatBawah && state.errorHalamanBerikutnya == null) viewModel.muatHalamanBerikutnya()
-    }
+    MuatSaatDekatBawah(
+        listState = listState,
+        pemuatan = state.pemuatan,
+        isGagal = state.errorHalamanBerikutnya != null,
+        onMuat = viewModel::muatHalamanBerikutnya,
+    )
 
     // Status kosong/error juga di dalam LazyColumn supaya tetap bisa ditarik untuk memuat ulang.
     LazyColumn(
@@ -321,18 +265,13 @@ private fun MemberList(
                 )
             }
             state.error != null -> item {
-                MessageContent(
-                    message = state.error,
-                    modifier = Modifier.fillParentMaxSize(),
-                    actionLabel = "Coba Lagi",
-                    onAction = viewModel::cobaLagi,
-                )
+                ErrorState(state.error, viewModel::cobaLagi, Modifier.fillParentMaxSize())
             }
             state.pemuatan == Pemuatan.AWAL -> item {
-                LoadingContent(Modifier.fillParentMaxSize())
+                LoadingState(Modifier.fillParentMaxSize())
             }
             state.filter.isAktif(state.tab) -> item {
-                MessageContent(
+                EmptyState(
                     message = "Tidak ada yang cocok dengan pencarian atau filter",
                     modifier = Modifier.fillParentMaxSize(),
                     actionLabel = "Reset filter",
@@ -340,7 +279,7 @@ private fun MemberList(
                 )
             }
             else -> item {
-                MessageContent(
+                EmptyState(
                     message = if (state.tab == MemberTab.ANGGOTA) {
                         "Belum ada anggota"
                     } else {
@@ -352,16 +291,11 @@ private fun MemberList(
         }
 
         if (state.pemuatan == Pemuatan.HALAMAN_BERIKUTNYA) {
-            item { LoadingContent(Modifier.fillMaxWidth().padding(12.dp)) }
+            item { LoadingState(Modifier.fillMaxWidth().padding(12.dp)) }
         }
         state.errorHalamanBerikutnya?.let {
             item {
-                MessageContent(
-                    message = it,
-                    modifier = Modifier.fillMaxWidth(),
-                    actionLabel = "Coba Lagi",
-                    onAction = viewModel::muatHalamanBerikutnya,
-                )
+                ErrorState(it, viewModel::muatHalamanBerikutnya, Modifier.fillMaxWidth())
             }
         }
     }
@@ -384,7 +318,7 @@ private fun MemberCard(
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                MemberAvatar(member.nama, member.fotoPath, size = 48.dp)
+                AvatarImage(member.nama, member.fotoUrl, size = 48.dp)
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(
                         member.nama,
@@ -409,7 +343,7 @@ private fun MemberCard(
                     horizontalAlignment = Alignment.End,
                 ) {
                     StatusBadge(member.status)
-                    if (member.role == Role.PENGURUS) PengurusBadge()
+                    if (member.role == Role.PENGURUS) RoleBadge(member.role)
                 }
             }
             if (member.status == MemberStatus.MENUNGGU) {
