@@ -1,6 +1,7 @@
 package com.zaknis.courthub.data.local
 
 import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
@@ -9,6 +10,11 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+
+object Role {
+    const val PENGURUS = "PENGURUS"
+    const val ANGGOTA = "ANGGOTA"
+}
 
 /** Ringkasan user yang sedang login. */
 data class UserSummary(
@@ -43,12 +49,23 @@ class TokenStore(private val dataStore: DataStore<Preferences>) {
         dataStore.edit {
             it[KEY_ACCESS_TOKEN] = accessToken
             it[KEY_REFRESH_TOKEN] = refreshToken
-            it[KEY_USER_ID] = user.id
-            it[KEY_USER_NAMA] = user.nama
-            it[KEY_USER_ROLE] = user.role
-            it[KEY_USER_STATUS] = user.status
-            it[KEY_USER_HARUS_GANTI_PASSWORD] = user.harusGantiPassword
+            it.putUser(user)
         }
+    }
+
+    /** Memperbarui data user, diabaikan kalau sesinya sudah dihapus. */
+    suspend fun updateUser(user: UserSummary) {
+        dataStore.edit {
+            if (KEY_REFRESH_TOKEN in it) it.putUser(user)
+        }
+    }
+
+    private fun MutablePreferences.putUser(user: UserSummary) {
+        this[KEY_USER_ID] = user.id
+        this[KEY_USER_NAMA] = user.nama
+        this[KEY_USER_ROLE] = user.role
+        this[KEY_USER_STATUS] = user.status
+        this[KEY_USER_HARUS_GANTI_PASSWORD] = user.harusGantiPassword
     }
 
     /**
@@ -71,12 +88,6 @@ class TokenStore(private val dataStore: DataStore<Preferences>) {
             }
         }
         return replaced
-    }
-
-    suspend fun markPasswordChanged() {
-        dataStore.edit {
-            if (KEY_USER_ID in it) it[KEY_USER_HARUS_GANTI_PASSWORD] = false
-        }
     }
 
     suspend fun clear() {

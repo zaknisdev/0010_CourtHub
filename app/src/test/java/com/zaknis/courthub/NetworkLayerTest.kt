@@ -10,6 +10,7 @@ import com.zaknis.courthub.data.remote.HostInterceptor
 import com.zaknis.courthub.data.remote.TokenAuthenticator
 import com.zaknis.courthub.data.remote.dto.RegisterRequest
 import com.zaknis.courthub.data.repository.AuthRepository
+import com.zaknis.courthub.data.repository.SettingsRepository
 import com.zaknis.courthub.util.ErrorParser
 import com.zaknis.courthub.util.Resource
 import com.zaknis.courthub.util.safeApiCallNoData
@@ -27,6 +28,7 @@ import mockwebserver3.Dispatcher
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import mockwebserver3.RecordedRequest
+import mockwebserver3.SocketEffect
 import okhttp3.OkHttpClient
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -58,10 +60,12 @@ class NetworkLayerTest {
     @Volatile private var validRefresh = "refresh-1"
     @Volatile private var alwaysReject = false
     @Volatile private var incompleteTokens = false
+    @Volatile private var refreshOffline = false
 
     private lateinit var tokenStore: TokenStore
     private lateinit var settingsStore: SettingsStore
     private lateinit var repository: AuthRepository
+    private lateinit var settingsRepository: SettingsRepository
 
     @Before
     fun setUp() = runBlocking {
@@ -85,6 +89,7 @@ class NetworkLayerTest {
             )
             .build()
         repository = AuthRepository(api(client), tokenStore)
+        settingsRepository = SettingsRepository(api(client), settingsStore)
     }
 
     @After
@@ -197,7 +202,7 @@ class NetworkLayerTest {
     }
 
     @Test
-    fun `ganti password berhasil mematikan harus_ganti_password`() = runBlocking {
+    fun `ganti password berhasil menghapus sesi lokal`() = runBlocking {
         saveSession("access-1", "refresh-1", harusGantiPassword = true)
 
         val result = repository.changePassword("lama1234", "baru1234", "baru1234")
@@ -212,17 +217,18 @@ class NetworkLayerTest {
             ),
             JsonParser.parseString(request.body?.utf8()),
         )
-        assertEquals(false, tokenStore.user.first()?.harusGantiPassword)
+        assertFalse(repository.isLoggedIn.first())
+        assertNull(tokenStore.user.first())
     }
 
     @Test
-    fun `ganti password gagal tidak mengubah harus_ganti_password`() = runBlocking {
+    fun `ganti password gagal mempertahankan sesi`() = runBlocking {
         saveSession("access-1", "refresh-1", harusGantiPassword = true)
 
         val result = repository.changePassword("salah", "baru1234", "baru1234") as Resource.Error
 
         assertEquals("Password lama salah", result.message)
-        assertEquals(true, tokenStore.user.first()?.harusGantiPassword)
+        assertTrue(repository.isLoggedIn.first())
     }
 
     @Test
@@ -253,6 +259,42 @@ class NetworkLayerTest {
         assertThrows(CancellationException::class.java) {
             runBlocking { safeApiCallNoData { throw CancellationException() } }
         }
+    }
+
+    @Test
+    fun `refresh gagal karena jaringan mempertahankan token`() = runBlocking {
+        saveSession("kedaluwarsa", "refresh-1")
+        refreshOffline = true
+
+        val result = repository.me() as Resource.Error
+
+        assertEquals(ErrorParser.MSG_NETWORK, result.message)
+        assertNull(result.code)
+        assertTrue(repository.isLoggedIn.first())
+        assertEquals(0, expiredEvents.get())
+    }
+
+    @Test
+    fun `me memperbarui data user yang tersimpan`() = runBlocking {
+        tokenStore.save("access-1", "refresh-1", UserSummary(1, "Lama", "ANGGOTA", "AKTIF", true))
+
+        repository.me()
+
+        assertEquals(UserSummary(1, "Budi", "PENGURUS", "AKTIF", false), tokenStore.user.first())
+    }
+
+    @Test
+    fun `tes koneksi memakai alamat yang diketik tanpa menyimpannya`() = runBlocking {
+        val saved = "http://127.0.0.1:1/api/"
+        settingsStore.saveServerUrl(saved)
+
+        assertTrue(settingsRepository.checkHealth("127.0.0.1:${server.port}") is Resource.Success)
+        assertTrue(settingsRepository.checkHealth(saved) is Resource.Error)
+        assertEquals(
+            SettingsRepository.MSG_INVALID_URL,
+            (settingsRepository.checkHealth("") as Resource.Error).message,
+        )
+        assertEquals(saved, settingsStore.serverUrl.first())
     }
 
     @Test
@@ -314,6 +356,7 @@ class NetworkLayerTest {
             requests += request
             val body = request.body?.utf8().orEmpty()
             return when (request.url.encodedPath) {
+                "/api/health" -> ok("""{"time":"t"}""")
                 "/api/auth/register" ->
                     if ("20230140010" in body) {
                         MockResponse(
@@ -337,7 +380,9 @@ class NetworkLayerTest {
                         unauthorized("Email atau password salah")
                     }
                 "/api/auth/refresh" -> synchronized(this) {
-                    if (incompleteTokens) {
+                    if (refreshOffline) {
+                        MockResponse.Builder().onRequestStart(SocketEffect.CloseSocket()).build()
+                    } else if (incompleteTokens) {
                         ok("{}")
                     } else if ("\"$validRefresh\"" in body) {
                         validAccess = "access-2"

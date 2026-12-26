@@ -2,6 +2,7 @@ package com.zaknis.courthub.data.local
 
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import kotlinx.coroutines.flow.Flow
@@ -12,6 +13,13 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 class SettingsStore(private val dataStore: DataStore<Preferences>) {
 
     val serverUrl: Flow<String> = dataStore.data.map { it[KEY_SERVER_URL] ?: DEFAULT_SERVER_URL }
+
+    val onboardingSelesai: Flow<Boolean> =
+        dataStore.data.map { it[KEY_ONBOARDING_SELESAI] ?: false }
+
+    suspend fun setOnboardingSelesai() {
+        dataStore.edit { it[KEY_ONBOARDING_SELESAI] = true }
+    }
 
     /** @return alamat yang disimpan (sudah dirapikan), atau null kalau [input] bukan alamat valid. */
     suspend fun saveServerUrl(input: String): String? {
@@ -25,6 +33,7 @@ class SettingsStore(private val dataStore: DataStore<Preferences>) {
         const val DEFAULT_SERVER_URL = "http://10.0.2.2:3000/api/"
 
         private val KEY_SERVER_URL = stringPreferencesKey("server_url")
+        private val KEY_ONBOARDING_SELESAI = booleanPreferencesKey("onboarding_selesai")
 
         /** "192.168.1.5:3000" → "http://192.168.1.5:3000/api/" (base path backend selalu /api). */
         fun normalizeServerUrl(input: String): String? {

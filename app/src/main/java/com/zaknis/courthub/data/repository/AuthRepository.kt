@@ -44,16 +44,25 @@ class AuthRepository(
     suspend fun register(request: RegisterRequest): Resource<UserDto> =
         safeApiCall { api.register(request) }
 
-    suspend fun me(): Resource<UserDto> = safeApiCall { api.me() }
+    /** Mengambil data user terbaru sekaligus memperbarui ringkasan yang tersimpan. */
+    suspend fun me(): Resource<UserDto> {
+        val result = safeApiCall { api.me() }
+        if (result is Resource.Success) tokenStore.updateUser(result.data.toSummary())
+        return result
+    }
 
     /** Token lokal SELALU dihapus, walaupun API gagal atau coroutine dibatalkan. */
     suspend fun logout(): Resource<Unit> =
         try {
             safeApiCallNoData { api.logout() }
         } finally {
-            withContext(NonCancellable) { tokenStore.clear() }
+            clearSession()
         }
 
+    /** Menghapus sesi di perangkat ini saja, tanpa memanggil API. */
+    suspend fun clearSession() = withContext(NonCancellable) { tokenStore.clear() }
+
+    /** Kalau berhasil, sesi lokal ikut dihapus karena backend mencabut refresh token. */
     suspend fun changePassword(
         passwordLama: String,
         passwordBaru: String,
@@ -61,7 +70,7 @@ class AuthRepository(
     ): Resource<Unit> {
         val request = ChangePasswordRequest(passwordLama, passwordBaru, konfirmasiPassword)
         val result = safeApiCallNoData { api.changePassword(request) }
-        if (result is Resource.Success) tokenStore.markPasswordChanged()
+        if (result is Resource.Success) clearSession()
         return result
     }
 

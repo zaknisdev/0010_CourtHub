@@ -10,7 +10,8 @@ import com.zaknis.courthub.data.remote.AuthInterceptor
 import com.zaknis.courthub.data.remote.HostInterceptor
 import com.zaknis.courthub.data.remote.TokenAuthenticator
 import com.zaknis.courthub.data.repository.AuthRepository
-import com.zaknis.courthub.data.repository.ServerRepository
+import com.zaknis.courthub.data.repository.MemberRepository
+import com.zaknis.courthub.data.repository.SettingsRepository
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -30,7 +31,7 @@ class AppContainer(context: Context) {
 
     private val _sessionExpired = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
-    /** Terkirim saat refresh token gagal; UI harus mengarahkan pengguna ke Login. */
+    /** Terkirim saat refresh token ditolak; AppNavHost mengarahkan pengguna ke Login. */
     val sessionExpired: SharedFlow<Unit> = _sessionExpired.asSharedFlow()
 
     private val hostInterceptor = HostInterceptor(settingsStore)
@@ -57,8 +58,12 @@ class AppContainer(context: Context) {
 
     private val api = createApi(apiClient)
 
+    /** Untuk memuat foto. Tanpa AuthInterceptor karena folder uploads tidak butuh token. */
+    val imageClient = OkHttpClient.Builder().addInterceptor(hostInterceptor).build()
+
     val authRepository = AuthRepository(api, tokenStore)
-    val serverRepository = ServerRepository(api, settingsStore)
+    val memberRepository = MemberRepository(api, authRepository)
+    val settingsRepository = SettingsRepository(api, settingsStore)
 
     private fun createApi(client: OkHttpClient): ApiService = Retrofit.Builder()
         // Host sebenarnya diatur HostInterceptor; dari sini hanya path /api/ yang terpakai.

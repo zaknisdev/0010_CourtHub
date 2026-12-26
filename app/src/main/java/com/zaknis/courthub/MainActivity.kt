@@ -13,7 +13,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             CourtHubTheme {
-                AppNavHost()
+                AppNavHost((application as CourtHubApp).container)
             }
         }
     }

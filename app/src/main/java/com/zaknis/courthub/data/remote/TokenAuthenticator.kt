@@ -5,6 +5,7 @@ import com.zaknis.courthub.data.remote.AuthInterceptor.Companion.BEARER_PREFIX
 import com.zaknis.courthub.data.remote.AuthInterceptor.Companion.HEADER_AUTHORIZATION
 import com.zaknis.courthub.data.remote.dto.RefreshRequest
 import com.zaknis.courthub.data.remote.dto.TokenPairDto
+import com.google.gson.stream.MalformedJsonException
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Mutex
@@ -13,6 +14,7 @@ import okhttp3.Authenticator
 import okhttp3.Request
 import okhttp3.Response
 import okhttp3.Route
+import java.io.IOException
 
 /**
  * Dipanggil OkHttp saat respons 401: memperbarui token lalu mengulang request.
@@ -66,10 +68,19 @@ class TokenAuthenticator(
         return if (replaced) accessToken else null
     }
 
-    /** null = refresh gagal, apa pun penyebabnya. */
+    /**
+     * null = refresh ditolak, sesi berakhir.
+     *
+     * Error jaringan sengaja dilempar: belum tentu sesinya tidak valid, jadi token dipertahankan
+     * dan request asal gagal sebagai error jaringan biasa.
+     */
     private suspend fun requestRefresh(refreshToken: String): TokenPairDto? =
         try {
             refreshApi.refresh(RefreshRequest(refreshToken)).data
+        } catch (_: MalformedJsonException) {
+            null // turunan IOException, tapi server sebenarnya menjawab
+        } catch (e: IOException) {
+            throw e
         } catch (_: Exception) {
             null
         }

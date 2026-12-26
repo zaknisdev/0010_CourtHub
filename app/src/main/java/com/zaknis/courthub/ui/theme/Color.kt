@@ -2,10 +2,28 @@ package com.zaknis.courthub.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-val Purple80 = Color(0xFFD0BCFF)
-val PurpleGrey80 = Color(0xFFCCC2DC)
-val Pink80 = Color(0xFFEFB8C8)
+// Oranye basket
+val Orange = Color(0xFFE8590C)
+val OrangeLight = Color(0xFFFF8A4C)
+val OrangeDeep = Color(0xFF9A3412)
+val OrangePale = Color(0xFFFFE3D3)
+val OrangeSoft = Color(0xFFFFB68F)
+val OrangeShade = Color(0xFF6B2A0A)
 
-val Purple40 = Color(0xFF6650A4)
-val PurpleGrey40 = Color(0xFF625B71)
-val Pink40 = Color(0xFF7D5260)
+// Netral gelap
+val Neutral950 = Color(0xFF141210)
+val Neutral900 = Color(0xFF1C1917)
+val Neutral800 = Color(0xFF292524)
+val Neutral700 = Color(0xFF44403C)
+val Neutral600 = Color(0xFF57534E)
+val Neutral500 = Color(0xFF78716C)
+val Neutral300 = Color(0xFFD6D3D1)
+val Neutral200 = Color(0xFFE7E5E4)
+val Neutral100 = Color(0xFFF5F5F4)
+val Neutral50 = Color(0xFFFAFAF9)
+
+// Badge status anggota (latar + teks, kontras minimal 4,5:1)
+val GreenPale = Color(0xFFD3F0DC)
+val GreenDeep = Color(0xFF14532D)
+val YellowPale = Color(0xFFFDEDB3)
+val YellowDeep = Color(0xFF6B4300)

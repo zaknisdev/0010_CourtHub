@@ -1,0 +1,200 @@
+package com.zaknis.courthub.ui.screen.beranda
+
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.zaknis.courthub.R
+import com.zaknis.courthub.ui.component.LinkButton
+import com.zaknis.courthub.ui.component.ServerSettingsDialog
+
+class MenuBeranda(val judul: String, @DrawableRes val icon: Int, val onClick: () -> Unit)
+
+/** Kerangka beranda yang sama untuk kedua peran: top bar, menu akun, dan grid kartu. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun BerandaContent(
+    viewModel: BerandaViewModel,
+    labelRole: String,
+    menu: List<MenuBeranda>,
+    onGantiPassword: () -> Unit,
+    onLoggedOut: () -> Unit,
+    ringkasan: (@Composable () -> Unit)? = null,
+) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    var showServerSettings by rememberSaveable { mutableStateOf(false) }
+    var showKonfirmasiKeluar by rememberSaveable { mutableStateOf(false) }
+
+    LaunchedEffect(state.isLoggedOut) { if (state.isLoggedOut) onLoggedOut() }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Salam(state.nama, labelRole) },
+                actions = {
+                    MenuAkun(
+                        enabled = !state.isLoggingOut,
+                        onGantiPassword = onGantiPassword,
+                        onPengaturanServer = { showServerSettings = true },
+                        onKeluar = { showKonfirmasiKeluar = true },
+                    )
+                },
+                expandedHeight = 72.dp,
+            )
+        },
+    ) { innerPadding ->
+        Column(Modifier.fillMaxSize().padding(innerPadding)) {
+            if (state.isLoggingOut) LinearProgressIndicator(Modifier.fillMaxWidth())
+            LazyVerticalGrid(
+                columns = GridCells.Adaptive(minSize = 150.dp),
+                contentPadding = PaddingValues(16.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                if (ringkasan != null) {
+                    item(span = { GridItemSpan(maxLineSpan) }) { ringkasan() }
+                }
+                items(menu) { KartuMenu(it, enabled = !state.isLoggingOut) }
+            }
+        }
+    }
+
+    if (showServerSettings) {
+        ServerSettingsDialog(onDismiss = { showServerSettings = false })
+    }
+    if (showKonfirmasiKeluar) {
+        AlertDialog(
+            onDismissRequest = { showKonfirmasiKeluar = false },
+            title = { Text("Keluar dari akun?") },
+            text = { Text("Kamu perlu login lagi untuk memakai CourtHub AI.") },
+            confirmButton = {
+                LinkButton("Keluar", onClick = {
+                    showKonfirmasiKeluar = false
+                    viewModel.logout()
+                })
+            },
+            dismissButton = {
+                LinkButton("Batal", onClick = { showKonfirmasiKeluar = false })
+            },
+        )
+    }
+}
+
+@Composable
+private fun Salam(nama: String, labelRole: String) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(
+            "Halo, $nama",
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Surface(
+            color = MaterialTheme.colorScheme.primaryContainer,
+            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            shape = MaterialTheme.shapes.small,
+        ) {
+            Text(
+                labelRole,
+                style = MaterialTheme.typography.labelMedium,
+                modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+            )
+        }
+    }
+}
+
+@Composable
+private fun MenuAkun(
+    enabled: Boolean,
+    onGantiPassword: () -> Unit,
+    onPengaturanServer: () -> Unit,
+    onKeluar: () -> Unit,
+) {
+    var expanded by remember { mutableStateOf(false) }
+
+    @Composable
+    fun Item(text: String, onClick: () -> Unit) {
+        DropdownMenuItem(
+            text = { Text(text) },
+            onClick = {
+                expanded = false
+                onClick()
+            },
+        )
+    }
+
+    Box {
+        IconButton(onClick = { expanded = true }, enabled = enabled) {
+            Icon(painterResource(R.drawable.ic_more_vert), contentDescription = "Menu lainnya")
+        }
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            Item("Ganti Password", onGantiPassword)
+            Item("Pengaturan Server", onPengaturanServer)
+            Item("Keluar", onKeluar)
+        }
+    }
+}
+
+@Composable
+private fun KartuMenu(menu: MenuBeranda, enabled: Boolean) {
+    Card(
+        onClick = menu.onClick,
+        enabled = enabled,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+        ),
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().heightIn(min = 112.dp).padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalAlignment = Alignment.Start,
+        ) {
+            Icon(
+                painterResource(menu.icon),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(32.dp),
+            )
+            Text(menu.judul, style = MaterialTheme.typography.titleMedium)
+        }
+    }
+}
