@@ -9,11 +9,13 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.zaknis.courthub.data.local.Role
 import com.zaknis.courthub.data.model.Schedule
+import com.zaknis.courthub.data.repository.AttendanceRepository
 import com.zaknis.courthub.data.repository.AuthRepository
 import com.zaknis.courthub.data.repository.ScheduleRepository
 import com.zaknis.courthub.di.appContainer
 import com.zaknis.courthub.navigation.Route
 import com.zaknis.courthub.util.Resource
+import com.zaknis.courthub.util.hariIniWib
 import com.zaknis.courthub.util.pesanAksi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -30,16 +32,24 @@ data class ScheduleDetailUiState(
     val pesan: String? = null,
     /** Terisi pesan dari server setelah jadwal dihapus dan layar boleh ditutup. */
     val pesanDihapus: String? = null,
+    /** Terisi saat layar sesi presensi harus dibuka. */
+    val idSesi: Int? = null,
 ) {
     /** Jadwal yang dibatalkan tidak bisa diubah atau dibatalkan lagi. */
     val bisaDiubah: Boolean get() = isPengurus && jadwal?.isDibatalkan == false
 
     /** Jadwal dengan sesi presensi harus tetap ada supaya riwayat presensinya tidak hilang. */
     val bisaDihapus: Boolean get() = isPengurus && jadwal?.punyaSesiPresensi == false
+
+    val bisaBukaSesi: Boolean
+        get() = bisaDiubah && bisaDihapus && jadwal?.tanggal == hariIniWib()
+
+    val bisaLihatSesi: Boolean get() = isPengurus && jadwal?.punyaSesiPresensi == true
 }
 
 class ScheduleDetailViewModel(
     private val repository: ScheduleRepository,
+    private val attendanceRepository: AttendanceRepository,
     authRepository: AuthRepository,
     private val id: Int,
 ) : ViewModel() {
@@ -101,6 +111,30 @@ class ScheduleDetailViewModel(
         }
     }
 
+    fun bukaSesi() = keSesi { attendanceRepository.bukaSesi(it.id) }
+
+    fun lihatSesi() = keSesi { attendanceRepository.cariIdSesi(it) }
+
+    private fun keSesi(cariId: suspend (Schedule) -> Resource<Int>) {
+        val state = _uiState.value
+        if (state.isProcessing || state.jadwal == null) return
+        muatJob?.cancel()
+        _uiState.update { it.copy(isProcessing = true) }
+        viewModelScope.launch {
+            when (val result = cariId(state.jadwal)) {
+                is Resource.Success -> _uiState.update { it.copy(idSesi = result.data) }
+                is Resource.Error -> {
+                    _uiState.update { it.copy(pesan = result.pesanAksi()) }
+                    // Mis. sesinya sudah dibuka Pengurus lain, jadi tombolnya harus berganti.
+                    if (result.code != null) ambil()
+                }
+            }
+            _uiState.update { it.copy(isProcessing = false) }
+        }
+    }
+
+    fun onSesiDibuka() = _uiState.update { it.copy(idSesi = null) }
+
     fun onPesanTampil() = _uiState.update { it.copy(pesan = null) }
 
     companion object {
@@ -109,6 +143,7 @@ class ScheduleDetailViewModel(
                 val handle: SavedStateHandle = createSavedStateHandle()
                 ScheduleDetailViewModel(
                     repository = appContainer.scheduleRepository,
+                    attendanceRepository = appContainer.attendanceRepository,
                     authRepository = appContainer.authRepository,
                     id = checkNotNull(handle[Route.ScheduleDetail.ARG_ID]),
                 )

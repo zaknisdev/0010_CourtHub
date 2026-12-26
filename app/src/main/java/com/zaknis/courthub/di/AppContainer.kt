@@ -9,7 +9,9 @@ import com.zaknis.courthub.data.remote.ApiService
 import com.zaknis.courthub.data.remote.AuthInterceptor
 import com.zaknis.courthub.data.remote.HostInterceptor
 import com.zaknis.courthub.data.remote.TokenAuthenticator
+import com.zaknis.courthub.data.repository.AttendanceRepository
 import com.zaknis.courthub.data.repository.AuthRepository
+import com.zaknis.courthub.data.repository.MatchRepository
 import com.zaknis.courthub.data.repository.MemberRepository
 import com.zaknis.courthub.data.repository.ProfileRepository
 import com.zaknis.courthub.data.repository.ScheduleRepository
@@ -65,6 +67,8 @@ class AppContainer(context: Context) {
     val profileRepository = ProfileRepository(api, tokenStore, settingsStore)
     val memberRepository = MemberRepository(api, authRepository, profileRepository)
     val scheduleRepository = ScheduleRepository(api, authRepository)
+    val attendanceRepository = AttendanceRepository(api, authRepository)
+    val matchRepository = MatchRepository(api, authRepository)
     val settingsRepository = SettingsRepository(api, settingsStore)
     val fotoProcessor = FotoProcessor(context)
 

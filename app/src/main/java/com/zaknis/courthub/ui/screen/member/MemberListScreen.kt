@@ -1,7 +1,6 @@
 package com.zaknis.courthub.ui.screen.member
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -19,11 +18,7 @@ import androidx.compose.material3.Badge
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -41,7 +36,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -49,7 +43,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.zaknis.courthub.R
 import com.zaknis.courthub.data.local.Role
 import com.zaknis.courthub.data.remote.dto.MemberDto
 import com.zaknis.courthub.data.remote.dto.MemberStatus
@@ -62,6 +55,7 @@ import com.zaknis.courthub.ui.component.ErrorState
 import com.zaknis.courthub.ui.component.LinkButton
 import com.zaknis.courthub.ui.component.LoadingState
 import com.zaknis.courthub.ui.component.MuatSaatDekatBawah
+import com.zaknis.courthub.ui.component.PilihanChip
 import com.zaknis.courthub.ui.component.RoleBadge
 import com.zaknis.courthub.ui.component.SearchField
 import com.zaknis.courthub.ui.component.SelectChip
@@ -199,36 +193,15 @@ private fun FilterBar(tab: MemberTab, filter: MemberFilter, viewModel: MemberLis
 
 @Composable
 private fun AngkatanChip(selected: Int?, onSelect: (Int?) -> Unit) {
-    var expanded by remember { mutableStateOf(false) }
     val pilihan = remember { List(JUMLAH_PILIHAN_ANGKATAN) { Year.now().value - it } }
-
-    @Composable
-    fun Item(label: String, value: Int?) = DropdownMenuItem(
-        text = { Text(label) },
-        onClick = {
-            expanded = false
-            onSelect(value)
-        },
+    PilihanChip(
+        label = if (selected == null) "Angkatan" else "Angkatan $selected",
+        labelSemua = "Semua angkatan",
+        pilihan = pilihan,
+        selected = selected,
+        teks = Int::toString,
+        onSelect = onSelect,
     )
-
-    Box {
-        FilterChip(
-            selected = selected != null,
-            onClick = { expanded = true },
-            label = { Text(if (selected == null) "Angkatan" else "Angkatan $selected") },
-            trailingIcon = {
-                Icon(
-                    painterResource(R.drawable.ic_arrow_drop_down),
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp),
-                )
-            },
-        )
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            Item("Semua angkatan", null)
-            pilihan.forEach { Item(it.toString(), it) }
-        }
-    }
 }
 
 @Composable

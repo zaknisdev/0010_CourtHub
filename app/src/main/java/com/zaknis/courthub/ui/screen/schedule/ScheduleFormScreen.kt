@@ -1,10 +1,7 @@
 package com.zaknis.courthub.ui.screen.schedule
 
 import androidx.activity.compose.BackHandler
-import androidx.annotation.DrawableRes
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -27,13 +24,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -44,6 +38,7 @@ import com.zaknis.courthub.ui.component.FormColumn
 import com.zaknis.courthub.ui.component.FormTextField
 import com.zaknis.courthub.ui.component.LoadingButton
 import com.zaknis.courthub.ui.component.LoadingState
+import com.zaknis.courthub.ui.component.PickerField
 import com.zaknis.courthub.util.formatJam
 import com.zaknis.courthub.util.formatLengkap
 import java.time.LocalDate
@@ -210,46 +205,6 @@ private fun WaktuFields(
             },
         )
         null -> Unit
-    }
-}
-
-/** Field yang nilainya dipilih lewat dialog, bukan diketik. */
-@Composable
-private fun PickerField(
-    value: String,
-    label: String,
-    @DrawableRes icon: Int,
-    error: String?,
-    enabled: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Box(modifier) {
-        OutlinedTextField(
-            value = value,
-            onValueChange = {},
-            readOnly = true,
-            label = { Text(label) },
-            trailingIcon = { Icon(painterResource(icon), contentDescription = null) },
-            isError = error != null,
-            supportingText = error?.let { { Text(it) } },
-            enabled = enabled,
-            singleLine = true,
-            modifier = Modifier
-                .fillMaxWidth()
-                .focusProperties { canFocus = false }
-                .clearAndSetSemantics {},
-        )
-        // Text field menelan sentuhan, jadi klik ditangkap lapisan di atasnya.
-        Box(
-            Modifier
-                .matchParentSize()
-                .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
-                .semantics {
-                    contentDescription =
-                        listOfNotNull(label, value.ifEmpty { "belum diisi" }, error).joinToString(", ")
-                }
-        )
     }
 }
 

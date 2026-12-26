@@ -7,7 +7,7 @@ Aplikasi Android untuk manajemen UKM Basket: akun pengurus & anggota, jadwal, pr
 - Onboarding saat pertama kali membuka aplikasi
 - Login, pendaftaran anggota, dan ganti password (wajib kalau password diatur ulang Pengurus)
 - Sesi tersimpan: aplikasi langsung membuka Beranda, token diperbarui otomatis, dan kembali ke Login saat sesi berakhir
-- Beranda sesuai peran (Pengurus dan Anggota); menu selain Anggota, Jadwal, dan Profil masih "Segera hadir"
+- Beranda sesuai peran (Pengurus dan Anggota); menu selain Anggota, Jadwal, Presensi, Pertandingan, dan Profil masih "Segera hadir"
 - Profil (Pengurus dan Anggota), dibuka dari avatar di Beranda:
   - ubah no HP dan tinggi badan; data lain diatur Pengurus
   - ganti atau hapus foto; foto dari galeri otomatis ditegakkan, dikecilkan (maks 1080 px), dan dikompres sebelum dikirim
@@ -21,6 +21,17 @@ Aplikasi Android untuk manajemen UKM Basket: akun pengurus & anggota, jadwal, pr
   - tampilan kalender bulanan dengan penanda tanggal yang punya jadwal
   - khusus Pengurus: tambah jadwal (tunggal atau berulang 2–12 minggu), ubah, batalkan, dan hapus
   - jadwal yang sudah punya sesi presensi tidak bisa dihapus atau diganti tanggal dan jamnya
+- Presensi latihan:
+  - Pengurus membuka sesi dari detail jadwal hari ini; layar sesi menampilkan QR dan kode 6 karakter, serta daftar sudah/belum presensi yang diperbarui otomatis tiap 10 detik
+  - Pengurus bisa mengoreksi status, mencatat manual, dan menutup sesi (yang belum presensi menjadi Alpa)
+  - rekap persentase kehadiran per anggota dan riwayat sesi untuk rentang tanggal tertentu
+  - Pengurus dan Anggota presensi dengan memindai QR atau mengetik kode, atau mengajukan izin/sakit
+  - ringkasan dan riwayat kehadiran sendiri 30 hari terakhir
+- Pertandingan (Pengurus dan Anggota):
+  - daftar dengan rekor menang–kalah, pencarian nama lawan, serta filter jenis, status, dan hasil
+  - detail dengan skor per babak dan roster
+  - khusus Pengurus: tambah, ubah, batalkan, dan hapus pertandingan
+  - khusus Pengurus: atur roster (maksimal 12 pemain aktif) dan isi atau koreksi skor per kuarter, termasuk babak OT kalau seri
 - Pengaturan alamat server dengan tes koneksi
 - Mode terang dan gelap
 
@@ -30,6 +41,7 @@ Aplikasi Android untuk manajemen UKM Basket: akun pengurus & anggota, jadwal, pr
 - MVVM + Repository, dependency injection manual (`AppContainer`)
 - Retrofit + OkHttp + Gson
 - Coil (menampilkan foto) dan ExifInterface (orientasi foto)
+- CameraX dan ML Kit (memindai QR), ZXing (membuat gambar QR)
 - DataStore Preferences (token & pengaturan)
 - Kotlin Coroutines & Flow
 - minSdk 26, targetSdk 36
@@ -67,4 +79,4 @@ Untuk HP fisik:
 | Minggu | Progres |
 | --- | --- |
 | Minggu 1 (15–21 Des) | Setup project, jaringan & token, login/register/ganti password, beranda per role, kelola anggota, profil |
-| Minggu 2 (22–28 Des) | Jadwal latihan: daftar, kalender, detail, dan form tambah/ubah |
+| Minggu 2 (22–28 Des) | Jadwal latihan: daftar, kalender, detail, dan form tambah/ubah; presensi: sesi QR, scan/kode, izin, koreksi, rekap; pertandingan: daftar & rekor, roster, skor per babak |

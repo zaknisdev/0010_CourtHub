@@ -2,6 +2,12 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.CAMERA" />
+
+    <!-- Tanpa kamera pun aplikasi tetap bisa dipasang: presensi bisa lewat kode -->
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="false" />
 
     <!-- allowBackup=false: token login tidak boleh ikut ter-backup ke cloud/perangkat lain -->
     <application

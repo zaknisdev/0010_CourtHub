@@ -1,5 +1,7 @@
 package com.zaknis.courthub.ui.component
 
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -39,7 +41,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -89,6 +96,46 @@ fun FormTextField(
         keyboardOptions = KeyboardOptions(keyboardType = keyboardType, imeAction = imeAction),
         modifier = Modifier.fillMaxWidth(),
     )
+}
+
+/** Field yang nilainya dipilih lewat dialog, bukan diketik. */
+@Composable
+fun PickerField(
+    value: String,
+    label: String,
+    @DrawableRes icon: Int,
+    error: String?,
+    enabled: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Box(modifier) {
+        OutlinedTextField(
+            value = value,
+            onValueChange = {},
+            readOnly = true,
+            label = { Text(label) },
+            trailingIcon = { Icon(painterResource(icon), contentDescription = null) },
+            isError = error != null,
+            supportingText = error?.let { { Text(it) } },
+            enabled = enabled,
+            singleLine = true,
+            modifier = Modifier
+                .fillMaxWidth()
+                .focusProperties { canFocus = false }
+                .clearAndSetSemantics {},
+        )
+        // Text field menelan sentuhan, jadi klik ditangkap lapisan di atasnya.
+        Box(
+            Modifier
+                .matchParentSize()
+                .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+                .semantics {
+                    contentDescription =
+                        listOfNotNull(label, value.ifEmpty { "belum diisi" }, error).joinToString(", ")
+                }
+        )
+    }
 }
 
 /** Field password dengan tombol tampilkan/sembunyikan. */

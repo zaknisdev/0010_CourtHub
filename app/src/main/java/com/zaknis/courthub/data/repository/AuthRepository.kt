@@ -102,5 +102,23 @@ class AuthRepository(
     }
 }
 
+/**
+ * Mengambil data dari endpoint yang dibatasi per peran, lalu mengubahnya ke model.
+ * Diubah di dalam safeApiCall supaya tanggal yang formatnya salah menjadi Resource.Error.
+ */
+internal suspend fun <D, T : Any> AuthRepository.ambil(
+    call: suspend () -> ApiResponse<D>,
+    ubah: (D & Any) -> T,
+): Resource<T> = cekPeran(
+    safeApiCall {
+        val response = call()
+        ApiResponse(response.success, response.message, response.data?.let(ubah))
+    }
+)
+
+/** Aksi pada endpoint yang dibatasi per peran, isi `data`-nya diabaikan. */
+internal suspend fun AuthRepository.aksi(call: suspend () -> ApiResponse<*>): Resource<Unit> =
+    cekPeran(safeApiCallNoData(call))
+
 internal fun UserDto.toSummary() =
     UserSummary(id, nama, role, status, harusGantiPassword, fotoUrl)

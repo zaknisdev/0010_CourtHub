@@ -17,7 +17,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -34,6 +33,7 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zaknis.courthub.data.model.Schedule
+import com.zaknis.courthub.ui.component.AlasanDialog
 import com.zaknis.courthub.ui.component.BackTopBar
 import com.zaknis.courthub.ui.component.ErrorState
 import com.zaknis.courthub.ui.component.InfoRow
@@ -48,6 +48,7 @@ private enum class DialogDetail { BATALKAN, HAPUS }
 fun ScheduleDetailScreen(
     onBack: () -> Unit,
     onUbah: () -> Unit,
+    onSesi: (id: Int) -> Unit,
     onDihapus: (pesan: String) -> Unit,
     onPesan: (String) -> Unit,
     viewModel: ScheduleDetailViewModel = viewModel(factory = ScheduleDetailViewModel.Factory),
@@ -60,6 +61,12 @@ fun ScheduleDetailScreen(
         state.pesan?.let {
             onPesan(it)
             viewModel.onPesanTampil()
+        }
+    }
+    LaunchedEffect(state.idSesi) {
+        state.idSesi?.let {
+            onSesi(it)
+            viewModel.onSesiDibuka()
         }
     }
     LaunchedEffect(state.pesanDihapus) { state.pesanDihapus?.let(onDihapus) }
@@ -76,7 +83,14 @@ fun ScheduleDetailScreen(
             val jadwal = state.jadwal
             val error = state.error
             when {
-                jadwal != null -> ScheduleInfo(jadwal, state, onUbah) { dialog = it }
+                jadwal != null -> ScheduleInfo(
+                    jadwal = jadwal,
+                    state = state,
+                    onUbah = onUbah,
+                    onBukaSesi = viewModel::bukaSesi,
+                    onLihatSesi = viewModel::lihatSesi,
+                    onDialog = { dialog = it },
+                )
                 error != null -> ErrorState(error, viewModel::muat, Modifier.fillMaxSize())
                 else -> LoadingState(Modifier.fillMaxSize())
             }
@@ -84,9 +98,13 @@ fun ScheduleDetailScreen(
     }
 
     when (dialog) {
-        DialogDetail.BATALKAN -> BatalkanDialog(
+        DialogDetail.BATALKAN -> AlasanDialog(
+            judul = "Batalkan jadwal?",
+            penjelasan = "Jadwal tetap terlihat dengan tanda Dibatalkan dan tidak bisa " +
+                "diaktifkan lagi.",
+            aksi = "Batalkan Jadwal",
             onDismiss = { dialog = null },
-            onBatalkan = { alasan ->
+            onAksi = { alasan ->
                 dialog = null
                 viewModel.batalkan(alasan)
             },
@@ -112,6 +130,8 @@ private fun ScheduleInfo(
     jadwal: Schedule,
     state: ScheduleDetailUiState,
     onUbah: () -> Unit,
+    onBukaSesi: () -> Unit,
+    onLihatSesi: () -> Unit,
     onDialog: (DialogDetail) -> Unit,
 ) {
     Box(Modifier.fillMaxSize(), Alignment.TopCenter) {
@@ -133,6 +153,13 @@ private fun ScheduleInfo(
                 InfoRow("Berulang", if (jadwal.berulang) "Setiap minggu" else "Tidak")
                 InfoRow("Status", if (jadwal.isDibatalkan) "Dibatalkan" else "Aktif")
             }
+            val ukuran = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+            if (state.bisaBukaSesi) {
+                Button(onBukaSesi, ukuran, !state.isProcessing) { Text("Buka Sesi Presensi") }
+            }
+            if (state.bisaLihatSesi) {
+                Button(onLihatSesi, ukuran, !state.isProcessing) { Text("Lihat Sesi Presensi") }
+            }
             if (state.isPengurus) Aksi(state, onUbah, onDialog)
         }
     }
@@ -147,7 +174,7 @@ private fun Aksi(
     val enabled = !state.isProcessing
     val ukuran = Modifier.fillMaxWidth().heightIn(min = 48.dp)
     if (state.bisaDiubah) {
-        Button(onUbah, ukuran, enabled) { Text("Ubah") }
+        OutlinedButton(onUbah, ukuran, enabled) { Text("Ubah") }
         OutlinedButton({ onDialog(DialogDetail.BATALKAN) }, ukuran, enabled) {
             Text("Batalkan Jadwal")
         }
@@ -168,27 +195,4 @@ private fun Aksi(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
-}
-
-@Composable
-private fun BatalkanDialog(onDismiss: () -> Unit, onBatalkan: (alasan: String) -> Unit) {
-    var alasan by rememberSaveable { mutableStateOf("") }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text("Batalkan jadwal?") },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("Jadwal tetap terlihat dengan tanda Dibatalkan dan tidak bisa diaktifkan lagi.")
-                OutlinedTextField(
-                    value = alasan,
-                    onValueChange = { alasan = it.take(255) },
-                    label = { Text("Alasan (opsional)") },
-                    maxLines = 4,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
-        },
-        confirmButton = { LinkButton("Batalkan Jadwal", onClick = { onBatalkan(alasan) }) },
-        dismissButton = { LinkButton("Kembali", onClick = onDismiss) },
-    )
 }

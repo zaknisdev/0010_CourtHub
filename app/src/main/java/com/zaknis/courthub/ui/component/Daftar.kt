@@ -2,14 +2,20 @@ package com.zaknis.courthub.ui.component
 
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListLayoutInfo
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -20,7 +26,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
@@ -30,6 +39,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.zaknis.courthub.R
+import com.zaknis.courthub.util.DaftarState
 import com.zaknis.courthub.util.Pemuatan
 import kotlinx.coroutines.flow.first
 
@@ -77,6 +87,47 @@ fun SelectChip(label: String, selected: Boolean, onClick: () -> Unit) {
     FilterChip(selected = selected, onClick = onClick, label = { Text(label) })
 }
 
+/** Chip filter yang membuka menu pilihan. null = tanpa filter. */
+@Composable
+fun <T : Any> PilihanChip(
+    label: String,
+    labelSemua: String,
+    pilihan: List<T>,
+    selected: T?,
+    teks: (T) -> String,
+    onSelect: (T?) -> Unit,
+) {
+    var expanded by remember { mutableStateOf(false) }
+
+    @Composable
+    fun Item(label: String, value: T?) = DropdownMenuItem(
+        text = { Text(label) },
+        onClick = {
+            expanded = false
+            onSelect(value)
+        },
+    )
+
+    Box {
+        FilterChip(
+            selected = selected != null,
+            onClick = { expanded = true },
+            label = { Text(label) },
+            trailingIcon = {
+                Icon(
+                    painterResource(R.drawable.ic_arrow_drop_down),
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp),
+                )
+            },
+        )
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            Item(labelSemua, null)
+            pilihan.forEach { Item(teks(it), it) }
+        }
+    }
+}
+
 @Composable
 fun TambahFab(label: String, onClick: () -> Unit) {
     ExtendedFloatingActionButton(
@@ -110,6 +161,33 @@ fun MuatSaatDekatBawah(
         withFrameNanos {}
         snapshotFlow { listState.layoutInfo.isDekatBawah() }.first { it }
         muatTerbaru()
+    }
+}
+
+/**
+ * Isi [DaftarBerhalaman] beserta status memuat, kosong, dan gagalnya. Pasangkan dengan
+ * [MuatSaatDekatBawah] di luar LazyColumn.
+ */
+fun <T> LazyListScope.isiDaftar(
+    state: DaftarState<T>,
+    kunci: (T) -> Any,
+    pesanKosong: String,
+    onCobaLagi: () -> Unit,
+    onMuatBerikutnya: () -> Unit,
+    isi: @Composable (T) -> Unit,
+) {
+    val lebar = Modifier.fillMaxWidth().padding(vertical = 24.dp)
+    when {
+        state.items.isNotEmpty() -> items(state.items, key = kunci) { isi(it) }
+        state.error != null -> item { ErrorState(state.error, onCobaLagi, lebar) }
+        state.pemuatan == Pemuatan.AWAL -> item { LoadingState(lebar) }
+        else -> item { EmptyState(pesanKosong, lebar) }
+    }
+    if (state.pemuatan == Pemuatan.HALAMAN_BERIKUTNYA) {
+        item { LoadingState(Modifier.fillMaxWidth().padding(12.dp)) }
+    }
+    state.errorBerikutnya?.let {
+        item { ErrorState(it, onMuatBerikutnya, Modifier.fillMaxWidth()) }
     }
 }
 

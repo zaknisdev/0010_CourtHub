@@ -64,6 +64,13 @@ dependencies {
     implementation(libs.coil.network.okhttp)
     implementation(libs.androidx.exifinterface)
 
+    // Presensi: memindai QR (CameraX + ML Kit) dan membuat gambar QR (ZXing)
+    implementation(libs.androidx.camera.camera2)
+    implementation(libs.androidx.camera.lifecycle)
+    implementation(libs.androidx.camera.view)
+    implementation(libs.mlkit.barcode.scanning)
+    implementation(libs.zxing.core)
+
     testImplementation(libs.junit)
     testImplementation(libs.okhttp.mockwebserver)
 }

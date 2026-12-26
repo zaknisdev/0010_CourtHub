@@ -1,6 +1,8 @@
 package com.zaknis.courthub.data.remote
 
+import com.zaknis.courthub.data.remote.dto.ActiveSessionDto
 import com.zaknis.courthub.data.remote.dto.ApiResponse
+import com.zaknis.courthub.data.remote.dto.CancelMatchRequest
 import com.zaknis.courthub.data.remote.dto.CancelScheduleRequest
 import com.zaknis.courthub.data.remote.dto.ChangePasswordRequest
 import com.zaknis.courthub.data.remote.dto.ChangeRoleRequest
@@ -9,16 +11,32 @@ import com.zaknis.courthub.data.remote.dto.FotoDto
 import com.zaknis.courthub.data.remote.dto.HealthDto
 import com.zaknis.courthub.data.remote.dto.LoginDto
 import com.zaknis.courthub.data.remote.dto.LoginRequest
+import com.zaknis.courthub.data.remote.dto.MatchDto
+import com.zaknis.courthub.data.remote.dto.MatchPageDto
+import com.zaknis.courthub.data.remote.dto.MatchRequest
 import com.zaknis.courthub.data.remote.dto.MemberDto
 import com.zaknis.courthub.data.remote.dto.MemberPageDto
 import com.zaknis.courthub.data.remote.dto.MemberRequest
+import com.zaknis.courthub.data.remote.dto.MyAttendanceDto
+import com.zaknis.courthub.data.remote.dto.OpenSessionRequest
+import com.zaknis.courthub.data.remote.dto.OpenedSessionDto
+import com.zaknis.courthub.data.remote.dto.PermissionRequest
 import com.zaknis.courthub.data.remote.dto.ProfileRequest
+import com.zaknis.courthub.data.remote.dto.RecapDto
+import com.zaknis.courthub.data.remote.dto.RecordRequest
 import com.zaknis.courthub.data.remote.dto.RefreshRequest
 import com.zaknis.courthub.data.remote.dto.RegisterRequest
 import com.zaknis.courthub.data.remote.dto.RejectRequest
+import com.zaknis.courthub.data.remote.dto.RingkasanDto
+import com.zaknis.courthub.data.remote.dto.RosterRequest
+import com.zaknis.courthub.data.remote.dto.ScanRequest
+import com.zaknis.courthub.data.remote.dto.ScanResultDto
 import com.zaknis.courthub.data.remote.dto.ScheduleDto
 import com.zaknis.courthub.data.remote.dto.SchedulePageDto
 import com.zaknis.courthub.data.remote.dto.ScheduleRequest
+import com.zaknis.courthub.data.remote.dto.ScoreRequest
+import com.zaknis.courthub.data.remote.dto.SessionDetailDto
+import com.zaknis.courthub.data.remote.dto.SessionPageDto
 import com.zaknis.courthub.data.remote.dto.TempPasswordDto
 import com.zaknis.courthub.data.remote.dto.TokenPairDto
 import com.zaknis.courthub.data.remote.dto.UserDto
@@ -159,4 +177,91 @@ interface ApiService {
 
     @DELETE("schedules/{id}")
     suspend fun deleteSchedule(@Path("id") id: Int): ApiResponse<Any>
+
+    @POST("attendance/sessions")
+    suspend fun openSession(@Body body: OpenSessionRequest): ApiResponse<OpenedSessionDto>
+
+    @PATCH("attendance/sessions/{id}/close")
+    suspend fun closeSession(@Path("id") id: Int): ApiResponse<RingkasanDto>
+
+    @GET("attendance/sessions")
+    suspend fun sessions(
+        @Query("status") status: String? = null,
+        @Query("dari") dari: String? = null,
+        @Query("sampai") sampai: String? = null,
+        @Query("page") page: Int,
+        @Query("limit") limit: Int,
+    ): ApiResponse<SessionPageDto>
+
+    @GET("attendance/sessions/{id}")
+    suspend fun session(@Path("id") id: Int): ApiResponse<SessionDetailDto>
+
+    /** `data` null kalau tidak ada sesi yang terbuka hari ini. */
+    @GET("attendance/sessions/active")
+    suspend fun activeSession(): ApiResponse<ActiveSessionDto>
+
+    @PATCH("attendance/records/{id}")
+    suspend fun updateRecord(
+        @Path("id") id: Int,
+        @Body body: RecordRequest,
+    ): ApiResponse<Any>
+
+    @POST("attendance/sessions/{id}/records")
+    suspend fun createRecord(
+        @Path("id") sessionId: Int,
+        @Body body: RecordRequest,
+    ): ApiResponse<Any>
+
+    @GET("attendance/recap")
+    suspend fun attendanceRecap(
+        @Query("dari") dari: String,
+        @Query("sampai") sampai: String,
+        @Query("q") q: String?,
+    ): ApiResponse<RecapDto>
+
+    @POST("attendance/scan")
+    suspend fun scanAttendance(@Body body: ScanRequest): ApiResponse<ScanResultDto>
+
+    @POST("attendance/permission")
+    suspend fun requestPermission(@Body body: PermissionRequest): ApiResponse<Any>
+
+    @GET("attendance/me")
+    suspend fun myAttendance(
+        @Query("page") page: Int,
+        @Query("limit") limit: Int,
+    ): ApiResponse<MyAttendanceDto>
+
+    @GET("matches")
+    suspend fun matches(
+        @Query("q") q: String?,
+        @Query("jenis") jenis: String?,
+        @Query("status") status: String?,
+        @Query("hasil") hasil: String?,
+        @Query("page") page: Int,
+        @Query("limit") limit: Int,
+    ): ApiResponse<MatchPageDto>
+
+    @GET("matches/{id}")
+    suspend fun match(@Path("id") id: Int): ApiResponse<MatchDto>
+
+    @POST("matches")
+    suspend fun createMatch(@Body body: MatchRequest): ApiResponse<Any>
+
+    @PUT("matches/{id}")
+    suspend fun updateMatch(@Path("id") id: Int, @Body body: MatchRequest): ApiResponse<Any>
+
+    @PUT("matches/{id}/roster")
+    suspend fun updateRoster(@Path("id") id: Int, @Body body: RosterRequest): ApiResponse<Any>
+
+    @PUT("matches/{id}/score")
+    suspend fun updateScore(@Path("id") id: Int, @Body body: ScoreRequest): ApiResponse<Any>
+
+    @PATCH("matches/{id}/cancel")
+    suspend fun cancelMatch(
+        @Path("id") id: Int,
+        @Body body: CancelMatchRequest,
+    ): ApiResponse<Any>
+
+    @DELETE("matches/{id}")
+    suspend fun deleteMatch(@Path("id") id: Int): ApiResponse<Any>
 }

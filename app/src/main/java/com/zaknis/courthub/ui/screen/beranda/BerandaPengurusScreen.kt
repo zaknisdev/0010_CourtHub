@@ -19,6 +19,8 @@ import com.zaknis.courthub.data.local.Role
 fun BerandaPengurusScreen(
     onAnggota: () -> Unit,
     onJadwal: () -> Unit,
+    onPresensi: () -> Unit,
+    onPertandingan: () -> Unit,
     onSegeraHadir: (judul: String) -> Unit,
     onProfil: () -> Unit,
     onGantiPassword: () -> Unit,
@@ -33,8 +35,8 @@ fun BerandaPengurusScreen(
         menu = listOf(
             MenuBeranda("Anggota", R.drawable.ic_group, onAnggota),
             MenuBeranda("Jadwal", R.drawable.ic_event, onJadwal),
-            segera("Presensi", R.drawable.ic_check_circle),
-            segera("Pertandingan", R.drawable.ic_basketball),
+            MenuBeranda("Presensi", R.drawable.ic_check_circle, onPresensi),
+            MenuBeranda("Pertandingan", R.drawable.ic_basketball, onPertandingan),
             segera("Statistik", R.drawable.ic_bar_chart),
             segera("Iuran", R.drawable.ic_credit_card),
             segera("Analisis AI", R.drawable.ic_sparkle),

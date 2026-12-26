@@ -4,12 +4,9 @@ import com.zaknis.courthub.data.model.Schedule
 import com.zaknis.courthub.data.model.SchedulePage
 import com.zaknis.courthub.data.model.toSchedule
 import com.zaknis.courthub.data.remote.ApiService
-import com.zaknis.courthub.data.remote.dto.ApiResponse
 import com.zaknis.courthub.data.remote.dto.CancelScheduleRequest
 import com.zaknis.courthub.data.remote.dto.ScheduleRequest
 import com.zaknis.courthub.util.Resource
-import com.zaknis.courthub.util.safeApiCall
-import com.zaknis.courthub.util.safeApiCallNoData
 import java.time.LocalDate
 import java.time.YearMonth
 
@@ -25,7 +22,7 @@ class ScheduleRepository(
         status: String? = null,
         dari: LocalDate? = null,
         sampai: LocalDate? = null,
-    ): Resource<SchedulePage> = ambil(
+    ): Resource<SchedulePage> = authRepository.ambil(
         {
             api.schedules(
                 q = q.trim().ifEmpty { null },
@@ -42,37 +39,26 @@ class ScheduleRepository(
 
     /** Semua jadwal dalam satu bulan, tanpa pagination. */
     suspend fun bulan(bulan: YearMonth): Resource<List<Schedule>> =
-        ambil({ api.schedules(bulan = bulan.toString()) }) { data ->
+        authRepository.ambil({ api.schedules(bulan = bulan.toString()) }) { data ->
             data.items.map { it.toSchedule() }
         }
 
     suspend fun detail(id: Int): Resource<Schedule> =
-        ambil({ api.schedule(id) }) { it.toSchedule() }
+        authRepository.ambil({ api.schedule(id) }) { it.toSchedule() }
 
     suspend fun create(request: ScheduleRequest): Resource<Unit> =
-        aksi { api.createSchedule(request) }
+        authRepository.aksi { api.createSchedule(request) }
 
     suspend fun update(id: Int, request: ScheduleRequest): Resource<Unit> =
-        aksi { api.updateSchedule(id, request) }
+        authRepository.aksi { api.updateSchedule(id, request) }
 
     suspend fun cancel(id: Int, alasan: String): Resource<Unit> =
-        aksi { api.cancelSchedule(id, CancelScheduleRequest(alasan.trim().ifEmpty { null })) }
-
-    suspend fun delete(id: Int): Resource<Unit> = aksi { api.deleteSchedule(id) }
-
-    /** Diubah di dalam safeApiCall supaya tanggal yang formatnya salah menjadi Resource.Error. */
-    private suspend fun <D, T : Any> ambil(
-        call: suspend () -> ApiResponse<D>,
-        ubah: (D & Any) -> T,
-    ): Resource<T> = authRepository.cekPeran(
-        safeApiCall {
-            val response = call()
-            ApiResponse(response.success, response.message, response.data?.let(ubah))
+        authRepository.aksi {
+            api.cancelSchedule(id, CancelScheduleRequest(alasan.trim().ifEmpty { null }))
         }
-    )
 
-    private suspend fun aksi(call: suspend () -> ApiResponse<*>): Resource<Unit> =
-        authRepository.cekPeran(safeApiCallNoData(call))
+    suspend fun delete(id: Int): Resource<Unit> =
+        authRepository.aksi { api.deleteSchedule(id) }
 
     companion object {
         const val PAGE_SIZE = 20

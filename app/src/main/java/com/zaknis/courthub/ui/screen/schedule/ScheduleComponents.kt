@@ -178,21 +178,22 @@ fun RentangTanggalDialog(
     }
 }
 
-/** Tanggal sebelum [minimal] tidak bisa dipilih. */
+/** @param minimal tanggal sebelumnya tidak bisa dipilih, null = bebas. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TanggalDialog(
     tanggal: LocalDate?,
-    minimal: LocalDate,
+    minimal: LocalDate?,
     onDismiss: () -> Unit,
     onPilih: (LocalDate) -> Unit,
 ) {
     val bisaDipilih = remember(minimal) {
         object : SelectableDates {
             override fun isSelectableDate(utcTimeMillis: Long) =
-                utcTimeMillis >= minimal.toUtcMillis()
+                minimal == null || utcTimeMillis >= minimal.toUtcMillis()
 
-            override fun isSelectableYear(year: Int) = year >= minimal.year
+            override fun isSelectableYear(year: Int) =
+                minimal == null || year >= minimal.year
         }
     }
     val state = rememberDatePickerState(
@@ -210,7 +211,19 @@ fun TanggalDialog(
             )
         },
         dismissButton = { LinkButton("Batal", onClick = onDismiss) },
-    ) { DatePicker(state) }
+    ) {
+        DatePicker(
+            state = state,
+            // Judul bawaan "Tanggal yang dipilih" terpotong selama belum ada tanggal terpilih.
+            headline = {
+                Text(
+                    dipilih?.formatLengkap() ?: "Belum dipilih",
+                    style = MaterialTheme.typography.titleLarge,
+                    modifier = Modifier.padding(start = 24.dp, end = 12.dp, bottom = 12.dp),
+                )
+            },
+        )
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

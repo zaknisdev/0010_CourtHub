@@ -41,6 +41,42 @@ sealed class Route(val pattern: String) {
         fun create(id: Int? = null) = if (id == null) "schedule_form" else "schedule_form?id=$id"
     }
 
+    /** Rekap dan riwayat sesi untuk Pengurus. */
+    data object AttendanceRecap : Route("attendance_recap")
+
+    data object AttendanceSession : Route("attendance_session/{id}") {
+        const val ARG_ID = "id"
+        fun create(id: Int) = "attendance_session/$id"
+    }
+
+    /** Presensi milik user yang login. */
+    data object AttendanceHome : Route("attendance_home")
+    data object ScanQr : Route("scan_qr")
+
+    data object MatchList : Route("match_list")
+
+    data object MatchDetail : Route("match_detail/{id}") {
+        const val ARG_ID = "id"
+        fun create(id: Int) = "match_detail/$id"
+    }
+
+    /** Tanpa id = tambah pertandingan, dengan id = ubah pertandingan. */
+    data object MatchForm : Route("match_form?id={id}") {
+        const val ARG_ID = "id"
+        const val ID_BARU = -1
+        fun create(id: Int? = null) = if (id == null) "match_form" else "match_form?id=$id"
+    }
+
+    data object MatchRoster : Route("match_roster/{id}") {
+        const val ARG_ID = "id"
+        fun create(id: Int) = "match_roster/$id"
+    }
+
+    data object MatchScore : Route("match_score/{id}") {
+        const val ARG_ID = "id"
+        fun create(id: Int) = "match_score/$id"
+    }
+
     data object Login : Route("login?pesan={pesan}") {
         const val ARG_PESAN = "pesan"
         fun create(pesan: String? = null) =
@@ -52,9 +88,13 @@ sealed class Route(val pattern: String) {
         fun create(wajib: Boolean) = "ganti_password?wajib=$wajib"
     }
 
-    data object SegeraHadir : Route("segera_hadir/{judul}") {
+    data object SegeraHadir : Route("segera_hadir/{judul}?tahap={tahap}") {
         const val ARG_JUDUL = "judul"
-        fun create(judul: String) = "segera_hadir/${Uri.encode(judul)}"
+        const val ARG_TAHAP = "tahap"
+
+        /** @param tahap tahap pengerjaan yang akan mengisi layar ini, mis. "H9". */
+        fun create(judul: String, tahap: String? = null) =
+            "segera_hadir/${Uri.encode(judul)}" + if (tahap == null) "" else "?tahap=$tahap"
     }
 
     companion object {

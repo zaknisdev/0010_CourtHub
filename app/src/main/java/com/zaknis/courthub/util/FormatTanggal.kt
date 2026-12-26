@@ -1,8 +1,11 @@
 package com.zaknis.courthub.util
 
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.LocalTime
+import java.time.OffsetDateTime
 import java.time.YearMonth
+import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
@@ -31,5 +34,18 @@ fun LocalTime.formatJam(): String = format(JAM)
 fun formatJam(mulai: LocalTime, selesai: LocalTime): String =
     "${mulai.formatJam()}–${selesai.formatJam()}"
 
+/** Jadwal dan presensi selalu berarti waktu Jakarta, apa pun zona waktu perangkatnya. */
+private val ZONA_WIB = ZoneId.of("Asia/Jakarta")
+
+fun hariIniWib(): LocalDate = LocalDate.now(ZONA_WIB)
+
+/** Mengubah waktu ISO dari backend, mis. "2026-12-26T09:05:00.000Z" menjadi 16.05 WIB. */
+fun parseWaktuWib(iso: String): LocalDateTime =
+    OffsetDateTime.parse(iso).atZoneSameInstant(ZONA_WIB).toLocalDateTime()
+
 /** "16:00", format yang dipakai backend. */
 fun LocalTime.toApi(): String = format(JAM_API)
+
+/** 85.7 → "85,7%", 80.0 → "80%" */
+fun formatPersen(nilai: Double): String =
+    if (nilai % 1.0 == 0.0) "${nilai.toInt()}%" else "%.1f%%".format(LOCALE_INDONESIA, nilai)

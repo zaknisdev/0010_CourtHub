@@ -8,6 +8,8 @@ import com.zaknis.courthub.data.local.Role
 @Composable
 fun BerandaAnggotaScreen(
     onJadwal: () -> Unit,
+    onPresensi: () -> Unit,
+    onPertandingan: () -> Unit,
     onSegeraHadir: (judul: String) -> Unit,
     onProfil: () -> Unit,
     onGantiPassword: () -> Unit,
@@ -22,7 +24,8 @@ fun BerandaAnggotaScreen(
         menu = listOf(
             MenuBeranda("Profil", R.drawable.ic_person, onProfil),
             MenuBeranda("Jadwal", R.drawable.ic_event, onJadwal),
-            segera("Presensi", R.drawable.ic_check_circle),
+            MenuBeranda("Presensi", R.drawable.ic_check_circle, onPresensi),
+            MenuBeranda("Pertandingan", R.drawable.ic_basketball, onPertandingan),
             segera("Statistik Saya", R.drawable.ic_bar_chart),
             segera("Iuran Saya", R.drawable.ic_credit_card),
             segera("Evaluasi AI", R.drawable.ic_sparkle),
