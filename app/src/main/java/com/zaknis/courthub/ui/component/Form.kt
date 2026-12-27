@@ -49,6 +49,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.zaknis.courthub.R
 import kotlinx.coroutines.flow.drop
@@ -75,6 +76,7 @@ fun FormColumn(contentPadding: PaddingValues, content: @Composable ColumnScope.(
     }
 }
 
+/** @param keterangan teks bantuan di bawah field, digantikan [error] kalau ada. */
 @Composable
 fun FormTextField(
     value: String,
@@ -84,13 +86,18 @@ fun FormTextField(
     enabled: Boolean,
     keyboardType: KeyboardType = KeyboardType.Text,
     imeAction: ImeAction = ImeAction.Next,
+    keterangan: String? = null,
+    prefix: String? = null,
+    visualTransformation: VisualTransformation = VisualTransformation.None,
 ) {
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
         label = { Text(label) },
+        prefix = prefix?.let { { Text(it) } },
         isError = error != null,
-        supportingText = error?.let { { Text(it) } },
+        supportingText = (error ?: keterangan)?.let { { Text(it) } },
+        visualTransformation = visualTransformation,
         enabled = enabled,
         singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = keyboardType, imeAction = imeAction),

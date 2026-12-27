@@ -33,6 +33,10 @@ import com.zaknis.courthub.ui.screen.attendance.ScanQrScreen
 import com.zaknis.courthub.ui.screen.attendance.SessionScreen
 import com.zaknis.courthub.ui.screen.beranda.BerandaAnggotaScreen
 import com.zaknis.courthub.ui.screen.beranda.BerandaPengurusScreen
+import com.zaknis.courthub.ui.screen.fee.FeeDetailScreen
+import com.zaknis.courthub.ui.screen.fee.FeeFormScreen
+import com.zaknis.courthub.ui.screen.fee.FeeHubScreen
+import com.zaknis.courthub.ui.screen.fee.MyFeesScreen
 import com.zaknis.courthub.ui.screen.gantipassword.GantiPasswordScreen
 import com.zaknis.courthub.ui.screen.login.LoginScreen
 import com.zaknis.courthub.ui.screen.match.MatchDetailScreen
@@ -68,6 +72,7 @@ private val LAYAR_DENGAN_TOMBOL_BAWAH = setOf(
     Route.MatchList.pattern,
     Route.MatchRoster.pattern,
     Route.MatchStats.pattern,
+    Route.FeeHub.pattern,
 )
 
 @Composable
@@ -179,6 +184,9 @@ fun AppNavHost(
                         onStatistik = dropUnlessResumed {
                             navController.navigate(Route.StatHub.pattern)
                         },
+                        onIuran = dropUnlessResumed {
+                            navController.navigate(Route.FeeHub.pattern)
+                        },
                         onSegeraHadir = { navController.navigateSegeraHadir(it) },
                         onProfil = dropUnlessResumed {
                             navController.navigate(Route.Profil.pattern)
@@ -207,6 +215,9 @@ fun AppNavHost(
                         },
                         onLeaderboard = dropUnlessResumed {
                             navController.navigate(Route.StatHub.pattern)
+                        },
+                        onIuran = dropUnlessResumed {
+                            navController.navigate(Route.MyFees.pattern)
                         },
                         onSegeraHadir = { navController.navigateSegeraHadir(it) },
                         onProfil = dropUnlessResumed {
@@ -539,6 +550,74 @@ fun AppNavHost(
                 Guard {
                     PlayerStatScreen(
                         isSaya = true,
+                        onBack = dropUnlessResumed { navController.popBackStack() },
+                        onPesan = ::showActionMessage,
+                    )
+                }
+            }
+            composable(Route.FeeHub.pattern) {
+                Guard(Role.PENGURUS) {
+                    FeeHubScreen(
+                        onBack = dropUnlessResumed { navController.popBackStack() },
+                        onDetail = { id ->
+                            navController.navigate(Route.FeeDetail.create(id)) {
+                                launchSingleTop = true
+                            }
+                        },
+                        onBuat = dropUnlessResumed {
+                            navController.navigate(Route.FeeForm.create())
+                        },
+                        onIuranSaya = dropUnlessResumed {
+                            navController.navigate(Route.MyFees.pattern)
+                        },
+                        onPesan = ::showActionMessage,
+                    )
+                }
+            }
+            composable(
+                Route.FeeForm.pattern,
+                arguments = listOf(
+                    navArgument(Route.FeeForm.ARG_ID) {
+                        type = NavType.IntType
+                        defaultValue = Route.FeeForm.ID_BARU
+                    }
+                ),
+            ) {
+                Guard(Role.PENGURUS) {
+                    FeeFormScreen(
+                        onBack = dropUnlessResumed { navController.popBackStack() },
+                        onSelesai = { pesan ->
+                            navController.popBackStack()
+                            showActionMessage(pesan)
+                        },
+                        onPesan = ::showActionMessage,
+                    )
+                }
+            }
+            composable(
+                Route.FeeDetail.pattern,
+                arguments = listOf(
+                    navArgument(Route.FeeDetail.ARG_ID) { type = NavType.IntType }
+                ),
+            ) { entry ->
+                val id = checkNotNull(entry.arguments).getInt(Route.FeeDetail.ARG_ID)
+                Guard(Role.PENGURUS) {
+                    FeeDetailScreen(
+                        onBack = dropUnlessResumed { navController.popBackStack() },
+                        onUbah = dropUnlessResumed {
+                            navController.navigate(Route.FeeForm.create(id))
+                        },
+                        onDihapus = { pesan ->
+                            navController.popBackStack()
+                            showActionMessage(pesan)
+                        },
+                        onPesan = ::showActionMessage,
+                    )
+                }
+            }
+            composable(Route.MyFees.pattern) {
+                Guard {
+                    MyFeesScreen(
                         onBack = dropUnlessResumed { navController.popBackStack() },
                         onPesan = ::showActionMessage,
                     )

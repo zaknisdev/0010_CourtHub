@@ -20,6 +20,9 @@ private val JAM_API = DateTimeFormatter.ofPattern("HH:mm", Locale.ROOT)
 /** "Sabtu, 26 Des 2026" */
 fun LocalDate.formatLengkap(): String = format(TANGGAL_LENGKAP)
 
+/** "26 Des 2026" */
+fun LocalDate.formatTanggal(): String = format(TANGGAL)
+
 /** "26 Des 2026–2 Jan 2027", atau satu tanggal saja kalau keduanya sama. */
 fun formatRentang(dari: LocalDate, sampai: LocalDate): String =
     if (dari == sampai) dari.format(TANGGAL) else "${dari.format(TANGGAL)}–${sampai.format(TANGGAL)}"

@@ -1,6 +1,14 @@
 package com.zaknis.courthub.util
 
+import com.zaknis.courthub.data.local.SettingsStore
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+
+/**
+ * Alamat gambar bukti bayar. Host-nya diganti HostInterceptor, jadi hanya bisa dimuat dengan
+ * ImageLoader khusus bukti di AppContainer.
+ */
+fun buildBuktiUrl(paymentId: Int): String =
+    "${SettingsStore.DEFAULT_SERVER_URL}fees/payments/$paymentId/bukti"
 
 /**
  * Alamat lengkap foto: skema, host, dan port dari [serverUrl] (path "/api/" dibuang) digabung

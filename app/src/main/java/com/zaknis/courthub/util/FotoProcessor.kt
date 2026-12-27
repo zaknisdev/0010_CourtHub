@@ -24,31 +24,46 @@ class FotoProcessor(context: Context) {
 
     private val resolver = context.applicationContext.contentResolver
 
-    /** @return JPEG yang sudah tegak dan dikecilkan, atau null kalau gambarnya tidak bisa dibaca. */
-    suspend fun siapkan(uri: Uri): ByteArray? = withContext(Dispatchers.IO) {
-        try {
-            val bitmap = decode(uri) ?: return@withContext null
-            val hasil = rapikan(bitmap, orientasi(uri))
-            bitmap.recycle()
-            ByteArrayOutputStream().use { output ->
-                val berhasil = hasil.compress(Bitmap.CompressFormat.JPEG, KUALITAS_JPEG, output)
-                hasil.recycle()
-                output.toByteArray().takeIf { berhasil }
+    /**
+     * @param sisiMaks sisi terpanjang hasilnya, dalam piksel.
+     * @return JPEG yang sudah tegak, dikecilkan, dan di bawah 2 MB, atau null kalau gambarnya
+     * tidak bisa dibaca.
+     */
+    suspend fun siapkan(uri: Uri, sisiMaks: Int = SISI_FOTO): ByteArray? =
+        withContext(Dispatchers.IO) {
+            try {
+                val bitmap = decode(uri, sisiMaks) ?: return@withContext null
+                val hasil = rapikan(bitmap, orientasi(uri), sisiMaks)
+                bitmap.recycle()
+                try {
+                    kompres(hasil)
+                } finally {
+                    hasil.recycle()
+                }
+            } catch (_: IOException) {
+                null
+            } catch (_: SecurityException) {
+                null // izin baca Uri sudah dicabut
             }
-        } catch (_: IOException) {
-            null
-        } catch (_: SecurityException) {
-            null // izin baca Uri sudah dicabut
         }
+
+    /** Kualitasnya diturunkan bertahap sampai ukurannya di bawah batas backend. */
+    private fun kompres(bitmap: Bitmap): ByteArray? {
+        for (kualitas in KUALITAS_JPEG downTo KUALITAS_MIN step 10) {
+            val output = ByteArrayOutputStream()
+            if (!bitmap.compress(Bitmap.CompressFormat.JPEG, kualitas, output)) return null
+            if (output.size() < UKURAN_MAKS) return output.toByteArray()
+        }
+        return null
     }
 
-    private fun decode(uri: Uri): Bitmap? {
+    private fun decode(uri: Uri, sisiMaks: Int): Bitmap? {
         val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         buka(uri) { BitmapFactory.decodeStream(it, null, options) }
         if (options.outWidth <= 0 || options.outHeight <= 0) return null
 
         options.inJustDecodeBounds = false
-        options.inSampleSize = sampleSize(max(options.outWidth, options.outHeight), SISI_MAKS)
+        options.inSampleSize = sampleSize(max(options.outWidth, options.outHeight), sisiMaks)
         return buka(uri) { BitmapFactory.decodeStream(it, null, options) }
     }
 
@@ -61,7 +76,7 @@ class FotoProcessor(context: Context) {
         resolver.openInputStream(uri)?.use(block)
 
     /** Mengecilkan dan menegakkan gambar dalam satu kali gambar ulang. */
-    private fun rapikan(source: Bitmap, orientasi: Int): Bitmap {
+    private fun rapikan(source: Bitmap, orientasi: Int, sisiMaks: Int): Bitmap {
         val matrix = Matrix().apply {
             when (orientasi) {
                 ExifInterface.ORIENTATION_FLIP_HORIZONTAL -> postScale(-1f, 1f)
@@ -79,7 +94,7 @@ class FotoProcessor(context: Context) {
                 ExifInterface.ORIENTATION_ROTATE_270 -> postRotate(-90f)
             }
         }
-        val skala = (SISI_MAKS.toFloat() / max(source.width, source.height)).coerceAtMost(1f)
+        val skala = (sisiMaks.toFloat() / max(source.width, source.height)).coerceAtMost(1f)
         matrix.postScale(skala, skala)
 
         // Rotasi memindahkan gambar ke koordinat negatif, jadi digeser kembali ke (0, 0).
@@ -100,8 +115,14 @@ class FotoProcessor(context: Context) {
 
     companion object {
         const val MSG_GAGAL_DIBACA = "Foto tidak bisa dibaca. Pilih foto lain"
-        private const val SISI_MAKS = 1080
+
+        /** Lebih besar dari foto profil supaya tulisan di tangkapan layar bukti tetap terbaca. */
+        const val SISI_BUKTI = 1920
+
+        private const val SISI_FOTO = 1080
         private const val KUALITAS_JPEG = 85
+        private const val KUALITAS_MIN = 45
+        private const val UKURAN_MAKS = 2 * 1024 * 1024
     }
 }
 

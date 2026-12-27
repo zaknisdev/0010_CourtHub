@@ -5,6 +5,7 @@ private val AWALAN_KONFLIK = mapOf(
     "NIM" to "nim",
     "Email" to "email",
     "Nomor punggung" to "nomor_punggung",
+    "Tagihan periode" to "periode",
 )
 
 /**

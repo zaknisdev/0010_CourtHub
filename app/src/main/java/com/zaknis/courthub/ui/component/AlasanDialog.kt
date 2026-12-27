@@ -15,7 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.zaknis.courthub.data.repository.aksi
 
-/** Konfirmasi dengan alasan yang boleh dikosongkan. */
+/** @param minKarakter panjang minimal alasan, 0 = boleh dikosongkan. */
 @Composable
 fun AlasanDialog(
     judul: String,
@@ -23,6 +23,7 @@ fun AlasanDialog(
     aksi: String,
     onDismiss: () -> Unit,
     onAksi: (alasan: String) -> Unit,
+    minKarakter: Int = 0,
 ) {
     var alasan by rememberSaveable { mutableStateOf("") }
     AlertDialog(
@@ -34,13 +35,24 @@ fun AlasanDialog(
                 OutlinedTextField(
                     value = alasan,
                     onValueChange = { alasan = it.take(255) },
-                    label = { Text("Alasan (opsional)") },
+                    label = { Text(if (minKarakter > 0) "Alasan" else "Alasan (opsional)") },
+                    supportingText = if (minKarakter > 1) {
+                        { Text("Minimal $minKarakter karakter") }
+                    } else {
+                        null
+                    },
                     maxLines = 4,
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
         },
-        confirmButton = { LinkButton(aksi, onClick = { onAksi(alasan) }) },
+        confirmButton = {
+            LinkButton(
+                aksi,
+                onClick = { onAksi(alasan) },
+                enabled = alasan.trim().length >= minKarakter,
+            )
+        },
         dismissButton = { LinkButton("Kembali", onClick = onDismiss) },
     )
 }

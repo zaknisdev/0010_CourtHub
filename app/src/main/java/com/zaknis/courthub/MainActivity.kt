@@ -11,6 +11,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zaknis.courthub.navigation.AppNavHost
+import com.zaknis.courthub.ui.component.LocalBuktiImageLoader
 import com.zaknis.courthub.ui.component.LocalSumberFoto
 import com.zaknis.courthub.ui.component.SumberFoto
 import com.zaknis.courthub.ui.theme.CourtHubTheme
@@ -41,7 +42,10 @@ class MainActivity : ComponentActivity() {
                     combine(settings.serverUrl, settings.fotoDiubahPada, ::SumberFoto)
                 }.collectAsStateWithLifecycle(initialValue = null)
 
-                CompositionLocalProvider(LocalSumberFoto provides sumberFoto) {
+                CompositionLocalProvider(
+                    LocalSumberFoto provides sumberFoto,
+                    LocalBuktiImageLoader provides container.buktiImageLoader,
+                ) {
                     AppNavHost(container)
                 }
             }

@@ -93,6 +93,24 @@ sealed class Route(val pattern: String) {
     /** Statistik milik user yang login. */
     data object MyStats : Route("my_stats")
 
+    /** Tagihan dan rekap kas untuk Pengurus. */
+    data object FeeHub : Route("fee_hub")
+
+    /** Tanpa id = buat tagihan, dengan id = ubah tagihan. */
+    data object FeeForm : Route("fee_form?id={id}") {
+        const val ARG_ID = "id"
+        const val ID_BARU = -1
+        fun create(id: Int? = null) = if (id == null) "fee_form" else "fee_form?id=$id"
+    }
+
+    data object FeeDetail : Route("fee_detail/{id}") {
+        const val ARG_ID = "id"
+        fun create(id: Int) = "fee_detail/$id"
+    }
+
+    /** Iuran milik user yang login. */
+    data object MyFees : Route("my_fees")
+
     data object Login : Route("login?pesan={pesan}") {
         const val ARG_PESAN = "pesan"
         fun create(pesan: String? = null) =

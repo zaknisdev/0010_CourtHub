@@ -2,6 +2,9 @@ package com.zaknis.courthub.di
 
 import android.content.Context
 import androidx.datastore.preferences.preferencesDataStore
+import coil3.ImageLoader
+import coil3.network.okhttp.OkHttpNetworkFetcherFactory
+import coil3.request.CachePolicy
 import com.zaknis.courthub.BuildConfig
 import com.zaknis.courthub.data.local.SettingsStore
 import com.zaknis.courthub.data.local.TokenStore
@@ -11,6 +14,7 @@ import com.zaknis.courthub.data.remote.HostInterceptor
 import com.zaknis.courthub.data.remote.TokenAuthenticator
 import com.zaknis.courthub.data.repository.AttendanceRepository
 import com.zaknis.courthub.data.repository.AuthRepository
+import com.zaknis.courthub.data.repository.FeeRepository
 import com.zaknis.courthub.data.repository.MatchRepository
 import com.zaknis.courthub.data.repository.MemberRepository
 import com.zaknis.courthub.data.repository.ProfileRepository
@@ -71,8 +75,24 @@ class AppContainer(context: Context) {
     val attendanceRepository = AttendanceRepository(api, authRepository)
     val matchRepository = MatchRepository(api, authRepository)
     val statRepository = StatRepository(api, authRepository)
+    val feeRepository = FeeRepository(api, authRepository)
     val settingsRepository = SettingsRepository(api, settingsStore)
     val fotoProcessor = FotoProcessor(context)
+
+    /**
+     * Khusus gambar bukti bayar: memakai [apiClient] supaya request-nya membawa token dan token
+     * yang kedaluwarsa ikut diperbarui.
+     *
+     * Tanpa cache, karena alamatnya tetap sama setelah bukti diganti (Pengurus tidak boleh
+     * memverifikasi gambar lama), dan bukti transfer tidak perlu tertinggal di perangkat.
+     */
+    val buktiImageLoader: ImageLoader by lazy {
+        ImageLoader.Builder(context.applicationContext)
+            .components { add(OkHttpNetworkFetcherFactory(callFactory = { apiClient })) }
+            .memoryCachePolicy(CachePolicy.DISABLED)
+            .diskCachePolicy(CachePolicy.DISABLED)
+            .build()
+    }
 
     private fun createApi(client: OkHttpClient): ApiService = Retrofit.Builder()
         // Host sebenarnya diatur HostInterceptor; dari sini hanya path /api/ yang terpakai.

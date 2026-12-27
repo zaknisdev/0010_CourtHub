@@ -7,7 +7,13 @@ import com.zaknis.courthub.data.remote.dto.CancelScheduleRequest
 import com.zaknis.courthub.data.remote.dto.ChangePasswordRequest
 import com.zaknis.courthub.data.remote.dto.ChangeRoleRequest
 import com.zaknis.courthub.data.remote.dto.CreatedMemberDto
+import com.zaknis.courthub.data.remote.dto.FeeDetailDto
+import com.zaknis.courthub.data.remote.dto.FeePageDto
+import com.zaknis.courthub.data.remote.dto.FeeReasonRequest
+import com.zaknis.courthub.data.remote.dto.FeeRecapDto
+import com.zaknis.courthub.data.remote.dto.FeeRequest
 import com.zaknis.courthub.data.remote.dto.FotoDto
+import com.zaknis.courthub.data.remote.dto.MyFeesDto
 import com.zaknis.courthub.data.remote.dto.HealthDto
 import com.zaknis.courthub.data.remote.dto.LeaderboardDto
 import com.zaknis.courthub.data.remote.dto.LoginDto
@@ -319,4 +325,70 @@ interface ApiService {
         @Query("page") page: Int,
         @Query("limit") limit: Int,
     ): ApiResponse<StatSearchPageDto>
+
+    @GET("fees")
+    suspend fun fees(
+        @Query("q") q: String?,
+        @Query("page") page: Int,
+        @Query("limit") limit: Int,
+    ): ApiResponse<FeePageDto>
+
+    @GET("fees/{id}")
+    suspend fun fee(
+        @Path("id") id: Int,
+        @Query("q") q: String?,
+        @Query("status") status: String?,
+    ): ApiResponse<FeeDetailDto>
+
+    @POST("fees")
+    suspend fun createFee(@Body body: FeeRequest): ApiResponse<Any>
+
+    @PUT("fees/{id}")
+    suspend fun updateFee(@Path("id") id: Int, @Body body: FeeRequest): ApiResponse<Any>
+
+    @DELETE("fees/{id}")
+    suspend fun deleteFee(@Path("id") id: Int): ApiResponse<Any>
+
+    @POST("fees/{id}/sync")
+    suspend fun syncFee(@Path("id") id: Int): ApiResponse<Any>
+
+    @PATCH("fees/payments/{id}/verify")
+    suspend fun verifyPayment(@Path("id") paymentId: Int): ApiResponse<Any>
+
+    @PATCH("fees/payments/{id}/cash")
+    suspend fun cashPayment(@Path("id") paymentId: Int): ApiResponse<Any>
+
+    @PATCH("fees/payments/{id}/reject")
+    suspend fun rejectPayment(
+        @Path("id") paymentId: Int,
+        @Body body: FeeReasonRequest,
+    ): ApiResponse<Any>
+
+    @PATCH("fees/payments/{id}/revert")
+    suspend fun revertPayment(
+        @Path("id") paymentId: Int,
+        @Body body: FeeReasonRequest,
+    ): ApiResponse<Any>
+
+    @GET("fees/recap")
+    suspend fun feeRecap(
+        @Query("dari") dari: String?,
+        @Query("sampai") sampai: String?,
+    ): ApiResponse<FeeRecapDto>
+
+    @POST("fees/reminders/run")
+    suspend fun runFeeReminders(): ApiResponse<Any>
+
+    @GET("fees/me")
+    suspend fun myFees(
+        @Query("q") q: String?,
+        @Query("status") status: String?,
+    ): ApiResponse<MyFeesDto>
+
+    @Multipart
+    @POST("fees/payments/{id}/proof")
+    suspend fun uploadProof(
+        @Path("id") paymentId: Int,
+        @Part bukti: MultipartBody.Part,
+    ): ApiResponse<Any>
 }
