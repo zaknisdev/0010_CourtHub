@@ -44,8 +44,14 @@ data class MatchDetailUiState(
 
     val bisaInputStatistik: Boolean get() = isPengurus && match?.status == StatusMatch.SELESAI
 
+    val bisaSaranStarter: Boolean
+        get() = isPengurus && match?.status == StatusMatch.TERJADWAL &&
+            detail?.roster.orEmpty().size >= JUMLAH_STARTER
+
     val bisaDihapus: Boolean get() = isPengurus && match?.punyaStatistik == false
 }
+
+private const val JUMLAH_STARTER = 5
 
 class MatchDetailViewModel(
     private val repository: MatchRepository,

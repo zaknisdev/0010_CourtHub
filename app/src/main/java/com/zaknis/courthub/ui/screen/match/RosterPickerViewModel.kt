@@ -10,7 +10,6 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.zaknis.courthub.data.model.MAKS_ROSTER
 import com.zaknis.courthub.data.model.RosterPlayer
 import com.zaknis.courthub.data.remote.dto.MemberDto
-import com.zaknis.courthub.data.remote.dto.MemberStatus
 import com.zaknis.courthub.data.repository.MatchRepository
 import com.zaknis.courthub.data.repository.MemberRepository
 import com.zaknis.courthub.di.appContainer
@@ -115,7 +114,7 @@ class RosterPickerViewModel(
     fun muat() {
         _uiState.update { it.copy(error = null) }
         viewModelScope.launch {
-            val anggota = async { semuaAnggotaAktif() }
+            val anggota = async { memberRepository.semuaAktif() }
             val detail = repository.detail(id)
             val hasil = anggota.await()
             _uiState.update {
@@ -127,25 +126,6 @@ class RosterPickerViewModel(
                         it.copy(calon = calon, terpilih = pilihanAwal(calon, detail.data.roster))
                     }
                     else -> it
-                }
-            }
-        }
-    }
-
-    private suspend fun semuaAnggotaAktif(): Resource<List<MemberDto>> {
-        val semua = mutableListOf<MemberDto>()
-        var page = 1
-        while (true) {
-            val result =
-                memberRepository.list(page, limit = LIMIT_MAKS, status = MemberStatus.AKTIF)
-            when (result) {
-                is Resource.Error -> return result
-                is Resource.Success -> {
-                    semua += result.data.items
-                    if (page >= result.data.pagination.totalPages) {
-                        return Resource.Success(semua.distinctBy { it.id }, result.message)
-                    }
-                    page++
                 }
             }
         }
@@ -196,8 +176,6 @@ class RosterPickerViewModel(
     fun onPesanTampil() = _uiState.update { it.copy(pesan = null) }
 
     companion object {
-        private const val LIMIT_MAKS = 100
-
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 val handle: SavedStateHandle = createSavedStateHandle()

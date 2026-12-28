@@ -26,7 +26,14 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.zaknis.courthub.data.local.Role
+import com.zaknis.courthub.data.local.UserSummary
+import com.zaknis.courthub.data.model.ScopeAnalisis
 import com.zaknis.courthub.di.AppContainer
+import com.zaknis.courthub.ui.screen.ai.AiHubScreen
+import com.zaknis.courthub.ui.screen.ai.AnalysisDetailScreen
+import com.zaknis.courthub.ui.screen.ai.EvaluationScreen
+import com.zaknis.courthub.ui.screen.ai.StartingFiveScreen
+import com.zaknis.courthub.ui.screen.ai.TrainingScreen
 import com.zaknis.courthub.ui.screen.attendance.AttendanceHomeScreen
 import com.zaknis.courthub.ui.screen.attendance.AttendanceRecapScreen
 import com.zaknis.courthub.ui.screen.attendance.ScanQrScreen
@@ -47,6 +54,8 @@ import com.zaknis.courthub.ui.screen.match.ScoreInputScreen
 import com.zaknis.courthub.ui.screen.member.MemberDetailScreen
 import com.zaknis.courthub.ui.screen.member.MemberFormScreen
 import com.zaknis.courthub.ui.screen.member.MemberListScreen
+import com.zaknis.courthub.ui.screen.notifikasi.NotificationScreen
+import com.zaknis.courthub.ui.screen.notifikasi.NotificationSettingsScreen
 import com.zaknis.courthub.ui.screen.onboarding.OnboardingScreen
 import com.zaknis.courthub.ui.screen.profil.ProfilScreen
 import com.zaknis.courthub.ui.screen.register.RegisterScreen
@@ -73,6 +82,14 @@ private val LAYAR_DENGAN_TOMBOL_BAWAH = setOf(
     Route.MatchRoster.pattern,
     Route.MatchStats.pattern,
     Route.FeeHub.pattern,
+)
+
+private val LAYAR_SEBELUM_BERANDA = setOf(
+    Route.Splash.pattern,
+    Route.Onboarding.pattern,
+    Route.Login.pattern,
+    Route.Register.pattern,
+    Route.GantiPassword.pattern,
 )
 
 @Composable
@@ -105,12 +122,28 @@ fun AppNavHost(
         }
     }
 
+    val layar by navController.currentBackStackEntryAsState()
+    val route = layar?.destination?.route
+    val bukaNotifikasi by container.bukaNotifikasi.collectAsStateWithLifecycle()
+    LaunchedEffect(bukaNotifikasi, route) {
+        // Notifikasi yang diketuk saat aplikasi mati menunggu Splash atau Login selesai dulu.
+        if (bukaNotifikasi && route != null && route !in LAYAR_SEBELUM_BERANDA) {
+            container.bukaNotifikasi.value = false
+            navController.navigateSekali(Route.Notifications.pattern)
+        }
+    }
+
     @Composable
-    fun Guard(role: String? = null, content: @Composable () -> Unit) = SessionGuard(
+    fun Guard(
+        role: String? = null,
+        izin: (UserSummary) -> Boolean = { true },
+        content: @Composable () -> Unit,
+    ) = SessionGuard(
         currentUser = container.authRepository.currentUser,
         role = role,
         onBelumLogin = { navController.navigateToLogin() },
         onRoleTidakSesuai = { navController.navigateAsRoot(Route.BerandaAnggota.pattern) },
+        izin = izin,
         content = content,
     )
 
@@ -187,7 +220,16 @@ fun AppNavHost(
                         onIuran = dropUnlessResumed {
                             navController.navigate(Route.FeeHub.pattern)
                         },
+                        onAnalisisAi = dropUnlessResumed {
+                            navController.navigate(Route.AiHub.pattern)
+                        },
                         onSegeraHadir = { navController.navigateSegeraHadir(it) },
+                        onNotifikasi = dropUnlessResumed {
+                            navController.navigate(Route.Notifications.pattern)
+                        },
+                        onPengaturanNotifikasi = {
+                            navController.navigate(Route.NotificationSettings.pattern)
+                        },
                         onProfil = dropUnlessResumed {
                             navController.navigate(Route.Profil.pattern)
                         },
@@ -219,7 +261,15 @@ fun AppNavHost(
                         onIuran = dropUnlessResumed {
                             navController.navigate(Route.MyFees.pattern)
                         },
-                        onSegeraHadir = { navController.navigateSegeraHadir(it) },
+                        onEvaluasiAi = {
+                            navController.navigateSekali(Route.AiEvaluation.create(it))
+                        },
+                        onNotifikasi = dropUnlessResumed {
+                            navController.navigate(Route.Notifications.pattern)
+                        },
+                        onPengaturanNotifikasi = {
+                            navController.navigate(Route.NotificationSettings.pattern)
+                        },
                         onProfil = dropUnlessResumed {
                             navController.navigate(Route.Profil.pattern)
                         },
@@ -434,6 +484,9 @@ fun AppNavHost(
                         onStatistik = dropUnlessResumed {
                             navController.navigate(Route.MatchStats.create(id))
                         },
+                        onSaranStarter = dropUnlessResumed {
+                            navController.navigate(Route.AiStartingFive.create(id))
+                        },
                         onDihapus = { pesan ->
                             navController.popBackStack()
                             showActionMessage(pesan)
@@ -542,6 +595,7 @@ fun AppNavHost(
                     PlayerStatScreen(
                         isSaya = false,
                         onBack = dropUnlessResumed { navController.popBackStack() },
+                        onEvaluasi = { navController.navigateSekali(Route.AiEvaluation.create(it)) },
                         onPesan = ::showActionMessage,
                     )
                 }
@@ -551,6 +605,7 @@ fun AppNavHost(
                     PlayerStatScreen(
                         isSaya = true,
                         onBack = dropUnlessResumed { navController.popBackStack() },
+                        onEvaluasi = { navController.navigateSekali(Route.AiEvaluation.create(it)) },
                         onPesan = ::showActionMessage,
                     )
                 }
@@ -623,6 +678,114 @@ fun AppNavHost(
                     )
                 }
             }
+            composable(Route.AiHub.pattern) {
+                Guard(Role.PENGURUS) {
+                    AiHubScreen(
+                        onBack = dropUnlessResumed { navController.popBackStack() },
+                        onLatihanTim = dropUnlessResumed {
+                            navController.navigate(Route.AiTraining.create(ScopeAnalisis.TIM))
+                        },
+                        onEvaluasi = { navController.navigateSekali(Route.AiEvaluation.create(it)) },
+                        onStartingFive = {
+                            navController.navigateSekali(Route.AiStartingFive.create(it))
+                        },
+                        onHasil = { navController.navigateSekali(Route.AiAnalysis.create(it)) },
+                        onPesan = ::showActionMessage,
+                    )
+                }
+            }
+            composable(
+                Route.AiEvaluation.pattern,
+                arguments = listOf(
+                    navArgument(Route.AiEvaluation.ARG_USER_ID) { type = NavType.IntType }
+                ),
+            ) { entry ->
+                val id = checkNotNull(entry.arguments).getInt(Route.AiEvaluation.ARG_USER_ID)
+                Guard(izin = { it.role == Role.PENGURUS || it.id == id }) {
+                    val user by container.authRepository.currentUser
+                        .collectAsStateWithLifecycle(initialValue = null)
+                    EvaluationScreen(
+                        isSaya = user?.id == id,
+                        onLatihan = dropUnlessResumed {
+                            navController.navigate(
+                                Route.AiTraining.create(ScopeAnalisis.PEMAIN, id)
+                            )
+                        },
+                        onBack = dropUnlessResumed { navController.popBackStack() },
+                        onPesan = ::showActionMessage,
+                    )
+                }
+            }
+            composable(
+                Route.AiTraining.pattern,
+                arguments = listOf(
+                    navArgument(Route.AiTraining.ARG_USER_ID) {
+                        type = NavType.IntType
+                        defaultValue = Route.AiTraining.TANPA_USER
+                    },
+                    navArgument(Route.AiTraining.ARG_SCOPE) {
+                        type = NavType.StringType
+                        nullable = true
+                    },
+                ),
+            ) { entry ->
+                val id = checkNotNull(entry.arguments).getInt(Route.AiTraining.ARG_USER_ID)
+                val scopeTim =
+                    entry.arguments?.getString(Route.AiTraining.ARG_SCOPE) == ScopeAnalisis.TIM.kode
+                val idSendiri = { user: UserSummary ->
+                    id == Route.AiTraining.TANPA_USER || id == user.id
+                }
+                Guard(izin = { it.role == Role.PENGURUS || (!scopeTim && idSendiri(it)) }) {
+                    TrainingScreen(
+                        onBack = dropUnlessResumed { navController.popBackStack() },
+                        onPesan = ::showActionMessage,
+                    )
+                }
+            }
+            composable(
+                Route.AiStartingFive.pattern,
+                arguments = listOf(
+                    navArgument(Route.AiStartingFive.ARG_MATCH_ID) { type = NavType.IntType }
+                ),
+            ) {
+                Guard(Role.PENGURUS) {
+                    StartingFiveScreen(
+                        onBack = dropUnlessResumed { navController.popBackStack() },
+                        onPesan = ::showActionMessage,
+                    )
+                }
+            }
+            composable(
+                Route.AiAnalysis.pattern,
+                arguments = listOf(
+                    navArgument(Route.AiAnalysis.ARG_ID) { type = NavType.IntType }
+                ),
+            ) {
+                Guard(Role.PENGURUS) {
+                    AnalysisDetailScreen(
+                        onBack = dropUnlessResumed { navController.popBackStack() },
+                    )
+                }
+            }
+            composable(Route.Notifications.pattern) {
+                Guard {
+                    NotificationScreen(
+                        onBack = dropUnlessResumed { navController.popBackStack() },
+                        onPengaturan = dropUnlessResumed {
+                            navController.navigate(Route.NotificationSettings.pattern)
+                        },
+                        onPesan = ::showActionMessage,
+                    )
+                }
+            }
+            composable(Route.NotificationSettings.pattern) {
+                Guard {
+                    NotificationSettingsScreen(
+                        onBack = dropUnlessResumed { navController.popBackStack() },
+                        onPesan = ::showActionMessage,
+                    )
+                }
+            }
             composable(Route.SegeraHadir.pattern) { entry ->
                 SegeraHadirScreen(
                     judul = entry.arguments?.getString(Route.SegeraHadir.ARG_JUDUL).orEmpty(),
@@ -631,8 +794,7 @@ fun AppNavHost(
             }
         }
 
-        val entry by navController.currentBackStackEntryAsState()
-        val adaTombolBawah = entry?.destination?.route in LAYAR_DENGAN_TOMBOL_BAWAH
+        val adaTombolBawah = route in LAYAR_DENGAN_TOMBOL_BAWAH
         SnackbarHost(
             hostState = snackbarHostState,
             modifier = Modifier
@@ -668,4 +830,8 @@ private fun NavController.navigateSesi(id: Int) {
 
 private fun NavController.navigateSegeraHadir(judul: String) {
     navigate(Route.SegeraHadir.create(judul)) { launchSingleTop = true }
+}
+
+private fun NavController.navigateSekali(route: String) {
+    navigate(route) { launchSingleTop = true }
 }

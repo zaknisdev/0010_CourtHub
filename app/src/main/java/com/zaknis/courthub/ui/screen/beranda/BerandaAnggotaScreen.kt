@@ -1,6 +1,8 @@
 package com.zaknis.courthub.ui.screen.beranda
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zaknis.courthub.R
 import com.zaknis.courthub.data.local.Role
@@ -13,13 +15,15 @@ fun BerandaAnggotaScreen(
     onStatistik: () -> Unit,
     onLeaderboard: () -> Unit,
     onIuran: () -> Unit,
-    onSegeraHadir: (judul: String) -> Unit,
+    onEvaluasiAi: (userId: Int) -> Unit,
+    onNotifikasi: () -> Unit,
+    onPengaturanNotifikasi: () -> Unit,
     onProfil: () -> Unit,
     onGantiPassword: () -> Unit,
     onLoggedOut: () -> Unit,
     viewModel: BerandaViewModel = viewModel(factory = BerandaViewModel.Factory),
 ) {
-    fun segera(judul: String, icon: Int) = MenuBeranda(judul, icon) { onSegeraHadir(judul) }
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
 
     BerandaContent(
         viewModel = viewModel,
@@ -32,8 +36,10 @@ fun BerandaAnggotaScreen(
             MenuBeranda("Statistik Saya", R.drawable.ic_bar_chart, onStatistik),
             MenuBeranda("Leaderboard Tim", R.drawable.ic_leaderboard, onLeaderboard),
             MenuBeranda("Iuran Saya", R.drawable.ic_credit_card, onIuran),
-            segera("Evaluasi AI", R.drawable.ic_sparkle),
+            MenuBeranda("Evaluasi AI", R.drawable.ic_sparkle) { state.userId?.let(onEvaluasiAi) },
         ),
+        onNotifikasi = onNotifikasi,
+        onPengaturanNotifikasi = onPengaturanNotifikasi,
         onProfil = onProfil,
         onGantiPassword = onGantiPassword,
         onLoggedOut = onLoggedOut,

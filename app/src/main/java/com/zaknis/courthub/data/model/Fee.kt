@@ -109,8 +109,8 @@ data class Penunggak(
     val periode: List<String>,
 )
 
-/** Lebih baik gagal memuat daripada menampilkan Rp0 yang keliru. */
-private fun <T : Any> T?.wajib(field: String): T =
+/** Lebih baik gagal memuat daripada menampilkan angka 0 yang keliru. */
+internal fun <T : Any> T?.wajib(field: String): T =
     this ?: throw JsonParseException("Field $field tidak ada di respons server")
 
 private fun FeeSummaryDto.toRingkasan() = RingkasanTagihan(

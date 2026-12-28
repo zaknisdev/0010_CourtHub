@@ -18,6 +18,7 @@ import com.zaknis.courthub.data.remote.dto.RosterRequest
 import com.zaknis.courthub.data.remote.dto.ScoreRequest
 import com.zaknis.courthub.util.Halaman
 import com.zaknis.courthub.util.Resource
+import com.zaknis.courthub.util.hariIniWib
 
 data class MatchPage(val halaman: Halaman<Match>, val rekor: Rekor)
 
@@ -52,6 +53,30 @@ class MatchRepository(
             ),
             rekor = data.rekor.toRekor(),
         )
+    }
+
+    /** Pertandingan terjadwal mulai hari ini, yang terdekat dulu. */
+    suspend fun mendatang(): Resource<List<Match>> {
+        val semua = mutableListOf<Match>()
+        var page = 1
+        while (true) {
+            when (val result = list(page, status = StatusMatch.TERJADWAL)) {
+                is Resource.Error -> return result
+                is Resource.Success -> {
+                    semua += result.data.halaman.items
+                    if (!result.data.halaman.adaBerikutnya) {
+                        val hariIni = hariIniWib()
+                        return Resource.Success(
+                            semua.distinctBy { it.id }
+                                .filter { it.tanggal >= hariIni }
+                                .sortedWith(compareBy({ it.tanggal }, { it.jam })),
+                            result.message,
+                        )
+                    }
+                    page++
+                }
+            }
+        }
     }
 
     suspend fun detail(id: Int): Resource<MatchDetail> =

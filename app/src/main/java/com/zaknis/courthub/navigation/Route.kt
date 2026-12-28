@@ -2,6 +2,7 @@ package com.zaknis.courthub.navigation
 
 import android.net.Uri
 import com.zaknis.courthub.data.local.Role
+import com.zaknis.courthub.data.model.ScopeAnalisis
 import com.zaknis.courthub.data.remote.dto.UserDto
 
 /** Semua route aplikasi. [pattern] dipakai saat mendaftarkan layar di NavHost. */
@@ -110,6 +111,37 @@ sealed class Route(val pattern: String) {
 
     /** Iuran milik user yang login. */
     data object MyFees : Route("my_fees")
+
+    data object AiEvaluation : Route("ai_evaluation/{userId}") {
+        const val ARG_USER_ID = "userId"
+        fun create(userId: Int) = "ai_evaluation/$userId"
+    }
+
+    /** Tanpa userId = pemain dipilih di layarnya. [ARG_SCOPE] berisi kode ScopeAnalisis. */
+    data object AiTraining : Route("ai_training?userId={userId}&scope={scope}") {
+        const val ARG_USER_ID = "userId"
+        const val ARG_SCOPE = "scope"
+        const val TANPA_USER = -1
+        fun create(scope: ScopeAnalisis, userId: Int = TANPA_USER) =
+            "ai_training?userId=$userId&scope=${scope.kode}"
+    }
+
+    data object AiStartingFive : Route("ai_starting_five/{matchId}") {
+        const val ARG_MATCH_ID = "matchId"
+        fun create(matchId: Int) = "ai_starting_five/$matchId"
+    }
+
+    /** Pusat analisis untuk Pengurus. */
+    data object AiHub : Route("ai_hub")
+
+    /** Satu hasil dari riwayat, hanya untuk dibaca. */
+    data object AiAnalysis : Route("ai_analysis/{id}") {
+        const val ARG_ID = "id"
+        fun create(id: Int) = "ai_analysis/$id"
+    }
+
+    data object Notifications : Route("notifications")
+    data object NotificationSettings : Route("notification_settings")
 
     data object Login : Route("login?pesan={pesan}") {
         const val ARG_PESAN = "pesan"

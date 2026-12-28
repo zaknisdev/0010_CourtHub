@@ -7,7 +7,7 @@ Aplikasi Android untuk manajemen UKM Basket: akun pengurus & anggota, jadwal, pr
 - Onboarding saat pertama kali membuka aplikasi
 - Login, pendaftaran anggota, dan ganti password (wajib kalau password diatur ulang Pengurus)
 - Sesi tersimpan: aplikasi langsung membuka Beranda, token diperbarui otomatis, dan kembali ke Login saat sesi berakhir
-- Beranda sesuai peran (Pengurus dan Anggota); menu selain Anggota, Jadwal, Presensi, Pertandingan, Statistik, Iuran, dan Profil masih "Segera hadir"
+- Beranda sesuai peran (Pengurus dan Anggota); menu Laporan masih "Segera hadir"
 - Profil (Pengurus dan Anggota), dibuka dari avatar di Beranda:
   - ubah no HP dan tinggi badan; data lain diatur Pengurus
   - ganti atau hapus foto; foto dari galeri otomatis ditegakkan, dikecilkan (maks 1080 px), dan dikompres sebelum dikirim
@@ -42,6 +42,16 @@ Aplikasi Android untuk manajemen UKM Basket: akun pengurus & anggota, jadwal, pr
   - khusus Pengurus: daftar pembayaran per anggota dengan pencarian nama/NIM dan filter status; lihat bukti, verifikasi atau tolak dengan alasan, catat tunai, dan batalkan pelunasan
   - khusus Pengurus: rekap kas (total tagihan, terbayar, tunggakan, per periode, penunggak) dengan rentang tanggal, serta kirim pengingat
   - Pengurus dan Anggota: ringkasan dan status iuran sendiri, unggah atau ganti foto bukti dari galeri (dikecilkan dan dikompres di bawah 2 MB, dengan pratinjau dan progres), dan lihat bukti layar penuh
+- Analisis AI, selalu dengan label "Rekomendasi AI — keputusan akhir tetap pada pelatih/pengurus":
+  - evaluasi pemain: ringkasan, kekuatan, kelemahan, tren, dan perbandingan dengan tim (Anggota hanya miliknya sendiri)
+  - rekomendasi latihan per hari untuk satu pemain, atau untuk tim (khusus Pengurus)
+  - khusus Pengurus: saran starting five untuk pertandingan terjadwal dengan roster minimal 5 pemain, lengkap dengan gambar posisi di lapangan
+  - khusus Pengurus: pusat Analisis AI berisi kuota hari ini, tombol cepat, dan riwayat analisis
+  - hasil terakhir langsung tampil saat layar dibuka; kalau datanya belum berubah, hasil tersimpan dipakai tanpa mengurangi kuota (maksimal 10 analisis per hari)
+- Notifikasi (Pengurus dan Anggota):
+  - lonceng di Beranda dengan jumlah belum dibaca, dan riwayat dengan filter tipe, tandai dibaca, serta geser untuk hapus (bisa diurungkan)
+  - notifikasi sistem untuk jadwal, pengingat, pertandingan, dan iuran; tiap tipe bisa dimatikan
+  - pengingat otomatis 2 jam sebelum latihan
 - Pengaturan alamat server dengan tes koneksi
 - Mode terang dan gelap
 
@@ -53,6 +63,7 @@ Aplikasi Android untuk manajemen UKM Basket: akun pengurus & anggota, jadwal, pr
 - Coil (menampilkan foto; gambar bukti bayar lewat loader khusus yang membawa token) dan ExifInterface (orientasi foto)
 - CameraX dan ML Kit (memindai QR), ZXing (membuat gambar QR)
 - DataStore Preferences (token & pengaturan)
+- WorkManager (sinkronisasi notifikasi dan pengingat latihan di latar)
 - Kotlin Coroutines & Flow
 - minSdk 26, targetSdk 36
 
@@ -84,9 +95,23 @@ Untuk HP fisik:
 - Cek IP laptop dengan `ipconfig` (Windows), bagian **IPv4 Address**.
 - Kalau tetap tidak terhubung, izinkan port 3000 di Windows Firewall.
 
+## Cara Kerja Notifikasi
+
+Aplikasi tidak memakai push (FCM). Notifikasi baru diambil dari backend oleh WorkManager:
+
+- **Berkala setiap 15 menit** selama login dan ada internet. 15 menit adalah interval terpendek yang diizinkan Android, dan sistem bisa menundanya lagi saat HP lama tidak dipakai (Doze) atau hemat baterai. Jadi notifikasi bisa terlambat.
+- **Setiap aplikasi dibuka kembali**, supaya langsung terbaru.
+- Sinkronisasi pertama setelah login hanya mencatat notifikasi terakhir, sehingga notifikasi lama tidak muncul sekaligus.
+- Tipe yang dimatikan di Pengaturan Notifikasi tidak muncul sebagai notifikasi sistem, tetapi tetap ada di riwayat.
+
+**Pengingat latihan** dijadwalkan di HP untuk jadwal aktif sampai 7 hari ke depan, setiap kali jadwal dimuat dan setelah sinkronisasi. Jadwal yang diubah, dibatalkan, atau dihapus ikut diperbarui pada kesempatan itu.
+
+Semua pekerjaan latar dibatalkan saat logout atau sesi berakhir. Di Android 13+ izin notifikasi diminta sekali saat pertama masuk Beranda; setelah itu bisa diubah lewat **Pengaturan Notifikasi** (menu titik tiga di Beranda). Build debug punya tombol **Sinkron Sekarang** di layar itu untuk pengujian.
+
 ## Progres Mingguan
 
 | Minggu | Progres |
 | --- | --- |
 | Minggu 1 (15–21 Des) | Setup project, jaringan & token, login/register/ganti password, beranda per role, kelola anggota, profil |
 | Minggu 2 (22–28 Des) | Jadwal latihan: daftar, kalender, detail, dan form tambah/ubah; presensi: sesi QR, scan/kode, izin, koreksi, rekap; pertandingan: daftar & rekor, roster, skor per babak; statistik: input box score, rata-rata & grafik tren, leaderboard; iuran: tagihan, unggah & verifikasi bukti, catat tunai, rekap kas, pengingat. Minggu 2 selesai |
+| Minggu 3 (mulai 29 Des) | Analisis AI: evaluasi pemain, rekomendasi latihan, saran starting five, riwayat & kuota; notifikasi: sinkronisasi latar, pengingat latihan, riwayat, badge, dan pengaturan |

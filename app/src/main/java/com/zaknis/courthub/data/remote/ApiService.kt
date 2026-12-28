@@ -1,6 +1,12 @@
 package com.zaknis.courthub.data.remote
 
 import com.zaknis.courthub.data.remote.dto.ActiveSessionDto
+import com.zaknis.courthub.data.remote.dto.AiAnalysisDto
+import com.zaknis.courthub.data.remote.dto.AiAnalysisPageDto
+import com.zaknis.courthub.data.remote.dto.AiEvaluationRequest
+import com.zaknis.courthub.data.remote.dto.AiQuotaDto
+import com.zaknis.courthub.data.remote.dto.AiStartingFiveRequest
+import com.zaknis.courthub.data.remote.dto.AiTrainingRequest
 import com.zaknis.courthub.data.remote.dto.ApiResponse
 import com.zaknis.courthub.data.remote.dto.CancelMatchRequest
 import com.zaknis.courthub.data.remote.dto.CancelScheduleRequest
@@ -27,6 +33,8 @@ import com.zaknis.courthub.data.remote.dto.MemberDto
 import com.zaknis.courthub.data.remote.dto.MemberPageDto
 import com.zaknis.courthub.data.remote.dto.MemberRequest
 import com.zaknis.courthub.data.remote.dto.MyAttendanceDto
+import com.zaknis.courthub.data.remote.dto.NewNotificationsDto
+import com.zaknis.courthub.data.remote.dto.NotificationPageDto
 import com.zaknis.courthub.data.remote.dto.OpenSessionRequest
 import com.zaknis.courthub.data.remote.dto.OpenedSessionDto
 import com.zaknis.courthub.data.remote.dto.PermissionRequest
@@ -53,6 +61,7 @@ import com.zaknis.courthub.data.remote.dto.StatRequest
 import com.zaknis.courthub.data.remote.dto.StatSearchPageDto
 import com.zaknis.courthub.data.remote.dto.TempPasswordDto
 import com.zaknis.courthub.data.remote.dto.TokenPairDto
+import com.zaknis.courthub.data.remote.dto.UnreadCountDto
 import com.zaknis.courthub.data.remote.dto.UserDto
 import okhttp3.MultipartBody
 import retrofit2.http.Body
@@ -391,4 +400,57 @@ interface ApiService {
         @Path("id") paymentId: Int,
         @Part bukti: MultipartBody.Part,
     ): ApiResponse<Any>
+
+    // Waktu tunggu endpoint /ai lebih lama, lihat AiTimeoutInterceptor.
+
+    @POST("ai/evaluation")
+    suspend fun aiEvaluation(@Body body: AiEvaluationRequest): ApiResponse<AiAnalysisDto>
+
+    @POST("ai/training")
+    suspend fun aiTraining(@Body body: AiTrainingRequest): ApiResponse<AiAnalysisDto>
+
+    @POST("ai/starting-five")
+    suspend fun aiStartingFive(@Body body: AiStartingFiveRequest): ApiResponse<AiAnalysisDto>
+
+    @GET("ai/analyses")
+    suspend fun aiAnalyses(
+        @Query("tipe") tipe: String?,
+        @Query("user_id") userId: Int?,
+        @Query("match_id") matchId: Int?,
+        @Query("page") page: Int,
+        @Query("limit") limit: Int,
+    ): ApiResponse<AiAnalysisPageDto>
+
+    @GET("ai/analyses/{id}")
+    suspend fun aiAnalysis(@Path("id") id: Int): ApiResponse<AiAnalysisDto>
+
+    @GET("ai/quota")
+    suspend fun aiQuota(): ApiResponse<AiQuotaDto>
+
+    @GET("notifications")
+    suspend fun notifications(
+        @Query("tipe") tipe: String?,
+        @Query("belum_dibaca") belumDibaca: Boolean?,
+        @Query("page") page: Int,
+        @Query("limit") limit: Int,
+    ): ApiResponse<NotificationPageDto>
+
+    @GET("notifications/unread-count")
+    suspend fun unreadNotifications(): ApiResponse<UnreadCountDto>
+
+    /** @param afterId null = jawabannya hanya berisi `latest_id`. */
+    @GET("notifications/since")
+    suspend fun notificationsSince(
+        @Query("after_id") afterId: Int?,
+        @Query("limit") limit: Int,
+    ): ApiResponse<NewNotificationsDto>
+
+    @PATCH("notifications/{id}/read")
+    suspend fun readNotification(@Path("id") id: Int): ApiResponse<Any>
+
+    @PATCH("notifications/read-all")
+    suspend fun readAllNotifications(@Query("tipe") tipe: String?): ApiResponse<Any>
+
+    @DELETE("notifications/{id}")
+    suspend fun deleteNotification(@Path("id") id: Int): ApiResponse<Any>
 }

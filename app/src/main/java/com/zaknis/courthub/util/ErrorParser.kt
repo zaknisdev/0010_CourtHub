@@ -2,6 +2,7 @@ package com.zaknis.courthub.util
 
 import com.google.gson.Gson
 import com.google.gson.JsonElement
+import com.google.gson.JsonObject
 import com.google.gson.JsonParseException
 import com.google.gson.reflect.TypeToken
 import com.zaknis.courthub.data.remote.dto.ApiResponse
@@ -28,6 +29,7 @@ object ErrorParser {
             message = response?.message?.takeIf { it.isNotBlank() } ?: "Terjadi kesalahan ($code)",
             code = code,
             fieldErrors = parseFieldErrors(response?.data),
+            data = response?.data as? JsonObject,
         )
     }
 

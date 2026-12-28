@@ -18,6 +18,7 @@ private sealed interface Sesi {
  * Hanya menampilkan [content] kalau ada user yang login dan rolenya sesuai.
  *
  * @param role role yang diizinkan, null = semua role.
+ * @param izin syarat tambahan, mis. hanya untuk data miliknya sendiri.
  */
 @Composable
 fun SessionGuard(
@@ -25,6 +26,7 @@ fun SessionGuard(
     role: String?,
     onBelumLogin: () -> Unit,
     onRoleTidakSesuai: () -> Unit,
+    izin: (UserSummary) -> Boolean = { true },
     content: @Composable () -> Unit,
 ) {
     val sesiFlow = remember(currentUser) { currentUser.map<_, Sesi> { Sesi.Dimuat(it) } }
@@ -36,7 +38,8 @@ fun SessionGuard(
     }
     when {
         user == null -> LaunchedEffect(Unit) { onBelumLogin() }
-        role != null && user.role != role -> LaunchedEffect(Unit) { onRoleTidakSesuai() }
+        (role != null && user.role != role) || !izin(user) ->
+            LaunchedEffect(Unit) { onRoleTidakSesuai() }
         else -> content()
     }
 }

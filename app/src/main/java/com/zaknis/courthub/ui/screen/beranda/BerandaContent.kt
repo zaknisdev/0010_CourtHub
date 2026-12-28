@@ -15,6 +15,8 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
@@ -42,6 +44,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zaknis.courthub.R
 import com.zaknis.courthub.ui.component.AvatarImage
@@ -58,6 +62,8 @@ fun BerandaContent(
     viewModel: BerandaViewModel,
     role: String,
     menu: List<MenuBeranda>,
+    onNotifikasi: () -> Unit,
+    onPengaturanNotifikasi: () -> Unit,
     onProfil: () -> Unit,
     onGantiPassword: () -> Unit,
     onLoggedOut: () -> Unit,
@@ -67,6 +73,7 @@ fun BerandaContent(
     var showServerSettings by rememberSaveable { mutableStateOf(false) }
     var showKonfirmasiKeluar by rememberSaveable { mutableStateOf(false) }
 
+    LifecycleEventEffect(Lifecycle.Event.ON_START) { viewModel.onTampil() }
     LaunchedEffect(state.isLoggedOut) { if (state.isLoggedOut) onLoggedOut() }
 
     Scaffold(
@@ -81,9 +88,11 @@ fun BerandaContent(
                     ) { AvatarImage(state.nama, state.fotoUrl, size = 40.dp) }
                 },
                 actions = {
+                    Lonceng(state.belumDibaca, enabled = !state.isLoggingOut, onNotifikasi)
                     MenuAkun(
                         enabled = !state.isLoggingOut,
                         onGantiPassword = onGantiPassword,
+                        onPengaturanNotifikasi = onPengaturanNotifikasi,
                         onPengaturanServer = { showServerSettings = true },
                         onKeluar = { showKonfirmasiKeluar = true },
                     )
@@ -108,6 +117,7 @@ fun BerandaContent(
         }
     }
 
+    if (state.tawarkanIzinNotifikasi) TawarkanIzinNotifikasi(viewModel::onIzinDitawarkan)
     if (showServerSettings) {
         ServerSettingsDialog(onDismiss = { showServerSettings = false })
     }
@@ -144,9 +154,27 @@ private fun Salam(nama: String, role: String) {
 }
 
 @Composable
+private fun Lonceng(belumDibaca: Int, enabled: Boolean, onClick: () -> Unit) {
+    val keterangan =
+        if (belumDibaca == 0) "Notifikasi" else "Notifikasi, $belumDibaca belum dibaca"
+    IconButton(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = Modifier.semantics { contentDescription = keterangan },
+    ) {
+        BadgedBox(
+            badge = {
+                if (belumDibaca > 0) Badge { Text(if (belumDibaca > 99) "99+" else "$belumDibaca") }
+            },
+        ) { Icon(painterResource(R.drawable.ic_notifications), contentDescription = null) }
+    }
+}
+
+@Composable
 private fun MenuAkun(
     enabled: Boolean,
     onGantiPassword: () -> Unit,
+    onPengaturanNotifikasi: () -> Unit,
     onPengaturanServer: () -> Unit,
     onKeluar: () -> Unit,
 ) {
@@ -169,6 +197,7 @@ private fun MenuAkun(
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             Item("Ganti Password", onGantiPassword)
+            Item("Pengaturan Notifikasi", onPengaturanNotifikasi)
             Item("Pengaturan Server", onPengaturanServer)
             Item("Keluar", onKeluar)
         }

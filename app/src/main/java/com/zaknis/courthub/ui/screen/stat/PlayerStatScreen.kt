@@ -20,6 +20,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -64,6 +65,7 @@ private const val KOLOM_ANGKA = 3
 fun PlayerStatScreen(
     isSaya: Boolean,
     onBack: () -> Unit,
+    onEvaluasi: (userId: Int) -> Unit,
     onPesan: (String) -> Unit,
     viewModel: PlayerStatViewModel = viewModel(factory = PlayerStatViewModel.Factory),
 ) {
@@ -88,7 +90,7 @@ fun PlayerStatScreen(
             .imePadding()
         when {
             stat != null -> PullToRefreshBox(state.isRefreshing, viewModel::segarkan, isi) {
-                IsiStat(stat, state, bisaUbah = state.isPengurus && !isSaya, viewModel)
+                IsiStat(stat, state, bisaUbah = state.isPengurus && !isSaya, onEvaluasi, viewModel)
             }
             error != null -> ErrorState(error, viewModel::muat, isi)
             else -> LoadingState(isi)
@@ -103,6 +105,7 @@ private fun IsiStat(
     stat: StatPemain,
     state: PlayerStatUiState,
     bisaUbah: Boolean,
+    onEvaluasi: (userId: Int) -> Unit,
     viewModel: PlayerStatViewModel,
 ) {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
@@ -119,6 +122,10 @@ private fun IsiStat(
                     keterangan = "${stat.ringkasan.games} pertandingan",
                 )
                 GridAngka(stat.ringkasan)
+                OutlinedButton(
+                    onClick = { onEvaluasi(stat.pemain.id) },
+                    modifier = Modifier.fillMaxWidth(),
+                ) { Text("Evaluasi AI") }
                 Judul("Tren performa")
             }
         }

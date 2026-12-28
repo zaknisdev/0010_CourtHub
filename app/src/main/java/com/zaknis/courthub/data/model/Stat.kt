@@ -2,6 +2,7 @@ package com.zaknis.courthub.data.model
 
 import com.zaknis.courthub.data.remote.dto.LeaderboardItemDto
 import com.zaknis.courthub.data.remote.dto.MatchStatsDto
+import com.zaknis.courthub.data.remote.dto.MemberDto
 import com.zaknis.courthub.data.remote.dto.PlayerStatsDto
 import com.zaknis.courthub.data.remote.dto.PlayerSummaryDto
 import com.zaknis.courthub.data.remote.dto.StatDto
@@ -95,6 +96,8 @@ data class StatRoster(val pemain: Pemain, val statId: Int?, val angka: BoxScore?
 data class StatMatch(val lawan: String, val skorTim: Int, val roster: List<StatRoster>)
 
 fun StatPlayerDto.toPemain() = Pemain(id, nama, posisi, nomorPunggung, fotoUrl)
+
+fun MemberDto.toPemain() = Pemain(id, nama, posisi, nomorPunggung, fotoUrl)
 
 fun StatDto.toBoxScore(): BoxScore = mapOf(
     StatField.MENIT to menit,

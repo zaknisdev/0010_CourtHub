@@ -1,5 +1,7 @@
 package com.zaknis.courthub.util
 
+import java.time.Duration
+import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
@@ -38,13 +40,28 @@ fun formatJam(mulai: LocalTime, selesai: LocalTime): String =
     "${mulai.formatJam()}–${selesai.formatJam()}"
 
 /** Jadwal dan presensi selalu berarti waktu Jakarta, apa pun zona waktu perangkatnya. */
-private val ZONA_WIB = ZoneId.of("Asia/Jakarta")
+val ZONA_WIB = ZoneId.of("Asia/Jakarta")
 
 fun hariIniWib(): LocalDate = LocalDate.now(ZONA_WIB)
 
 /** Mengubah waktu ISO dari backend, mis. "2026-12-26T09:05:00.000Z" menjadi 16.05 WIB. */
 fun parseWaktuWib(iso: String): LocalDateTime =
     OffsetDateTime.parse(iso).atZoneSameInstant(ZONA_WIB).toLocalDateTime()
+
+/** "28 Des 2026, 12.51" */
+fun LocalDateTime.formatWaktu(): String = "${toLocalDate().formatTanggal()}, ${toLocalTime().formatJam()}"
+
+/** "5 menit lalu"; setelah seminggu menjadi tanggalnya. */
+fun waktuRelatif(waktu: Instant, sekarang: Instant): String {
+    val jarak = Duration.between(waktu, sekarang)
+    return when {
+        jarak < Duration.ofMinutes(1) -> "Baru saja"
+        jarak < Duration.ofHours(1) -> "${jarak.toMinutes()} menit lalu"
+        jarak < Duration.ofDays(1) -> "${jarak.toHours()} jam lalu"
+        jarak < Duration.ofDays(7) -> "${jarak.toDays()} hari lalu"
+        else -> waktu.atZone(ZONA_WIB).toLocalDate().formatTanggal()
+    }
+}
 
 /** "16:00", format yang dipakai backend. */
 fun LocalTime.toApi(): String = format(JAM_API)

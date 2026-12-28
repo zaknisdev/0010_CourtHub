@@ -58,6 +58,7 @@ fun MatchDetailScreen(
     onRoster: () -> Unit,
     onSkor: () -> Unit,
     onStatistik: () -> Unit,
+    onSaranStarter: () -> Unit,
     onDihapus: (pesan: String) -> Unit,
     onPesan: (String) -> Unit,
     viewModel: MatchDetailViewModel = viewModel(factory = MatchDetailViewModel.Factory),
@@ -94,6 +95,7 @@ fun MatchDetailScreen(
                             onRoster = onRoster,
                             onSkor = onSkor,
                             onStatistik = onStatistik,
+                            onSaranStarter = onSaranStarter,
                             onDialog = { dialog = it },
                         )
                     }
@@ -204,12 +206,16 @@ private fun Aksi(
     onRoster: () -> Unit,
     onSkor: () -> Unit,
     onStatistik: () -> Unit,
+    onSaranStarter: () -> Unit,
     onDialog: (DialogMatch) -> Unit,
 ) {
     val enabled = !state.isProcessing
     val ukuran = Modifier.fillMaxWidth().heightIn(min = 48.dp)
     if (state.bisaInputStatistik) {
         Button(onStatistik, ukuran, enabled) { Text("Input Statistik") }
+    }
+    if (state.bisaSaranStarter) {
+        OutlinedButton(onSaranStarter, ukuran, enabled) { Text("Saran Starting Five (AI)") }
     }
     if (state.bisaDiubah) {
         val sudahSelesai = state.detail?.match?.status == StatusMatch.SELESAI

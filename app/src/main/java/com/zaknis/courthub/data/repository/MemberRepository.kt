@@ -8,6 +8,7 @@ import com.zaknis.courthub.data.remote.dto.FotoDto
 import com.zaknis.courthub.data.remote.dto.MemberDto
 import com.zaknis.courthub.data.remote.dto.MemberPageDto
 import com.zaknis.courthub.data.remote.dto.MemberRequest
+import com.zaknis.courthub.data.remote.dto.MemberStatus
 import com.zaknis.courthub.data.remote.dto.RejectRequest
 import com.zaknis.courthub.data.remote.dto.TempPasswordDto
 import com.zaknis.courthub.util.Resource
@@ -29,6 +30,24 @@ class MemberRepository(
         status: String? = null,
     ): Resource<MemberPageDto> = call {
         api.members(q.trim().ifEmpty { null }, posisi, angkatan, status, page, limit)
+    }
+
+    /** Semua anggota aktif, dari semua halaman. */
+    suspend fun semuaAktif(): Resource<List<MemberDto>> {
+        val semua = mutableListOf<MemberDto>()
+        var page = 1
+        while (true) {
+            when (val result = list(page, limit = LIMIT_MAKS, status = MemberStatus.AKTIF)) {
+                is Resource.Error -> return result
+                is Resource.Success -> {
+                    semua += result.data.items
+                    if (page >= result.data.pagination.totalPages) {
+                        return Resource.Success(semua.distinctBy { it.id }, result.message)
+                    }
+                    page++
+                }
+            }
+        }
     }
 
     suspend fun detail(id: Int): Resource<MemberDto> = call { api.member(id) }
@@ -70,5 +89,6 @@ class MemberRepository(
 
     companion object {
         const val PAGE_SIZE = 20
+        private const val LIMIT_MAKS = 100
     }
 }

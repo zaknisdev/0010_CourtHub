@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="ic_launcher_background">#1C1917</color>
+    <!-- Sama dengan Orange di Color.kt -->
+    <color name="notifikasi">#E8590C</color>
 </resources>

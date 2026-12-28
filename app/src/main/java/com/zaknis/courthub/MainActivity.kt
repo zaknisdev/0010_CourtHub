@@ -1,6 +1,7 @@
 package com.zaknis.courthub
 
 import android.content.Context
+import android.content.Intent
 import android.content.res.Configuration
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -20,6 +21,8 @@ import kotlinx.coroutines.flow.combine
 
 class MainActivity : ComponentActivity() {
 
+    private val container by lazy { (application as CourtHubApp).container }
+
     /** Teks bawaan Material (mis. kalender dan pemilih jam) ikut berbahasa Indonesia. */
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(newBase)
@@ -33,10 +36,12 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Saat layar diputar atau dibuka lagi dari Recents, intent lamanya ikut terkirim.
+        val dariRecents = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
+        if (savedInstanceState == null && !dariRecents) periksaIntent(intent)
         enableEdgeToEdge()
         setContent {
             CourtHubTheme {
-                val container = (application as CourtHubApp).container
                 val sumberFoto by remember {
                     val settings = container.settingsRepository
                     combine(settings.serverUrl, settings.fotoDiubahPada, ::SumberFoto)
@@ -50,5 +55,25 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        periksaIntent(intent)
+    }
+
+    override fun onStart() {
+        super.onStart()
+        container.notificationWork.sinkronSekarang()
+    }
+
+    private fun periksaIntent(intent: Intent) {
+        if (intent.getBooleanExtra(EXTRA_BUKA_NOTIFIKASI, false)) {
+            container.bukaNotifikasi.value = true
+        }
+    }
+
+    companion object {
+        const val EXTRA_BUKA_NOTIFIKASI = "buka_notifikasi"
     }
 }

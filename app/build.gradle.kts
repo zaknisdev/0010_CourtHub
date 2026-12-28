@@ -53,6 +53,9 @@ dependencies {
     // Penyimpanan token & pengaturan
     implementation(libs.androidx.datastore.preferences)
 
+    // Sinkronisasi notifikasi dan pengingat latihan di latar
+    implementation(libs.androidx.work.runtime.ktx)
+
     // Jaringan
     implementation(libs.retrofit)
     implementation(libs.retrofit.converter.gson)
