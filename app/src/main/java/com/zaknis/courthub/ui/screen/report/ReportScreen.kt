@@ -48,6 +48,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -100,14 +101,16 @@ fun ReportScreen(
         }
     }
 
-    Scaffold(topBar = { BackTopBar("Laporan", onBack) }) { innerPadding ->
+    Scaffold(
+        topBar = { BackTopBar(stringResource(R.string.umum_laporan), onBack) },
+    ) { innerPadding ->
         Column(Modifier.fillMaxSize().padding(innerPadding)) {
             PrimaryTabRow(state.tab.ordinal) {
                 TabLaporan.entries.forEach { tab ->
                     Tab(
                         selected = tab == state.tab,
                         onClick = { viewModel.pilihTab(tab) },
-                        text = { Text(tab.label) },
+                        text = { Text(stringResource(tab.label)) },
                         selectedContentColor = MaterialTheme.colorScheme.secondary,
                         unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -144,7 +147,7 @@ private fun BuatTab(state: ReportUiState, viewModel: ReportViewModel) {
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         val lebar = Modifier.padding(horizontal = 16.dp)
-        JudulBagian("Jenis laporan", lebar)
+        JudulBagian(stringResource(R.string.laporan_jenis_laporan), lebar)
         Column(
             lebar.selectableGroup(),
             verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -154,24 +157,27 @@ private fun BuatTab(state: ReportUiState, viewModel: ReportViewModel) {
             }
         }
 
-        JudulBagian("Periode", lebar)
+        JudulBagian(stringResource(R.string.umum_periode), lebar)
         ChipRow {
             PeriodeCepat.entries.forEach {
-                SelectChip(it.label, it == state.periode) { viewModel.pilihPeriode(it) }
+                SelectChip(stringResource(it.label), it == state.periode) {
+                    viewModel.pilihPeriode(it)
+                }
             }
             val kustom = state.kustom.takeIf { state.periode == null }
             SelectChip(
-                kustom?.let { formatRentangRingkas(it.dari, it.sampai) } ?: "Pilih tanggal",
+                kustom?.let { formatRentangRingkas(it.dari, it.sampai) }
+                    ?: stringResource(R.string.laporan_pilih_tanggal),
                 selected = kustom != null,
             ) { showRentang = true }
         }
 
         if (state.jenis == JenisLaporan.STATISTIK) {
-            JudulBagian("Jenis pertandingan", lebar)
+            JudulBagian(stringResource(R.string.umum_jenis_pertandingan), lebar)
             ChipRow {
                 PilihanChip(
-                    label = state.jenisMatch?.label ?: "Semua jenis",
-                    labelSemua = "Semua jenis",
+                    label = state.jenisMatch?.label ?: stringResource(R.string.umum_semua_jenis),
+                    labelSemua = stringResource(R.string.umum_semua_jenis),
                     pilihan = JenisMatch.entries,
                     selected = state.jenisMatch,
                     teks = JenisMatch::label,
@@ -180,7 +186,7 @@ private fun BuatTab(state: ReportUiState, viewModel: ReportViewModel) {
             }
         }
 
-        JudulBagian("Pratinjau", lebar)
+        JudulBagian(stringResource(R.string.laporan_pratinjau), lebar)
         Column(lebar, verticalArrangement = Arrangement.spacedBy(12.dp)) {
             when {
                 state.laporan != null -> Pratinjau(state.laporan, viewModel::muatLaporan)
@@ -189,7 +195,7 @@ private fun BuatTab(state: ReportUiState, viewModel: ReportViewModel) {
                 else -> Skeleton(Modifier.fillMaxWidth().height(140.dp))
             }
             LoadingButton(
-                "Ekspor ke CSV",
+                stringResource(R.string.laporan_ekspor_ke_csv),
                 isLoading = state.isMengekspor,
                 enabled = state.laporan != null,
                 onClick = viewModel::ekspor,
@@ -240,9 +246,15 @@ private fun KartuJenis(jenis: JenisLaporan, selected: Boolean, onClick: () -> Un
                 Text(jenis.label, style = MaterialTheme.typography.titleMedium)
                 Text(
                     when (jenis) {
-                        JenisLaporan.PRESENSI -> "Kehadiran latihan per anggota"
-                        JenisLaporan.IURAN -> "Status pembayaran per tagihan"
-                        JenisLaporan.STATISTIK -> "Rata-rata statistik per pemain"
+                        JenisLaporan.PRESENSI -> stringResource(
+                            R.string.laporan_kehadiran_latihan_per_anggota,
+                        )
+                        JenisLaporan.IURAN -> stringResource(
+                            R.string.laporan_status_pembayaran_per_tagihan,
+                        )
+                        JenisLaporan.STATISTIK -> stringResource(
+                            R.string.laporan_rata_rata_statistik_per_pemain,
+                        )
                     },
                     style = MaterialTheme.typography.bodyMedium,
                 )
@@ -266,15 +278,18 @@ private fun Pratinjau(laporan: Laporan, onMuatUlang: () -> Unit) {
             )
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
             laporan.tabel.ringkasan.forEach { BarisNominal(it.namaTampil, it.nilaiTampil) }
-            BarisNominal("Jumlah baris data", "${laporan.tabel.baris.size}")
+            BarisNominal(
+                stringResource(R.string.laporan_jumlah_baris_data),
+                "${laporan.tabel.baris.size}",
+            )
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    "Data per ${laporan.diambilPada.formatWaktu()}",
+                    stringResource(R.string.laporan_data_per, laporan.diambilPada.formatWaktu()),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.weight(1f),
                 )
-                LinkButton("Muat ulang", onMuatUlang)
+                LinkButton(stringResource(R.string.laporan_muat_ulang), onMuatUlang)
             }
         }
     }
@@ -291,7 +306,10 @@ private fun FileTab(state: ReportUiState, viewModel: ReportViewModel, onBuka: (S
     when {
         state.errorFile != null -> ErrorState(state.errorFile, viewModel::muatUlangFile, penuh)
         state.files == null -> LoadingState(penuh)
-        state.files.isEmpty() -> EmptyState("Belum ada file laporan", penuh)
+        state.files.isEmpty() -> EmptyState(
+            stringResource(R.string.laporan_belum_ada_file_laporan),
+            penuh,
+        )
         else -> LazyColumn(penuh, contentPadding = PaddingValues(vertical = 8.dp)) {
             items(state.files, key = { it.nama }) { file ->
                 FileRow(
@@ -310,15 +328,17 @@ private fun FileTab(state: ReportUiState, viewModel: ReportViewModel, onBuka: (S
     namaDihapus?.let { nama ->
         AlertDialog(
             onDismissRequest = { namaDihapus = null },
-            title = { Text("Hapus $nama?") },
-            text = { Text("File akan dihapus dari perangkat.") },
+            title = { Text(stringResource(R.string.laporan_hapus_tanya, nama)) },
+            text = { Text(stringResource(R.string.laporan_file_akan_dihapus_dari_perangkat)) },
             confirmButton = {
-                LinkButton("Hapus", onClick = {
+                LinkButton(stringResource(R.string.umum_hapus), onClick = {
                     namaDihapus = null
                     viewModel.hapus(nama)
                 })
             },
-            dismissButton = { LinkButton("Batal", onClick = { namaDihapus = null }) },
+            dismissButton = {
+                LinkButton(stringResource(R.string.umum_batal), onClick = { namaDihapus = null })
+            },
         )
     }
 }
@@ -367,13 +387,13 @@ private fun FileRow(
             IconButton(onClick = { expanded = true }) {
                 Icon(
                     painterResource(R.drawable.ic_more_vert),
-                    contentDescription = "Menu ${file.judul}",
+                    contentDescription = stringResource(R.string.laporan_menu, file.judul),
                 )
             }
             DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-                Item("Buka", onBuka)
-                Item("Bagikan", onBagikan)
-                Item("Hapus", onHapus)
+                Item(stringResource(R.string.umum_buka), onBuka)
+                Item(stringResource(R.string.laporan_bagikan), onBagikan)
+                Item(stringResource(R.string.umum_hapus), onHapus)
             }
         }
     }
@@ -390,7 +410,7 @@ private fun Context.bagikanLaporan(file: File): Boolean {
     // Izin baca lewat chooser mengikuti clipData, bukan EXTRA_STREAM.
     kirim.clipData = ClipData.newRawUri(file.name, uri)
     return try {
-        startActivity(Intent.createChooser(kirim, "Bagikan laporan"))
+        startActivity(Intent.createChooser(kirim, getString(R.string.laporan_bagikan_laporan)))
         true
     } catch (_: ActivityNotFoundException) {
         false

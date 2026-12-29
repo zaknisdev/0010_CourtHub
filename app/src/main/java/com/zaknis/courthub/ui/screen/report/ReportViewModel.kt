@@ -1,10 +1,12 @@
 package com.zaknis.courthub.ui.screen.report
 
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.zaknis.courthub.R
 import com.zaknis.courthub.data.local.LocalReportStore
 import com.zaknis.courthub.data.model.FileLaporan
 import com.zaknis.courthub.data.model.JenisLaporan
@@ -16,6 +18,9 @@ import com.zaknis.courthub.di.appContainer
 import com.zaknis.courthub.util.Resource
 import com.zaknis.courthub.util.hariIniWib
 import com.zaknis.courthub.util.pesanAksi
+import java.time.LocalDate
+import java.time.YearMonth
+import java.time.temporal.ChronoUnit
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -23,21 +28,21 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.launch
-import java.time.LocalDate
-import java.time.YearMonth
-import java.time.temporal.ChronoUnit
 
-enum class TabLaporan(val label: String) { BUAT("Buat Laporan"), FILE("File Laporan") }
+enum class TabLaporan(@StringRes val label: Int) {
+    BUAT(R.string.laporan_buat_laporan),
+    FILE(R.string.laporan_file_laporan),
+}
 
 data class Rentang(val dari: LocalDate, val sampai: LocalDate) {
     val jumlahHari: Long get() = ChronoUnit.DAYS.between(dari, sampai) + 1
 }
 
 /** Pilihan cepat, selalu berupa bulan penuh. */
-enum class PeriodeCepat(val label: String) {
-    BULAN_INI("Bulan ini"),
-    BULAN_LALU("Bulan lalu"),
-    TIGA_BULAN("3 bulan terakhir");
+enum class PeriodeCepat(@StringRes val label: Int) {
+    BULAN_INI(R.string.umum_bulan_ini),
+    BULAN_LALU(R.string.laporan_bulan_lalu),
+    TIGA_BULAN(R.string.laporan_3_bulan_terakhir);
 
     fun rentang(hariIni: LocalDate): Rentang {
         val bulanIni = YearMonth.from(hariIni)
@@ -142,7 +147,11 @@ class ReportViewModel(
     fun hapus(nama: String) {
         viewModelScope.launch {
             val result = store.hapus(nama)
-            val teks = if (result is Resource.Success) "File laporan dihapus" else result.pesanAksi()
+            val teks = if (result is Resource.Success) {
+                "File laporan dihapus"
+            } else {
+                result.pesanAksi()
+            }
             _uiState.update { it.copy(pesan = teks?.let(::PesanLaporan)) }
             muatFile()
         }

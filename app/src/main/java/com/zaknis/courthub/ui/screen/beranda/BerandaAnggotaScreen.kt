@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -67,14 +68,37 @@ fun BerandaAnggotaScreen(
         viewModel = viewModel,
         role = Role.ANGGOTA,
         menu = listOf(
-            MenuBeranda("Profil", R.drawable.ic_person, onProfil),
-            MenuBeranda("Jadwal", R.drawable.ic_event, onJadwal),
-            MenuBeranda("Presensi", R.drawable.ic_check_circle, onPresensi),
-            MenuBeranda("Pertandingan", R.drawable.ic_basketball, onPertandingan),
-            MenuBeranda("Statistik Saya", R.drawable.ic_bar_chart, onStatistik),
-            MenuBeranda("Leaderboard Tim", R.drawable.ic_leaderboard, onLeaderboard),
-            MenuBeranda("Iuran Saya", R.drawable.ic_credit_card, onIuran),
-            MenuBeranda("Evaluasi AI", R.drawable.ic_sparkle) { state.userId?.let(onEvaluasiAi) },
+            MenuBeranda(stringResource(R.string.umum_profil), R.drawable.ic_person, onProfil),
+            MenuBeranda(stringResource(R.string.umum_jadwal), R.drawable.ic_event, onJadwal),
+            MenuBeranda(
+                stringResource(R.string.umum_presensi),
+                R.drawable.ic_check_circle,
+                onPresensi,
+            ),
+            MenuBeranda(
+                stringResource(R.string.umum_pertandingan),
+                R.drawable.ic_basketball,
+                onPertandingan,
+            ),
+            MenuBeranda(
+                stringResource(R.string.umum_statistik_saya),
+                R.drawable.ic_bar_chart,
+                onStatistik,
+            ),
+            MenuBeranda(
+                stringResource(R.string.umum_leaderboard_tim),
+                R.drawable.ic_leaderboard,
+                onLeaderboard,
+            ),
+            MenuBeranda(
+                stringResource(R.string.umum_iuran_saya),
+                R.drawable.ic_credit_card,
+                onIuran,
+            ),
+            MenuBeranda(
+                stringResource(R.string.umum_evaluasi_ai),
+                R.drawable.ic_sparkle,
+            ) { state.userId?.let(onEvaluasiAi) },
         ),
         dashboard = dashboard,
         onMuat = dashboardViewModel::muat,
@@ -87,12 +111,16 @@ fun BerandaAnggotaScreen(
         val latihan = dashboard.data?.latihan
         val sesi = dashboard.data?.sesiTerbuka
         sesi.selain(latihan)?.let {
-            KartuDashboard("Sesi presensi terbuka", onPresensi, isMenonjol = true) {
+            KartuDashboard(
+                stringResource(R.string.beranda_sesi_presensi_terbuka),
+                onPresensi,
+                isMenonjol = true,
+            ) {
                 LatihanInfo(it.latihan) { PresensiSaya(it, onPresensi) }
             }
         }
         KartuDashboard(
-            "Latihan berikutnya",
+            stringResource(R.string.beranda_latihan_berikutnya),
             onClick = { if (latihan == null) onJadwal() else onDetailJadwal(latihan.id) },
         ) {
             IsiKartu(dashboard, tinggi = 72.dp) { data ->
@@ -103,27 +131,34 @@ fun BerandaAnggotaScreen(
                 }
             }
         }
-        KartuDashboard("Kehadiran saya", onPresensi) {
+        KartuDashboard(stringResource(R.string.umum_kehadiran_saya), onPresensi) {
             IsiKartu(dashboard, tinggi = 88.dp) { Kehadiran(it.kehadiran) }
         }
-        KartuDashboard("Statistik saya", onStatistik) {
+        KartuDashboard(stringResource(R.string.beranda_statistik_saya), onStatistik) {
             IsiKartu(dashboard, tinggi = 48.dp) { Statistik(it.statistik) }
         }
         val pertandingan = dashboard.data?.pertandingan
         KartuDashboard(
-            "Pertandingan berikutnya",
+            stringResource(R.string.beranda_pertandingan_berikutnya),
             onClick = {
-                if (pertandingan == null) onPertandingan() else onDetailPertandingan(pertandingan.id)
+                if (pertandingan == null) {
+                    onPertandingan()
+                } else {
+                    onDetailPertandingan(pertandingan.id)
+                }
             },
         ) {
             IsiKartu(dashboard, tinggi = 72.dp) {
                 PertandinganInfo(it.pertandingan) { match ->
                     // Hijau yang sama dengan "Lunas".
-                    if (match.sayaDiRoster) WarnaBadge("Kamu masuk roster", StatusBayar.LUNAS)
+                    if (match.sayaDiRoster) WarnaBadge(
+                        stringResource(R.string.beranda_kamu_masuk_roster),
+                        StatusBayar.LUNAS,
+                    )
                 }
             }
         }
-        KartuDashboard("Iuran saya", onIuran) {
+        KartuDashboard(stringResource(R.string.beranda_iuran_saya), onIuran) {
             IsiKartu(dashboard, tinggi = 72.dp) { Iuran(it.iuran) }
         }
     }
@@ -132,14 +167,17 @@ fun BerandaAnggotaScreen(
 @Composable
 private fun PresensiSaya(sesi: SesiTerbuka, onPresensi: () -> Unit) {
     if (sesi.statusSaya == null) {
-        TombolKartu("Presensi Sekarang", onPresensi)
+        TombolKartu(stringResource(R.string.beranda_presensi_sekarang), onPresensi)
         return
     }
     Row(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text("Presensi kamu sudah tercatat", style = MaterialTheme.typography.bodyMedium)
+        Text(
+            stringResource(R.string.beranda_presensi_kamu_sudah_tercatat),
+            style = MaterialTheme.typography.bodyMedium,
+        )
         StatusPresensiBadge(sesi.statusSaya)
     }
 }
@@ -147,7 +185,7 @@ private fun PresensiSaya(sesi: SesiTerbuka, onPresensi: () -> Unit) {
 @Composable
 private fun Kehadiran(kehadiran: KehadiranSaya) {
     if (kehadiran.persentase == null) {
-        TeksRedup("Belum ada sesi presensi yang selesai")
+        TeksRedup(stringResource(R.string.umum_belum_ada_sesi_presensi_yang))
         return
     }
     Row(
@@ -158,11 +196,17 @@ private fun Kehadiran(kehadiran: KehadiranSaya) {
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             // Datang terlambat tetap dihitung hadir, sama dengan persentasenya.
             Text(
-                "${kehadiran.hadir + kehadiran.terlambat} dari ${kehadiran.totalSesi} sesi",
+                stringResource(
+                    R.string.beranda_dari_sesi,
+                    kehadiran.hadir + kehadiran.terlambat,
+                    kehadiran.totalSesi,
+                ),
                 style = MaterialTheme.typography.titleMedium,
             )
-            if (kehadiran.terlambat > 0) TeksRedup("Termasuk ${kehadiran.terlambat} terlambat")
-            TeksRedup("30 hari terakhir")
+            if (kehadiran.terlambat > 0) TeksRedup(
+                stringResource(R.string.beranda_termasuk_terlambat, kehadiran.terlambat),
+            )
+            TeksRedup(stringResource(R.string.beranda_30_hari_terakhir))
         }
     }
 }
@@ -170,16 +214,16 @@ private fun Kehadiran(kehadiran: KehadiranSaya) {
 @Composable
 private fun Statistik(statistik: StatistikSaya?) {
     if (statistik == null) {
-        TeksRedup("Belum ada statistik")
+        TeksRedup(stringResource(R.string.umum_belum_ada_statistik))
         return
     }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(Modifier.fillMaxWidth()) {
             listOf(
-                "PPG" to statistik.ppg,
-                "RPG" to statistik.rpg,
-                "APG" to statistik.apg,
-                "EFF" to statistik.eff,
+                stringResource(R.string.beranda_ppg) to statistik.ppg,
+                stringResource(R.string.beranda_rpg) to statistik.rpg,
+                stringResource(R.string.beranda_apg) to statistik.apg,
+                stringResource(R.string.umum_eff) to statistik.eff,
             ).forEach { (label, nilai) ->
                 Column(
                     Modifier.weight(1f).semantics(mergeDescendants = true) {},
@@ -190,22 +234,22 @@ private fun Statistik(statistik: StatistikSaya?) {
                 }
             }
         }
-        TeksRedup("Rata-rata dari ${statistik.games} pertandingan")
+        TeksRedup(stringResource(R.string.beranda_rata_rata_dari_pertandingan, statistik.games))
     }
 }
 
 @Composable
 private fun Iuran(iuran: IuranBelumLunas) {
     if (iuran.jumlah == 0) {
-        TeksRedup("Tidak ada iuran yang belum lunas")
+        TeksRedup(stringResource(R.string.beranda_tidak_ada_iuran_yang_belum))
         return
     }
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         AngkaBesar(formatRupiah(iuran.total))
         TeksRedup(
-            "${iuran.jumlah} tagihan belum lunas" +
+            stringResource(R.string.beranda_tagihan_belum_lunas, iuran.jumlah) +
                 if (iuran.menungguVerifikasi > 0) {
-                    ", ${iuran.menungguVerifikasi} menunggu verifikasi"
+                    stringResource(R.string.beranda_menunggu_verifikasi, iuran.menungguVerifikasi)
                 } else {
                     ""
                 }
@@ -221,10 +265,12 @@ private fun Iuran(iuran: IuranBelumLunas) {
                     "${tagihan.periode} · ${formatRupiah(tagihan.nominal)}",
                     style = MaterialTheme.typography.titleSmall,
                 )
-                TeksRedup("Jatuh tempo ${tagihan.jatuhTempo.formatTanggal()}")
+                TeksRedup(
+                    stringResource(R.string.umum_jatuh_tempo, tagihan.jatuhTempo.formatTanggal()),
+                )
                 if (tagihan.jatuhTempo < hariIniWib()) {
                     LabelBadge(
-                        "Lewat jatuh tempo",
+                        stringResource(R.string.beranda_lewat_jatuh_tempo),
                         MaterialTheme.colorScheme.errorContainer,
                         MaterialTheme.colorScheme.onErrorContainer,
                     )

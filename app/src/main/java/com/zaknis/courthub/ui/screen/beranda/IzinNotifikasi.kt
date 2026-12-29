@@ -9,7 +9,9 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.core.content.ContextCompat
+import com.zaknis.courthub.R
 import com.zaknis.courthub.ui.component.LinkButton
 
 /**
@@ -31,14 +33,17 @@ fun TawarkanIzinNotifikasi(onDitawarkan: () -> Unit) {
 
     AlertDialog(
         onDismissRequest = onDitawarkan,
-        title = { Text("Aktifkan notifikasi?") },
+        title = { Text(stringResource(R.string.beranda_aktifkan_notifikasi_tanya)) },
         text = {
             Text(
-                "CourtHub AI memberi tahu jadwal baru, pertandingan, iuran, dan mengingatkan " +
-                    "2 jam sebelum latihan. Pilihannya bisa diatur di Pengaturan Notifikasi."
+                stringResource(R.string.beranda_courthub_ai_memberi_tahu_jadwal)
             )
         },
-        confirmButton = { LinkButton("Izinkan", onClick = { peminta.launch(izin) }) },
-        dismissButton = { LinkButton("Nanti Saja", onClick = onDitawarkan) },
+        confirmButton = {
+            LinkButton(stringResource(R.string.beranda_izinkan), onClick = { peminta.launch(izin) })
+        },
+        dismissButton = {
+            LinkButton(stringResource(R.string.beranda_nanti_saja), onClick = onDitawarkan)
+        },
     )
 }

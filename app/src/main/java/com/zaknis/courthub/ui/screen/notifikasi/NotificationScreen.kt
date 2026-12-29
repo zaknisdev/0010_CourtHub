@@ -39,6 +39,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
@@ -90,12 +91,14 @@ fun NotificationScreen(
             viewModel.onPesanTampil()
         }
     }
+    val pesanDihapus = stringResource(R.string.notifikasi_dihapus)
+    val urungkan = stringResource(R.string.notifikasi_urungkan)
     // Lamanya diatur ViewModel; Snackbar tertutup sendiri saat efek ini dibatalkan.
     LaunchedEffect(state.bisaDiurungkan) {
         val id = state.bisaDiurungkan ?: return@LaunchedEffect
         val hasil = snackbar.showSnackbar(
-            "Notifikasi dihapus",
-            actionLabel = "Urungkan",
+            pesanDihapus,
+            actionLabel = urungkan,
             duration = SnackbarDuration.Indefinite,
         )
         if (hasil == SnackbarResult.ActionPerformed) viewModel.urungkan(id)
@@ -103,9 +106,12 @@ fun NotificationScreen(
 
     Scaffold(
         topBar = {
-            BackTopBar("Notifikasi", onBack) {
+            BackTopBar(stringResource(R.string.umum_notifikasi), onBack) {
                 IconButton(onClick = onPengaturan) {
-                    Icon(painterResource(R.drawable.ic_settings), "Pengaturan notifikasi")
+                    Icon(
+                        painterResource(R.drawable.ic_settings),
+                        stringResource(R.string.umum_pengaturan_notifikasi),
+                    )
                 }
             }
         },
@@ -113,24 +119,34 @@ fun NotificationScreen(
     ) { innerPadding ->
         Column(Modifier.fillMaxSize().padding(innerPadding)) {
             PrimaryTabRow(selectedTabIndex = if (state.hanyaBelumDibaca) 1 else 0) {
-                listOf(false to "Semua", true to "Belum dibaca").forEach { (belum, label) ->
+                listOf(
+                    false to stringResource(R.string.umum_semua),
+                    true to stringResource(R.string.notifikasi_belum_dibaca),
+                ).forEach { (belum, label) ->
                     Tab(
                         selected = state.hanyaBelumDibaca == belum,
                         onClick = { viewModel.pilihTab(belum) },
                         text = { Text(label) },
+                        unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
             Box(Modifier.padding(top = 8.dp)) {
                 ChipRow {
-                    SelectChip("Semua tipe", state.tipe == null) { viewModel.pilihTipe(null) }
+                    SelectChip(
+                        stringResource(R.string.notifikasi_semua_tipe),
+                        state.tipe == null,
+                    ) { viewModel.pilihTipe(null) }
                     TipeNotifikasi.entries.forEach {
                         SelectChip(it.label, it == state.tipe) { viewModel.pilihTipe(it) }
                     }
                 }
             }
             LinkButton(
-                state.tipe?.let { "Tandai semua ${it.label} dibaca" } ?: "Tandai semua dibaca",
+                state.tipe?.let {
+                    stringResource(R.string.notifikasi_tandai_semua_dibaca, it.label)
+                }
+                    ?: stringResource(R.string.notifikasi_tandai_semua_dibaca_2),
                 onClick = viewModel::tandaiSemuaDibaca,
                 enabled = state.adaBelumDibaca && !state.isMenandaiSemua,
                 modifier = Modifier.align(Alignment.End).padding(end = 8.dp),
@@ -158,15 +174,15 @@ private fun Daftar(
         onMuat = viewModel::muatBerikutnya,
     )
     val sekarang = remember(notifikasi) { Instant.now() }
+    val pesanKosong = stringResource(
+        if (hanyaBelumDibaca) R.string.notifikasi_semua_notifikasi_sudah_dibaca
+        else R.string.notifikasi_belum_ada_notifikasi
+    )
     LazyColumn(Modifier.fillMaxSize(), state = listState) {
         isiDaftar(
             state = notifikasi,
             kunci = { it.id },
-            pesanKosong = if (hanyaBelumDibaca) {
-                "Semua notifikasi sudah dibaca"
-            } else {
-                "Belum ada notifikasi"
-            },
+            pesanKosong = pesanKosong,
             onCobaLagi = viewModel::cobaLagi,
             onMuatBerikutnya = viewModel::muatBerikutnya,
         ) {
@@ -225,16 +241,27 @@ private fun NotifikasiRow(
     onClick: () -> Unit,
     onHapus: () -> Unit,
 ) {
+    val keadaan = stringResource(
+        if (notifikasi.dibaca) {
+            R.string.notifikasi_sudah_dibaca
+        } else {
+            R.string.notifikasi_belum_dibaca
+        }
+    )
+    val hapus = stringResource(R.string.umum_hapus)
     Column(Modifier.background(MaterialTheme.colorScheme.surface)) {
         Row(
             Modifier
                 .fillMaxWidth()
-                .clickable(onClickLabel = "Tandai dibaca", onClick = onClick)
+                .clickable(
+                    onClickLabel = stringResource(R.string.notifikasi_tandai_dibaca),
+                    onClick = onClick,
+                )
                 .semantics {
-                    stateDescription = if (notifikasi.dibaca) "Sudah dibaca" else "Belum dibaca"
+                    stateDescription = keadaan
                     // Pengganti gerakan geser untuk pembaca layar.
                     customActions = listOf(
-                        CustomAccessibilityAction("Hapus") {
+                        CustomAccessibilityAction(hapus) {
                             onHapus()
                             true
                         }

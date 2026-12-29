@@ -22,6 +22,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -36,6 +37,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.zaknis.courthub.BuildConfig
+import com.zaknis.courthub.R
 import com.zaknis.courthub.data.local.NotificationSettingsStore
 import com.zaknis.courthub.data.local.PengaturanNotifikasi
 import com.zaknis.courthub.data.model.TipeNotifikasi
@@ -132,23 +134,24 @@ fun NotificationSettingsScreen(
         }
     }
 
-    Scaffold(topBar = { BackTopBar("Pengaturan Notifikasi", onBack) }) { innerPadding ->
+    Scaffold(
+        topBar = { BackTopBar(stringResource(R.string.umum_pengaturan_notifikasi), onBack) },
+    ) { innerPadding ->
         FormColumn(innerPadding) {
             if (state.isDiizinkan) {
-                Keterangan("Izin notifikasi sistem: aktif")
+                Keterangan(stringResource(R.string.notifikasi_izin_notifikasi_sistem_aktif))
             } else {
                 ErrorBanner(
-                    "Notifikasi CourtHub AI dimatikan di perangkat ini. Aktifkan lewat " +
-                        "pengaturan aplikasi supaya notifikasi bisa muncul."
+                    stringResource(R.string.notifikasi_courthub_ai_dimatikan_di)
                 )
             }
             OutlinedButton(
                 onClick = { context.bukaPengaturanNotifikasi() },
                 modifier = Modifier.fillMaxWidth(),
-            ) { Text("Buka Pengaturan Aplikasi") }
+            ) { Text(stringResource(R.string.notifikasi_buka_pengaturan_aplikasi)) }
 
             state.pengaturan?.let { pengaturan ->
-                Judul("Tampilkan notifikasi")
+                Judul(stringResource(R.string.notifikasi_tampilkan_notifikasi))
                 TipeNotifikasi.entries.forEach { tipe ->
                     Saklar(tipe.label, null, tipe in pengaturan.tipeAktif) {
                         viewModel.setTipe(tipe, it)
@@ -156,24 +159,23 @@ fun NotificationSettingsScreen(
                 }
                 HorizontalDivider()
                 Saklar(
-                    "Pengingat latihan",
-                    "2 jam sebelum latihan dimulai",
+                    stringResource(R.string.notifikasi_pengingat_latihan),
+                    stringResource(R.string.notifikasi_2_jam_sebelum_latihan_dimulai),
                     pengaturan.pengingatLatihan,
                     viewModel::setPengingatLatihan,
                 )
             }
             Keterangan(
-                "Notifikasi baru diperiksa sekitar setiap 15 menit dan saat aplikasi dibuka. " +
-                    "Tipe yang dimatikan tetap tercatat di riwayat notifikasi."
+                stringResource(R.string.notifikasi_baru_diperiksa_sekitar_setiap)
             )
             OutlinedButton(onClick = viewModel::tes, modifier = Modifier.fillMaxWidth()) {
-                Text("Tes Notifikasi")
+                Text(stringResource(R.string.notifikasi_tes_notifikasi))
             }
             if (BuildConfig.DEBUG) {
                 OutlinedButton(
                     onClick = viewModel::sinkronSekarang,
                     modifier = Modifier.fillMaxWidth(),
-                ) { Text("Sinkron Sekarang (debug)") }
+                ) { Text(stringResource(R.string.notifikasi_sinkron_sekarang_debug)) }
             }
         }
     }

@@ -40,6 +40,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -87,10 +88,11 @@ fun BerandaContent(
             TopAppBar(
                 title = { Salam(state.nama, role) },
                 navigationIcon = {
+                    val keterangan = stringResource(R.string.umum_profil)
                     IconButton(
                         onClick = onProfil,
                         enabled = !state.isLoggingOut,
-                        modifier = Modifier.semantics { contentDescription = "Profil" },
+                        modifier = Modifier.semantics { contentDescription = keterangan },
                     ) { AvatarImage(state.nama, state.fotoUrl, size = 40.dp) }
                 },
                 actions = {
@@ -126,7 +128,7 @@ fun BerandaContent(
                             dashboard.error?.let { GagalMemuat(it) { onMuat(Pemuatan.SEGARKAN) } }
                             ringkasan()
                             Text(
-                                "Menu",
+                                stringResource(R.string.beranda_menu),
                                 style = MaterialTheme.typography.titleMedium,
                                 modifier = Modifier.padding(top = 8.dp).semantics { heading() },
                             )
@@ -145,16 +147,19 @@ fun BerandaContent(
     if (showKonfirmasiKeluar) {
         AlertDialog(
             onDismissRequest = { showKonfirmasiKeluar = false },
-            title = { Text("Keluar dari akun?") },
-            text = { Text("Kamu perlu login lagi untuk memakai CourtHub AI.") },
+            title = { Text(stringResource(R.string.beranda_keluar_dari_akun_tanya)) },
+            text = { Text(stringResource(R.string.beranda_kamu_perlu_login_lagi_untuk)) },
             confirmButton = {
-                LinkButton("Keluar", onClick = {
+                LinkButton(stringResource(R.string.umum_keluar), onClick = {
                     showKonfirmasiKeluar = false
                     viewModel.logout()
                 })
             },
             dismissButton = {
-                LinkButton("Batal", onClick = { showKonfirmasiKeluar = false })
+                LinkButton(
+                    stringResource(R.string.umum_batal),
+                    onClick = { showKonfirmasiKeluar = false },
+                )
             },
         )
     }
@@ -164,7 +169,7 @@ fun BerandaContent(
 private fun Salam(nama: String, role: String) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(
-            "Halo, $nama",
+            stringResource(R.string.beranda_halo, nama),
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
             maxLines = 1,
@@ -177,7 +182,11 @@ private fun Salam(nama: String, role: String) {
 @Composable
 private fun Lonceng(belumDibaca: Int, enabled: Boolean, onClick: () -> Unit) {
     val keterangan =
-        if (belumDibaca == 0) "Notifikasi" else "Notifikasi, $belumDibaca belum dibaca"
+        if (belumDibaca == 0) {
+            stringResource(R.string.umum_notifikasi)
+        } else {
+            stringResource(R.string.beranda_notifikasi_belum_dibaca, belumDibaca)
+        }
     IconButton(
         onClick = onClick,
         enabled = enabled,
@@ -214,13 +223,16 @@ private fun MenuAkun(
 
     Box {
         IconButton(onClick = { expanded = true }, enabled = enabled) {
-            Icon(painterResource(R.drawable.ic_more_vert), contentDescription = "Menu lainnya")
+            Icon(
+                painterResource(R.drawable.ic_more_vert),
+                contentDescription = stringResource(R.string.umum_menu_lainnya),
+            )
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            Item("Ganti Password", onGantiPassword)
-            Item("Pengaturan Notifikasi", onPengaturanNotifikasi)
-            Item("Pengaturan Server", onPengaturanServer)
-            Item("Keluar", onKeluar)
+            Item(stringResource(R.string.umum_ganti_password), onGantiPassword)
+            Item(stringResource(R.string.umum_pengaturan_notifikasi), onPengaturanNotifikasi)
+            Item(stringResource(R.string.beranda_pengaturan_server), onPengaturanServer)
+            Item(stringResource(R.string.umum_keluar), onKeluar)
         }
     }
 }

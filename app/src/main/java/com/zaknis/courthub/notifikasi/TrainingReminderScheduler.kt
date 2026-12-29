@@ -6,14 +6,15 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import androidx.work.workDataOf
+import com.zaknis.courthub.R
 import com.zaknis.courthub.data.local.UserSummary
 import com.zaknis.courthub.data.model.Schedule
 import com.zaknis.courthub.util.formatJam
+import java.time.Instant
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import java.time.Instant
 
 private const val TAG = "pengingat-latihan"
 private const val AWALAN_NAMA = "latihan-"
@@ -21,7 +22,7 @@ private const val AWALAN_MULAI = "mulai-"
 
 /** Memasang pengingat 2 jam sebelum latihan lewat WorkManager, satu pekerjaan per jadwal. */
 class TrainingReminderScheduler(
-    context: Context,
+    private val context: Context,
     private val currentUser: Flow<UserSummary?>,
 ) {
     private val workManager = WorkManager.getInstance(context)
@@ -71,7 +72,11 @@ class TrainingReminderScheduler(
                     TrainingReminderWorker.KEY_ID to jadwal.id,
                     TrainingReminderWorker.KEY_MULAI to jadwal.waktuMulai.toEpochMilli(),
                     TrainingReminderWorker.KEY_ISI to
-                        "Pukul ${formatJam(jadwal.jamMulai, jadwal.jamSelesai)} di ${jadwal.lokasi}",
+                        context.getString(
+                            R.string.notifikasi_pengingat_isi,
+                            formatJam(jadwal.jamMulai, jadwal.jamSelesai),
+                            jadwal.lokasi,
+                        ),
                 )
             )
             .addTag(TAG)

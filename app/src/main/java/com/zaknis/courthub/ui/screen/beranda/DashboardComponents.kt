@@ -20,9 +20,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.zaknis.courthub.R
 import com.zaknis.courthub.data.model.Latihan
 import com.zaknis.courthub.data.model.PertandinganBerikutnya
 import com.zaknis.courthub.ui.component.LinkButton
@@ -73,7 +75,7 @@ fun <T : Any> IsiKartu(
     when {
         state.data != null -> isi(state.data)
         state.pemuatan != null -> Skeleton(Modifier.fillMaxWidth().height(tinggi))
-        else -> TeksRedup("Tidak dapat dimuat")
+        else -> TeksRedup(stringResource(R.string.beranda_tidak_dapat_dimuat))
     }
 }
 
@@ -109,7 +111,7 @@ fun GagalMemuat(pesan: String, onCobaLagi: () -> Unit) {
                 style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.weight(1f).padding(vertical = 8.dp),
             )
-            LinkButton("Coba Lagi", onCobaLagi)
+            LinkButton(stringResource(R.string.umum_coba_lagi), onCobaLagi)
         }
     }
 }
@@ -118,7 +120,7 @@ fun GagalMemuat(pesan: String, onCobaLagi: () -> Unit) {
 @Composable
 fun LatihanInfo(latihan: Latihan?, aksi: @Composable () -> Unit = {}) {
     if (latihan == null) {
-        TeksRedup("Belum ada latihan yang dijadwalkan")
+        TeksRedup(stringResource(R.string.beranda_belum_ada_latihan_yang_dijadwalkan))
         return
     }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -135,7 +137,7 @@ fun PertandinganInfo(
     roster: @Composable (PertandinganBerikutnya) -> Unit,
 ) {
     if (pertandingan == null) {
-        TeksRedup("Belum ada pertandingan yang dijadwalkan")
+        TeksRedup(stringResource(R.string.beranda_belum_ada_pertandingan_yang_dijadwalkan))
         return
     }
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {

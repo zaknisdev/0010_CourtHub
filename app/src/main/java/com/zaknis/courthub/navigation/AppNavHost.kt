@@ -16,6 +16,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
@@ -27,6 +28,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.zaknis.courthub.R
 import com.zaknis.courthub.data.local.Role
 import com.zaknis.courthub.data.local.UserSummary
 import com.zaknis.courthub.data.model.ScopeAnalisis
@@ -73,8 +75,6 @@ import com.zaknis.courthub.ui.screen.stat.StatHubScreen
 import com.zaknis.courthub.ui.screen.stat.StatInputScreen
 import kotlinx.coroutines.launch
 
-private const val MSG_SESI_BERAKHIR = "Sesi berakhir, silakan login ulang"
-private const val MSG_PASSWORD_DIGANTI = "Password berhasil diganti, silakan login kembali"
 
 /** Layar dengan FAB atau tombol tetap di bawah. */
 private val LAYAR_DENGAN_TOMBOL_BAWAH = setOf(
@@ -131,10 +131,11 @@ fun AppNavHost(
         }
     }
 
+    val pesanSesiBerakhir = stringResource(R.string.umum_sesi_berakhir)
     LaunchedEffect(container, navController) {
         container.sessionExpired.collect {
             navController.navigateToLogin()
-            showSnackbar(MSG_SESI_BERAKHIR)
+            showSnackbar(pesanSesiBerakhir)
         }
     }
 
@@ -205,12 +206,13 @@ fun AppNavHost(
                     }
                 ),
             ) { entry ->
+                val pesanBerhasil = stringResource(R.string.password_berhasil_diganti)
                 GantiPasswordScreen(
                     wajib = entry.arguments?.getBoolean(Route.GantiPassword.ARG_WAJIB) ?: false,
                     onBack = dropUnlessResumed { navController.popBackStack() },
                     onBerhasil = {
                         navController.navigateToLogin()
-                        showSnackbar(MSG_PASSWORD_DIGANTI)
+                        showSnackbar(pesanBerhasil)
                     },
                     onKeluar = { navController.navigateToLogin() },
                 )
@@ -815,12 +817,13 @@ fun AppNavHost(
                     val onBuka = { nama: String ->
                         navController.navigateSekali(Route.ReportViewer.create(nama))
                     }
+                    val buka = stringResource(R.string.umum_buka)
                     ReportScreen(
                         onBack = dropUnlessResumed { navController.popBackStack() },
                         onBuka = onBuka,
                         onPesan = ::showActionMessage,
                         onTersimpan = { pesan, nama ->
-                            showActionMessage(pesan, aksi = "Buka") { onBuka(nama) }
+                            showActionMessage(pesan, aksi = buka) { onBuka(nama) }
                         },
                     )
                 }

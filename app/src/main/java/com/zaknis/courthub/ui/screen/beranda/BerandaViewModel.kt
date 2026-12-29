@@ -40,7 +40,9 @@ class BerandaViewModel(
     init {
         viewModelScope.launch {
             authRepository.currentUser.filterNotNull().collect { user ->
-                _uiState.update { it.copy(userId = user.id, nama = user.nama, fotoUrl = user.fotoUrl) }
+                _uiState.update {
+                    it.copy(userId = user.id, nama = user.nama, fotoUrl = user.fotoUrl)
+                }
             }
         }
         viewModelScope.launch {

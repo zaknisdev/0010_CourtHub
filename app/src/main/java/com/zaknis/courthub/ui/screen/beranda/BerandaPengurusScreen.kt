@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -77,14 +78,34 @@ fun BerandaPengurusScreen(
         viewModel = viewModel,
         role = Role.PENGURUS,
         menu = listOf(
-            MenuBeranda("Anggota", R.drawable.ic_group, onAnggota),
-            MenuBeranda("Jadwal", R.drawable.ic_event, onJadwal),
-            MenuBeranda("Presensi", R.drawable.ic_check_circle, onPresensi),
-            MenuBeranda("Pertandingan", R.drawable.ic_basketball, onPertandingan),
-            MenuBeranda("Statistik", R.drawable.ic_bar_chart, onStatistik),
-            MenuBeranda("Iuran", R.drawable.ic_credit_card, onIuran),
-            MenuBeranda("Analisis AI", R.drawable.ic_sparkle, onAnalisisAi),
-            MenuBeranda("Laporan", R.drawable.ic_description, onLaporan),
+            MenuBeranda(stringResource(R.string.umum_anggota), R.drawable.ic_group, onAnggota),
+            MenuBeranda(stringResource(R.string.umum_jadwal), R.drawable.ic_event, onJadwal),
+            MenuBeranda(
+                stringResource(R.string.umum_presensi),
+                R.drawable.ic_check_circle,
+                onPresensi,
+            ),
+            MenuBeranda(
+                stringResource(R.string.umum_pertandingan),
+                R.drawable.ic_basketball,
+                onPertandingan,
+            ),
+            MenuBeranda(
+                stringResource(R.string.umum_statistik),
+                R.drawable.ic_bar_chart,
+                onStatistik,
+            ),
+            MenuBeranda(stringResource(R.string.umum_iuran), R.drawable.ic_credit_card, onIuran),
+            MenuBeranda(
+                stringResource(R.string.umum_analisis_ai),
+                R.drawable.ic_sparkle,
+                onAnalisisAi,
+            ),
+            MenuBeranda(
+                stringResource(R.string.umum_laporan),
+                R.drawable.ic_description,
+                onLaporan,
+            ),
         ),
         dashboard = dashboard,
         onMuat = dashboardViewModel::muat,
@@ -105,15 +126,19 @@ fun BerandaPengurusScreen(
         )
         val pertandingan = dashboard.data?.pertandingan
         KartuDashboard(
-            "Pertandingan berikutnya",
+            stringResource(R.string.beranda_pertandingan_berikutnya),
             onClick = {
-                if (pertandingan == null) onPertandingan() else onDetailPertandingan(pertandingan.id)
+                if (pertandingan == null) {
+                    onPertandingan()
+                } else {
+                    onDetailPertandingan(pertandingan.id)
+                }
             },
         ) {
             IsiKartu(dashboard, tinggi = 72.dp) {
                 PertandinganInfo(it.pertandingan) { match ->
                     LabelBadge(
-                        "Roster ${match.jumlahRoster}/$MAKS_ROSTER",
+                        stringResource(R.string.umum_roster, match.jumlahRoster, MAKS_ROSTER),
                         MaterialTheme.colorScheme.surfaceVariant,
                         MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -144,14 +169,21 @@ private fun BarisAngka(
 
     Baris(
         kiri = { modifier ->
-            KartuDashboard("Anggota aktif", onAnggota, modifier) {
+            KartuDashboard(stringResource(R.string.beranda_anggota_aktif), onAnggota, modifier) {
                 IsiKartu(state, tinggi = 28.dp) {
                     Column {
                         AngkaBesar("${it.anggotaAktif}")
                         if (it.pendaftarMenunggu > 0) {
                             SuggestionChip(
                                 onClick = onPendaftar,
-                                label = { Text("${it.pendaftarMenunggu} pendaftar") },
+                                label = {
+                                    Text(
+                                        stringResource(
+                                            R.string.beranda_pendaftar,
+                                            it.pendaftarMenunggu,
+                                        ),
+                                    )
+                                },
                             )
                         }
                     }
@@ -159,11 +191,15 @@ private fun BarisAngka(
             }
         },
         kanan = { modifier ->
-            KartuDashboard("Rata-rata kehadiran", onPresensi, modifier) {
+            KartuDashboard(
+                stringResource(R.string.beranda_rata_rata_kehadiran),
+                onPresensi,
+                modifier,
+            ) {
                 IsiKartu(state, tinggi = 28.dp) {
                     Column {
                         AngkaBesar(formatPersen(it.rataKehadiran))
-                        TeksRedup("Bulan ini")
+                        TeksRedup(stringResource(R.string.umum_bulan_ini))
                     }
                 }
             }
@@ -171,24 +207,27 @@ private fun BarisAngka(
     )
     Baris(
         kiri = { modifier ->
-            KartuDashboard("Rekor", onPertandingan, modifier) {
+            KartuDashboard(stringResource(R.string.beranda_rekor), onPertandingan, modifier) {
                 IsiKartu(state, tinggi = 28.dp) {
                     Column {
                         AngkaBesar("${it.menang}–${it.kalah}")
-                        TeksRedup("Menang–kalah")
+                        TeksRedup(stringResource(R.string.beranda_menang_kalah))
                     }
                 }
             }
         },
         kanan = { modifier ->
-            KartuDashboard("Tunggakan iuran", onIuran, modifier) {
+            KartuDashboard(stringResource(R.string.beranda_tunggakan_iuran), onIuran, modifier) {
                 IsiKartu(state, tinggi = 28.dp) {
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         AngkaBesar(formatRupiah(it.totalTunggakan))
-                        TeksRedup("${it.jumlahPenunggak} penunggak")
+                        TeksRedup(stringResource(R.string.beranda_penunggak, it.jumlahPenunggak))
                         if (it.menungguVerifikasi > 0) {
                             WarnaBadge(
-                                "${it.menungguVerifikasi} menunggu verifikasi",
+                                stringResource(
+                                    R.string.umum_menunggu_verifikasi,
+                                    it.menungguVerifikasi,
+                                ),
                                 StatusBayar.MENUNGGU_VERIFIKASI,
                             )
                         }
@@ -211,24 +250,36 @@ private fun KartuLatihan(
     val latihan = state.data?.latihan
     val sesi = state.data?.sesiTerbuka
     sesi.selain(latihan)?.let {
-        KartuDashboard("Sesi presensi terbuka", onClick = { onSesi(it.id) }, isMenonjol = true) {
-            LatihanInfo(it.latihan) { TombolKartu("Lihat Sesi", onClick = { onSesi(it.id) }) }
+        KartuDashboard(
+            stringResource(R.string.beranda_sesi_presensi_terbuka),
+            onClick = { onSesi(it.id) },
+            isMenonjol = true,
+        ) {
+            LatihanInfo(it.latihan) {
+                TombolKartu(
+                    stringResource(R.string.beranda_lihat_sesi),
+                    onClick = { onSesi(it.id) },
+                )
+            }
         }
     }
     KartuDashboard(
-        "Latihan berikutnya",
+        stringResource(R.string.beranda_latihan_berikutnya),
         onClick = { if (latihan == null) onJadwal() else onDetailJadwal(latihan.id) },
     ) {
         IsiKartu(state, tinggi = 72.dp) { data ->
             LatihanInfo(data.latihan) {
                 if (data.bisaBukaSesi(hariIniWib())) {
                     LoadingButton(
-                        "Buka Sesi Presensi",
+                        stringResource(R.string.umum_buka_sesi_presensi),
                         isLoading = isMembukaSesi,
                         onClick = { data.latihan?.let { onBukaSesi(it.id) } },
                     )
                 } else if (sesi != null && sesi.latihan.id == data.latihan?.id) {
-                    TombolKartuTipis("Lihat Sesi", onClick = { onSesi(sesi.id) })
+                    TombolKartuTipis(
+                        stringResource(R.string.beranda_lihat_sesi),
+                        onClick = { onSesi(sesi.id) },
+                    )
                 }
             }
         }

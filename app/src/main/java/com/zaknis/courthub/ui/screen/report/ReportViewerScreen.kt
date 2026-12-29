@@ -27,6 +27,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -38,6 +39,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.zaknis.courthub.R
 import com.zaknis.courthub.data.model.ItemRingkasan
 import com.zaknis.courthub.data.model.TabelLaporan
 import com.zaknis.courthub.ui.component.BackTopBar
@@ -64,7 +66,7 @@ fun ReportViewerScreen(
                 Text(state.namaFile, style = MaterialTheme.typography.bodyMedium)
                 state.tabel?.let {
                     Text(
-                        "${it.baris.size} baris data",
+                        stringResource(R.string.laporan_baris_data, it.baris.size),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -84,7 +86,11 @@ fun ReportViewerScreen(
 private class Kolom(val lebar: Dp, val isAngka: Boolean)
 
 @Composable
-private fun rememberKolom(tabel: TabelLaporan, gayaHeader: TextStyle, gayaSel: TextStyle): List<Kolom> {
+private fun rememberKolom(
+    tabel: TabelLaporan,
+    gayaHeader: TextStyle,
+    gayaSel: TextStyle,
+): List<Kolom> {
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
     return remember(tabel, density, gayaHeader, gayaSel) {
@@ -129,12 +135,20 @@ private fun Tabel(tabel: TabelLaporan) {
                 HorizontalDivider(color = warna.outline)
             }
             itemsIndexed(tabel.baris) { i, baris ->
-                Baris(baris, kolom, gayaSel, if (i % 2 == 0) warna.surface else warna.surfaceContainer)
+                Baris(
+                    baris,
+                    kolom,
+                    gayaSel,
+                    if (i % 2 == 0) warna.surface else warna.surfaceContainer,
+                )
             }
             if (tabel.baris.isEmpty()) {
                 item {
                     TetapDiLayar(geser, lebarLayar) {
-                        Text("Tidak ada data pada periode ini", Modifier.padding(16.dp))
+                        Text(
+                            stringResource(R.string.laporan_tidak_ada_data_pada_periode),
+                            Modifier.padding(16.dp),
+                        )
                     }
                 }
             }
@@ -153,7 +167,10 @@ private fun Baris(isi: List<String>, kolom: List<Kolom>, gaya: TextStyle, latar:
                 isi.getOrElse(i) { "" },
                 style = gaya,
                 textAlign = if (k.isAngka) TextAlign.End else TextAlign.Start,
-                modifier = Modifier.width(k.lebar).padding(horizontal = JARAK_SEL, vertical = 10.dp),
+                modifier = Modifier.width(k.lebar).padding(
+                    horizontal = JARAK_SEL,
+                    vertical = 10.dp,
+                ),
             )
         }
     }
@@ -170,7 +187,7 @@ private fun Ringkasan(items: List<ItemRingkasan>) {
     HorizontalDivider()
     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(
-            "Ringkasan",
+            stringResource(R.string.umum_ringkasan),
             style = MaterialTheme.typography.titleMedium,
             modifier = Modifier.semantics { heading() },
         )
