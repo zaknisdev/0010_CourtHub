@@ -130,15 +130,20 @@ private fun Judul(pembayaran: Pembayaran) {
 
 @Composable
 private fun Info(pembayaran: Pembayaran, tagihan: Tagihan) {
-    Column {
-        InfoRow(stringResource(R.string.umum_periode), tagihan.periode)
-        InfoRow(stringResource(R.string.iuran_nominal), formatRupiah(tagihan.nominal))
-        pembayaran.metode?.let { InfoRow(stringResource(R.string.iuran_metode), it.label) }
-        pembayaran.tanggal?.let {
-            InfoRow(stringResource(R.string.umum_tanggal), it.formatTanggal())
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceContainerHighest,
+        shape = MaterialTheme.shapes.medium,
+    ) {
+        Column {
+            InfoRow(stringResource(R.string.umum_periode), tagihan.periode)
+            InfoRow(stringResource(R.string.iuran_nominal), formatRupiah(tagihan.nominal))
+            pembayaran.metode?.let { InfoRow(stringResource(R.string.iuran_metode), it.label) }
+            pembayaran.tanggal?.let {
+                InfoRow(stringResource(R.string.umum_tanggal), it.formatTanggal())
+            }
+            pembayaran.verifier?.let { InfoRow(stringResource(R.string.iuran_diproses_oleh), it) }
+            pembayaran.alasanTolak?.let { InfoRow(stringResource(R.string.umum_alasan), it) }
         }
-        pembayaran.verifier?.let { InfoRow(stringResource(R.string.iuran_diproses_oleh), it) }
-        pembayaran.alasanTolak?.let { InfoRow(stringResource(R.string.umum_alasan), it) }
     }
 }
 

@@ -2,12 +2,10 @@ package com.zaknis.courthub.ui.component
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -69,21 +67,18 @@ fun LabelBadge(text: String, container: Color, content: Color) {
     }
 }
 
-/** Satu baris data hanya-baca. */
+/** Satu baris data hanya-baca di dalam [KartuPutih]. */
 @Composable
 fun InfoRow(label: String, value: String?) {
-    Column {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            Text(
-                label,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.weight(2f),
-            )
-            Text(value ?: stringResource(R.string.umum_belum_diisi_2), Modifier.weight(3f))
-        }
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Text(
+            label,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(2f),
+        )
+        Text(value ?: stringResource(R.string.umum_belum_diisi_2), Modifier.weight(3f))
     }
 }

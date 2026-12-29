@@ -133,7 +133,6 @@ fun MemberListScreen(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun MemberTabs(selected: MemberTab, jumlahPendaftar: Int, onSelect: (MemberTab) -> Unit) {
     TabPil(

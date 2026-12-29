@@ -45,6 +45,7 @@ import com.zaknis.courthub.ui.component.BackTopBar
 import com.zaknis.courthub.ui.component.ErrorState
 import com.zaknis.courthub.ui.component.FotoEditor
 import com.zaknis.courthub.ui.component.InfoRow
+import com.zaknis.courthub.ui.component.KartuPutih
 import com.zaknis.courthub.ui.component.LinkButton
 import com.zaknis.courthub.ui.component.LoadingState
 import com.zaknis.courthub.ui.component.RoleBadge
@@ -229,7 +230,7 @@ private fun MemberInfo(
                 StatusBadge(member.status)
                 if (member.role == Role.PENGURUS) RoleBadge(member.role)
             }
-            Column(Modifier.padding(top = 12.dp)) {
+            KartuPutih(Modifier.padding(top = 12.dp)) {
                 InfoRow(stringResource(R.string.umum_nim), member.nim)
                 InfoRow(stringResource(R.string.umum_email), member.email)
                 InfoRow(stringResource(R.string.umum_no_hp), member.noHp)

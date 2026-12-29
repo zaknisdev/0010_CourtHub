@@ -32,6 +32,7 @@ import com.zaknis.courthub.ui.component.FormColumn
 import com.zaknis.courthub.ui.component.FormTextField
 import com.zaknis.courthub.ui.component.FotoEditor
 import com.zaknis.courthub.ui.component.InfoRow
+import com.zaknis.courthub.ui.component.KartuPutih
 import com.zaknis.courthub.ui.component.LoadingButton
 import com.zaknis.courthub.ui.component.LoadingState
 import com.zaknis.courthub.ui.component.RoleBadge
@@ -115,10 +116,12 @@ private fun Header(user: UserDto, state: ProfilUiState, viewModel: ProfilViewMod
 @Composable
 private fun DataDariPengurus(user: UserDto) {
     Column {
-        InfoRow(stringResource(R.string.umum_email), user.email)
-        InfoRow(stringResource(R.string.umum_angkatan), user.angkatan?.toString())
-        InfoRow(stringResource(R.string.umum_posisi), user.posisi?.let(::labelPosisi))
-        InfoRow(stringResource(R.string.umum_nomor_punggung), user.nomorPunggung?.toString())
+        KartuPutih {
+            InfoRow(stringResource(R.string.umum_email), user.email)
+            InfoRow(stringResource(R.string.umum_angkatan), user.angkatan?.toString())
+            InfoRow(stringResource(R.string.umum_posisi), user.posisi?.let(::labelPosisi))
+            InfoRow(stringResource(R.string.umum_nomor_punggung), user.nomorPunggung?.toString())
+        }
         Text(
             stringResource(R.string.profil_data_di_atas_diatur_pengurus),
             style = MaterialTheme.typography.bodySmall,
