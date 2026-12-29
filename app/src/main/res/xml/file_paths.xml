@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hanya folder laporan yang bisa dibagikan ke aplikasi lain -->
+<paths>
+    <files-path
+        name="laporan"
+        path="laporan/" />
+</paths>

@@ -154,6 +154,15 @@ sealed class Route(val pattern: String) {
         fun create(wajib: Boolean) = "ganti_password?wajib=$wajib"
     }
 
+    /** Buat laporan dan daftar file CSV, untuk Pengurus. */
+    data object Report : Route("report")
+
+    /** Isi satu file laporan di perangkat. */
+    data object ReportViewer : Route("report_viewer/{nama}") {
+        const val ARG_NAMA = "nama"
+        fun create(namaFile: String) = "report_viewer/${Uri.encode(namaFile)}"
+    }
+
     data object SegeraHadir : Route("segera_hadir/{judul}") {
         const val ARG_JUDUL = "judul"
         fun create(judul: String) = "segera_hadir/${Uri.encode(judul)}"
