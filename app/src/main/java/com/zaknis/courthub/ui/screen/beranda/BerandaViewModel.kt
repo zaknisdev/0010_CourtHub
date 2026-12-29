@@ -20,7 +20,7 @@ data class BerandaUiState(
     val userId: Int? = null,
     val nama: String = "",
     val fotoUrl: String? = null,
-    /** Untuk badge lonceng. */
+    /** Untuk badge lonceng, ikut diperbarui setiap dashboard dimuat. */
     val belumDibaca: Int = 0,
     val tawarkanIzinNotifikasi: Boolean = false,
     val isLoggingOut: Boolean = false,
@@ -30,7 +30,7 @@ data class BerandaUiState(
 /** Dipakai bersama oleh Beranda Pengurus dan Beranda Anggota. */
 class BerandaViewModel(
     private val authRepository: AuthRepository,
-    private val notificationRepository: NotificationRepository,
+    notificationRepository: NotificationRepository,
     private val notificationSettings: NotificationSettingsStore,
 ) : ViewModel() {
 
@@ -53,10 +53,6 @@ class BerandaViewModel(
                 _uiState.update { it.copy(tawarkanIzinNotifikasi = !sudah) }
             }
         }
-    }
-
-    fun onTampil() {
-        viewModelScope.launch { notificationRepository.segarkanBelumDibaca() }
     }
 
     fun onIzinDitawarkan() {

@@ -2,6 +2,7 @@ package com.zaknis.courthub.ui.screen.member
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
@@ -9,6 +10,7 @@ import com.zaknis.courthub.data.remote.dto.MemberDto
 import com.zaknis.courthub.data.remote.dto.MemberStatus
 import com.zaknis.courthub.data.repository.MemberRepository
 import com.zaknis.courthub.di.appContainer
+import com.zaknis.courthub.navigation.Route
 import com.zaknis.courthub.util.Pemuatan
 import com.zaknis.courthub.util.Resource
 import com.zaknis.courthub.util.pesanAksi
@@ -51,9 +53,12 @@ data class MemberListUiState(
     val pesan: String? = null,
 )
 
-class MemberListViewModel(private val repository: MemberRepository) : ViewModel() {
+class MemberListViewModel(
+    private val repository: MemberRepository,
+    tabAwal: MemberTab = MemberTab.ANGGOTA,
+) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(MemberListUiState())
+    private val _uiState = MutableStateFlow(MemberListUiState(tab = tabAwal))
     val uiState: StateFlow<MemberListUiState> = _uiState.asStateFlow()
 
     private var muatJob: Job? = null
@@ -242,7 +247,13 @@ class MemberListViewModel(private val repository: MemberRepository) : ViewModel(
 
     companion object {
         val Factory: ViewModelProvider.Factory = viewModelFactory {
-            initializer { MemberListViewModel(appContainer.memberRepository) }
+            initializer {
+                val isPendaftar: Boolean? = createSavedStateHandle()[Route.MemberList.ARG_PENDAFTAR]
+                MemberListViewModel(
+                    repository = appContainer.memberRepository,
+                    tabAwal = if (isPendaftar == true) MemberTab.PENDAFTAR else MemberTab.ANGGOTA,
+                )
+            }
         }
     }
 }

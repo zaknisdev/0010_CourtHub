@@ -14,7 +14,12 @@ sealed class Route(val pattern: String) {
     data object BerandaPengurus : Route("beranda_pengurus")
     data object BerandaAnggota : Route("beranda_anggota")
     data object Profil : Route("profil")
-    data object MemberList : Route("member_list")
+
+    /** Tab Pendaftar langsung terbuka kalau `pendaftar` = true. */
+    data object MemberList : Route("member_list?pendaftar={pendaftar}") {
+        const val ARG_PENDAFTAR = "pendaftar"
+        fun create(pendaftar: Boolean = false) = "member_list?pendaftar=$pendaftar"
+    }
 
     data object MemberDetail : Route("member_detail/{id}") {
         const val ARG_ID = "id"
@@ -140,6 +145,15 @@ sealed class Route(val pattern: String) {
         fun create(id: Int) = "ai_analysis/$id"
     }
 
+    /** Buat laporan dan daftar file CSV, untuk Pengurus. */
+    data object Report : Route("report")
+
+    /** Isi satu file laporan di perangkat. */
+    data object ReportViewer : Route("report_viewer/{nama}") {
+        const val ARG_NAMA = "nama"
+        fun create(namaFile: String) = "report_viewer/${Uri.encode(namaFile)}"
+    }
+
     data object Notifications : Route("notifications")
     data object NotificationSettings : Route("notification_settings")
 
@@ -152,20 +166,6 @@ sealed class Route(val pattern: String) {
     data object GantiPassword : Route("ganti_password?wajib={wajib}") {
         const val ARG_WAJIB = "wajib"
         fun create(wajib: Boolean) = "ganti_password?wajib=$wajib"
-    }
-
-    /** Buat laporan dan daftar file CSV, untuk Pengurus. */
-    data object Report : Route("report")
-
-    /** Isi satu file laporan di perangkat. */
-    data object ReportViewer : Route("report_viewer/{nama}") {
-        const val ARG_NAMA = "nama"
-        fun create(namaFile: String) = "report_viewer/${Uri.encode(namaFile)}"
-    }
-
-    data object SegeraHadir : Route("segera_hadir/{judul}") {
-        const val ARG_JUDUL = "judul"
-        fun create(judul: String) = "segera_hadir/${Uri.encode(judul)}"
     }
 
     companion object {

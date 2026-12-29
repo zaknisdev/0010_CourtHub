@@ -29,6 +29,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -40,40 +41,45 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zaknis.courthub.R
 import com.zaknis.courthub.ui.component.AvatarImage
 import com.zaknis.courthub.ui.component.LinkButton
 import com.zaknis.courthub.ui.component.RoleBadge
 import com.zaknis.courthub.ui.component.ServerSettingsDialog
+import com.zaknis.courthub.util.Pemuatan
 
 class MenuBeranda(val judul: String, @DrawableRes val icon: Int, val onClick: () -> Unit)
 
-/** Kerangka beranda yang sama untuk kedua peran: top bar, menu akun, dan grid kartu. */
+/**
+ * Kerangka beranda yang sama untuk kedua peran: top bar, menu akun, ringkasan, dan grid menu.
+ *
+ * @param ringkasan kartu-kartu dari [dashboard]. Menu di bawahnya tetap tampil walaupun gagal dimuat.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BerandaContent(
     viewModel: BerandaViewModel,
     role: String,
     menu: List<MenuBeranda>,
+    dashboard: DashboardState<*>,
+    onMuat: (Pemuatan) -> Unit,
     onNotifikasi: () -> Unit,
     onPengaturanNotifikasi: () -> Unit,
     onProfil: () -> Unit,
     onGantiPassword: () -> Unit,
     onLoggedOut: () -> Unit,
-    ringkasan: (@Composable () -> Unit)? = null,
+    ringkasan: @Composable () -> Unit,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     var showServerSettings by rememberSaveable { mutableStateOf(false) }
     var showKonfirmasiKeluar by rememberSaveable { mutableStateOf(false) }
 
-    LifecycleEventEffect(Lifecycle.Event.ON_START) { viewModel.onTampil() }
     LaunchedEffect(state.isLoggedOut) { if (state.isLoggedOut) onLoggedOut() }
 
     Scaffold(
@@ -103,16 +109,31 @@ fun BerandaContent(
     ) { innerPadding ->
         Column(Modifier.fillMaxSize().padding(innerPadding)) {
             if (state.isLoggingOut) LinearProgressIndicator(Modifier.fillMaxWidth())
-            LazyVerticalGrid(
-                columns = GridCells.Adaptive(minSize = 150.dp),
-                contentPadding = PaddingValues(16.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+            PullToRefreshBox(
+                isRefreshing = dashboard.pemuatan == Pemuatan.SEGARKAN,
+                onRefresh = { onMuat(Pemuatan.SEGARKAN) },
+                modifier = Modifier.fillMaxSize(),
             ) {
-                if (ringkasan != null) {
-                    item(span = { GridItemSpan(maxLineSpan) }) { ringkasan() }
+                LazyVerticalGrid(
+                    columns = GridCells.Adaptive(minSize = 150.dp),
+                    contentPadding = PaddingValues(16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    modifier = Modifier.fillMaxSize(),
+                ) {
+                    item(span = { GridItemSpan(maxLineSpan) }) {
+                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            dashboard.error?.let { GagalMemuat(it) { onMuat(Pemuatan.SEGARKAN) } }
+                            ringkasan()
+                            Text(
+                                "Menu",
+                                style = MaterialTheme.typography.titleMedium,
+                                modifier = Modifier.padding(top = 8.dp).semantics { heading() },
+                            )
+                        }
+                    }
+                    items(menu) { KartuMenu(it, enabled = !state.isLoggingOut) }
                 }
-                items(menu) { KartuMenu(it, enabled = !state.isLoggingOut) }
             }
         }
     }

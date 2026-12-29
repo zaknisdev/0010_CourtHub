@@ -5,8 +5,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -59,10 +61,11 @@ import com.zaknis.courthub.ui.screen.notifikasi.NotificationSettingsScreen
 import com.zaknis.courthub.ui.screen.onboarding.OnboardingScreen
 import com.zaknis.courthub.ui.screen.profil.ProfilScreen
 import com.zaknis.courthub.ui.screen.register.RegisterScreen
+import com.zaknis.courthub.ui.screen.report.ReportScreen
+import com.zaknis.courthub.ui.screen.report.ReportViewerScreen
 import com.zaknis.courthub.ui.screen.schedule.ScheduleDetailScreen
 import com.zaknis.courthub.ui.screen.schedule.ScheduleFormScreen
 import com.zaknis.courthub.ui.screen.schedule.ScheduleScreen
-import com.zaknis.courthub.ui.screen.segerahadir.SegeraHadirScreen
 import com.zaknis.courthub.ui.screen.splash.SplashResult
 import com.zaknis.courthub.ui.screen.splash.SplashScreen
 import com.zaknis.courthub.ui.screen.stat.PlayerStatScreen
@@ -113,6 +116,19 @@ fun AppNavHost(
     fun showActionMessage(message: String) {
         snackbarHostState.currentSnackbarData?.dismiss()
         scope.launch { snackbarHostState.showSnackbar(message) }
+    }
+
+    fun showActionMessage(message: String, aksi: String, onAksi: () -> Unit) {
+        snackbarHostState.currentSnackbarData?.dismiss()
+        scope.launch {
+            val hasil = snackbarHostState.showSnackbar(
+                message = message,
+                actionLabel = aksi,
+                // Dengan aksi, bawaannya tampil terus sampai ditutup.
+                duration = SnackbarDuration.Long,
+            )
+            if (hasil == SnackbarResult.ActionPerformed) onAksi()
+        }
     }
 
     LaunchedEffect(container, navController) {
@@ -203,16 +219,26 @@ fun AppNavHost(
                 Guard(Role.PENGURUS) {
                     BerandaPengurusScreen(
                         onAnggota = dropUnlessResumed {
-                            navController.navigate(Route.MemberList.pattern)
+                            navController.navigate(Route.MemberList.create())
+                        },
+                        onPendaftar = dropUnlessResumed {
+                            navController.navigate(Route.MemberList.create(pendaftar = true))
                         },
                         onJadwal = dropUnlessResumed {
                             navController.navigate(Route.Schedule.pattern)
                         },
+                        onDetailJadwal = {
+                            navController.navigateSekali(Route.ScheduleDetail.create(it))
+                        },
                         onPresensi = dropUnlessResumed {
                             navController.navigate(Route.AttendanceRecap.pattern)
                         },
+                        onSesi = { navController.navigateSesi(it) },
                         onPertandingan = dropUnlessResumed {
                             navController.navigate(Route.MatchList.pattern)
+                        },
+                        onDetailPertandingan = {
+                            navController.navigateSekali(Route.MatchDetail.create(it))
                         },
                         onStatistik = dropUnlessResumed {
                             navController.navigate(Route.StatHub.pattern)
@@ -223,7 +249,9 @@ fun AppNavHost(
                         onAnalisisAi = dropUnlessResumed {
                             navController.navigate(Route.AiHub.pattern)
                         },
-                        onSegeraHadir = { navController.navigateSegeraHadir(it) },
+                        onLaporan = dropUnlessResumed {
+                            navController.navigate(Route.Report.pattern)
+                        },
                         onNotifikasi = dropUnlessResumed {
                             navController.navigate(Route.Notifications.pattern)
                         },
@@ -237,6 +265,7 @@ fun AppNavHost(
                             navController.navigate(Route.GantiPassword.create(wajib = false))
                         },
                         onLoggedOut = { navController.navigateToLogin() },
+                        onPesan = ::showActionMessage,
                     )
                 }
             }
@@ -246,11 +275,17 @@ fun AppNavHost(
                         onJadwal = dropUnlessResumed {
                             navController.navigate(Route.Schedule.pattern)
                         },
+                        onDetailJadwal = {
+                            navController.navigateSekali(Route.ScheduleDetail.create(it))
+                        },
                         onPresensi = dropUnlessResumed {
                             navController.navigate(Route.AttendanceHome.pattern)
                         },
                         onPertandingan = dropUnlessResumed {
                             navController.navigate(Route.MatchList.pattern)
+                        },
+                        onDetailPertandingan = {
+                            navController.navigateSekali(Route.MatchDetail.create(it))
                         },
                         onStatistik = dropUnlessResumed {
                             navController.navigate(Route.MyStats.pattern)
@@ -291,7 +326,15 @@ fun AppNavHost(
                     )
                 }
             }
-            composable(Route.MemberList.pattern) {
+            composable(
+                Route.MemberList.pattern,
+                arguments = listOf(
+                    navArgument(Route.MemberList.ARG_PENDAFTAR) {
+                        type = NavType.BoolType
+                        defaultValue = false
+                    }
+                ),
+            ) {
                 Guard(Role.PENGURUS) {
                     MemberListScreen(
                         onBack = dropUnlessResumed { navController.popBackStack() },
@@ -767,6 +810,33 @@ fun AppNavHost(
                     )
                 }
             }
+            composable(Route.Report.pattern) {
+                Guard(Role.PENGURUS) {
+                    val onBuka = { nama: String ->
+                        navController.navigateSekali(Route.ReportViewer.create(nama))
+                    }
+                    ReportScreen(
+                        onBack = dropUnlessResumed { navController.popBackStack() },
+                        onBuka = onBuka,
+                        onPesan = ::showActionMessage,
+                        onTersimpan = { pesan, nama ->
+                            showActionMessage(pesan, aksi = "Buka") { onBuka(nama) }
+                        },
+                    )
+                }
+            }
+            composable(
+                Route.ReportViewer.pattern,
+                arguments = listOf(
+                    navArgument(Route.ReportViewer.ARG_NAMA) { type = NavType.StringType }
+                ),
+            ) {
+                Guard(Role.PENGURUS) {
+                    ReportViewerScreen(
+                        onBack = dropUnlessResumed { navController.popBackStack() },
+                    )
+                }
+            }
             composable(Route.Notifications.pattern) {
                 Guard {
                     NotificationScreen(
@@ -785,12 +855,6 @@ fun AppNavHost(
                         onPesan = ::showActionMessage,
                     )
                 }
-            }
-            composable(Route.SegeraHadir.pattern) { entry ->
-                SegeraHadirScreen(
-                    judul = entry.arguments?.getString(Route.SegeraHadir.ARG_JUDUL).orEmpty(),
-                    onBack = dropUnlessResumed { navController.popBackStack() },
-                )
             }
         }
 
@@ -826,10 +890,6 @@ private fun NavController.navigateToLogin(pesan: String? = null) {
 
 private fun NavController.navigateSesi(id: Int) {
     navigate(Route.AttendanceSession.create(id)) { launchSingleTop = true }
-}
-
-private fun NavController.navigateSegeraHadir(judul: String) {
-    navigate(Route.SegeraHadir.create(judul)) { launchSingleTop = true }
 }
 
 private fun NavController.navigateSekali(route: String) {

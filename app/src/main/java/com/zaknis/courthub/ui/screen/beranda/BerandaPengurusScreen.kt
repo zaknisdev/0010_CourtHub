@@ -2,37 +2,76 @@ package com.zaknis.courthub.ui.screen.beranda
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zaknis.courthub.R
 import com.zaknis.courthub.data.local.Role
+import com.zaknis.courthub.data.model.DashboardPengurus
+import com.zaknis.courthub.data.model.MAKS_ROSTER
+import com.zaknis.courthub.data.model.StatusBayar
+import com.zaknis.courthub.data.model.selain
+import com.zaknis.courthub.ui.component.LabelBadge
+import com.zaknis.courthub.ui.component.LoadingButton
+import com.zaknis.courthub.ui.screen.fee.WarnaBadge
+import com.zaknis.courthub.util.Pemuatan
+import com.zaknis.courthub.util.formatPersen
+import com.zaknis.courthub.util.formatRupiah
+import com.zaknis.courthub.util.hariIniWib
 
 @Composable
 fun BerandaPengurusScreen(
     onAnggota: () -> Unit,
+    onPendaftar: () -> Unit,
     onJadwal: () -> Unit,
+    onDetailJadwal: (id: Int) -> Unit,
     onPresensi: () -> Unit,
+    onSesi: (id: Int) -> Unit,
     onPertandingan: () -> Unit,
+    onDetailPertandingan: (id: Int) -> Unit,
     onStatistik: () -> Unit,
     onIuran: () -> Unit,
     onAnalisisAi: () -> Unit,
-    onSegeraHadir: (judul: String) -> Unit,
+    onLaporan: () -> Unit,
     onNotifikasi: () -> Unit,
     onPengaturanNotifikasi: () -> Unit,
     onProfil: () -> Unit,
     onGantiPassword: () -> Unit,
     onLoggedOut: () -> Unit,
+    onPesan: (String) -> Unit,
     viewModel: BerandaViewModel = viewModel(factory = BerandaViewModel.Factory),
+    dashboardViewModel: DashboardPengurusViewModel =
+        viewModel(factory = DashboardPengurusViewModel.Factory),
 ) {
-    fun segera(judul: String, icon: Int) = MenuBeranda(judul, icon) { onSegeraHadir(judul) }
+    val dashboard by dashboardViewModel.dashboard.collectAsStateWithLifecycle()
+    val bukaSesi by dashboardViewModel.bukaSesi.collectAsStateWithLifecycle()
+
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { dashboardViewModel.muat(Pemuatan.DIAM) }
+    LaunchedEffect(bukaSesi.pesan) {
+        bukaSesi.pesan?.let {
+            onPesan(it)
+            dashboardViewModel.onPesanTampil()
+        }
+    }
+    LaunchedEffect(bukaSesi.idSesi) {
+        bukaSesi.idSesi?.let {
+            onSesi(it)
+            dashboardViewModel.onSesiDibuka()
+        }
+    }
 
     BerandaContent(
         viewModel = viewModel,
@@ -45,36 +84,153 @@ fun BerandaPengurusScreen(
             MenuBeranda("Statistik", R.drawable.ic_bar_chart, onStatistik),
             MenuBeranda("Iuran", R.drawable.ic_credit_card, onIuran),
             MenuBeranda("Analisis AI", R.drawable.ic_sparkle, onAnalisisAi),
-            segera("Laporan", R.drawable.ic_description),
+            MenuBeranda("Laporan", R.drawable.ic_description, onLaporan),
         ),
+        dashboard = dashboard,
+        onMuat = dashboardViewModel::muat,
         onNotifikasi = onNotifikasi,
         onPengaturanNotifikasi = onPengaturanNotifikasi,
         onProfil = onProfil,
         onGantiPassword = onGantiPassword,
         onLoggedOut = onLoggedOut,
-        ringkasan = { KartuRingkasan() },
+    ) {
+        BarisAngka(dashboard, onAnggota, onPendaftar, onPresensi, onPertandingan, onIuran)
+        KartuLatihan(
+            state = dashboard,
+            isMembukaSesi = bukaSesi.isMembuka,
+            onJadwal = onJadwal,
+            onDetailJadwal = onDetailJadwal,
+            onBukaSesi = dashboardViewModel::bukaSesi,
+            onSesi = onSesi,
+        )
+        val pertandingan = dashboard.data?.pertandingan
+        KartuDashboard(
+            "Pertandingan berikutnya",
+            onClick = {
+                if (pertandingan == null) onPertandingan() else onDetailPertandingan(pertandingan.id)
+            },
+        ) {
+            IsiKartu(dashboard, tinggi = 72.dp) {
+                PertandinganInfo(it.pertandingan) { match ->
+                    LabelBadge(
+                        "Roster ${match.jumlahRoster}/$MAKS_ROSTER",
+                        MaterialTheme.colorScheme.surfaceVariant,
+                        MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun BarisAngka(
+    state: DashboardState<DashboardPengurus>,
+    onAnggota: () -> Unit,
+    onPendaftar: () -> Unit,
+    onPresensi: () -> Unit,
+    onPertandingan: () -> Unit,
+    onIuran: () -> Unit,
+) {
+    @Composable
+    fun Baris(kiri: @Composable (Modifier) -> Unit, kanan: @Composable (Modifier) -> Unit) = Row(
+        Modifier.height(IntrinsicSize.Min),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        val sama = Modifier.weight(1f).fillMaxHeight()
+        kiri(sama)
+        kanan(sama)
+    }
+
+    Baris(
+        kiri = { modifier ->
+            KartuDashboard("Anggota aktif", onAnggota, modifier) {
+                IsiKartu(state, tinggi = 28.dp) {
+                    Column {
+                        AngkaBesar("${it.anggotaAktif}")
+                        if (it.pendaftarMenunggu > 0) {
+                            SuggestionChip(
+                                onClick = onPendaftar,
+                                label = { Text("${it.pendaftarMenunggu} pendaftar") },
+                            )
+                        }
+                    }
+                }
+            }
+        },
+        kanan = { modifier ->
+            KartuDashboard("Rata-rata kehadiran", onPresensi, modifier) {
+                IsiKartu(state, tinggi = 28.dp) {
+                    Column {
+                        AngkaBesar(formatPersen(it.rataKehadiran))
+                        TeksRedup("Bulan ini")
+                    }
+                }
+            }
+        },
+    )
+    Baris(
+        kiri = { modifier ->
+            KartuDashboard("Rekor", onPertandingan, modifier) {
+                IsiKartu(state, tinggi = 28.dp) {
+                    Column {
+                        AngkaBesar("${it.menang}–${it.kalah}")
+                        TeksRedup("Menang–kalah")
+                    }
+                }
+            }
+        },
+        kanan = { modifier ->
+            KartuDashboard("Tunggakan iuran", onIuran, modifier) {
+                IsiKartu(state, tinggi = 28.dp) {
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        AngkaBesar(formatRupiah(it.totalTunggakan))
+                        TeksRedup("${it.jumlahPenunggak} penunggak")
+                        if (it.menungguVerifikasi > 0) {
+                            WarnaBadge(
+                                "${it.menungguVerifikasi} menunggu verifikasi",
+                                StatusBayar.MENUNGGU_VERIFIKASI,
+                            )
+                        }
+                    }
+                }
+            }
+        },
     )
 }
 
-// TODO(H13): isi dengan data ringkasan dari backend.
 @Composable
-private fun KartuRingkasan() {
-    Card(
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer,
-            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-        ),
-        modifier = Modifier.fillMaxWidth(),
+private fun KartuLatihan(
+    state: DashboardState<DashboardPengurus>,
+    isMembukaSesi: Boolean,
+    onJadwal: () -> Unit,
+    onDetailJadwal: (id: Int) -> Unit,
+    onBukaSesi: (scheduleId: Int) -> Unit,
+    onSesi: (id: Int) -> Unit,
+) {
+    val latihan = state.data?.latihan
+    val sesi = state.data?.sesiTerbuka
+    sesi.selain(latihan)?.let {
+        KartuDashboard("Sesi presensi terbuka", onClick = { onSesi(it.id) }, isMenonjol = true) {
+            LatihanInfo(it.latihan) { TombolKartu("Lihat Sesi", onClick = { onSesi(it.id) }) }
+        }
+    }
+    KartuDashboard(
+        "Latihan berikutnya",
+        onClick = { if (latihan == null) onJadwal() else onDetailJadwal(latihan.id) },
     ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            Text("Ringkasan tim", style = MaterialTheme.typography.titleMedium)
-            Text(
-                "Ringkasan anggota, jadwal, dan iuran akan tampil di sini.",
-                style = MaterialTheme.typography.bodyMedium,
-            )
+        IsiKartu(state, tinggi = 72.dp) { data ->
+            LatihanInfo(data.latihan) {
+                if (data.bisaBukaSesi(hariIniWib())) {
+                    LoadingButton(
+                        "Buka Sesi Presensi",
+                        isLoading = isMembukaSesi,
+                        onClick = { data.latihan?.let { onBukaSesi(it.id) } },
+                    )
+                } else if (sesi != null && sesi.latihan.id == data.latihan?.id) {
+                    TombolKartuTipis("Lihat Sesi", onClick = { onSesi(sesi.id) })
+                }
+            }
         }
     }
 }
