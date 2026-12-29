@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -14,7 +15,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -53,8 +53,11 @@ import com.zaknis.courthub.data.model.Notifikasi
 import com.zaknis.courthub.data.model.TipeNotifikasi
 import com.zaknis.courthub.ui.component.BackTopBar
 import com.zaknis.courthub.ui.component.ChipRow
+import com.zaknis.courthub.ui.component.IkonKotak
+import com.zaknis.courthub.ui.component.KartuPutih
 import com.zaknis.courthub.ui.component.LinkButton
 import com.zaknis.courthub.ui.component.MuatSaatDekatBawah
+import com.zaknis.courthub.ui.component.Nada
 import com.zaknis.courthub.ui.component.SelectChip
 import com.zaknis.courthub.ui.component.TabPil
 import com.zaknis.courthub.ui.component.isiDaftar
@@ -69,6 +72,14 @@ val TipeNotifikasi.icon: Int
         TipeNotifikasi.PENGINGAT -> R.drawable.ic_notifications
         TipeNotifikasi.PERTANDINGAN -> R.drawable.ic_basketball
         TipeNotifikasi.IURAN -> R.drawable.ic_credit_card
+    }
+
+private val TipeNotifikasi.nada: Nada
+    get() = when (this) {
+        TipeNotifikasi.JADWAL -> Nada.BIRU
+        TipeNotifikasi.PENGINGAT -> Nada.HIJAU
+        TipeNotifikasi.PERTANDINGAN -> Nada.ORANYE
+        TipeNotifikasi.IURAN -> Nada.KUNING
     }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -172,7 +183,12 @@ private fun Daftar(
         if (hanyaBelumDibaca) R.string.notifikasi_semua_notifikasi_sudah_dibaca
         else R.string.notifikasi_belum_ada_notifikasi
     )
-    LazyColumn(Modifier.fillMaxSize(), state = listState) {
+    LazyColumn(
+        state = listState,
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.fillMaxSize(),
+    ) {
         isiDaftar(
             state = notifikasi,
             kunci = { it.id },
@@ -208,6 +224,7 @@ private fun GeserHapus(onHapus: () -> Unit, isi: @Composable () -> Unit) {
             Box(
                 Modifier
                     .fillMaxSize()
+                    .clip(MaterialTheme.shapes.medium)
                     .background(MaterialTheme.colorScheme.errorContainer)
                     .padding(horizontal = 24.dp),
                 contentAlignment = if (
@@ -243,7 +260,7 @@ private fun NotifikasiRow(
         }
     )
     val hapus = stringResource(R.string.umum_hapus)
-    Column(Modifier.background(MaterialTheme.colorScheme.surface)) {
+    KartuPutih {
         Row(
             Modifier
                 .fillMaxWidth()
@@ -262,12 +279,12 @@ private fun NotifikasiRow(
                     )
                 }
                 .padding(16.dp),
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Icon(
-                painterResource(notifikasi.tipe.icon),
-                contentDescription = notifikasi.tipe.label,
-                tint = MaterialTheme.colorScheme.primary,
+            IkonKotak(
+                notifikasi.tipe.icon,
+                notifikasi.tipe.nada,
+                keterangan = notifikasi.tipe.label,
             )
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
@@ -292,6 +309,5 @@ private fun NotifikasiRow(
                 )
             }
         }
-        HorizontalDivider()
     }
 }
