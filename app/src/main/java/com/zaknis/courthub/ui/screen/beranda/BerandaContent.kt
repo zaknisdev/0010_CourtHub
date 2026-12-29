@@ -175,7 +175,7 @@ fun BerandaContent(
 private fun Salam(nama: String, role: String) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(
-            stringResource(R.string.beranda_halo, nama),
+            stringResource(R.string.beranda_halo, nama.trim().substringBefore(' ')),
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
             maxLines = 1,

@@ -167,7 +167,10 @@ fun GagalMemuat(pesan: String, onCobaLagi: () -> Unit) {
     }
 }
 
-/** @param isUtama tanggalnya lebih besar, untuk [KartuLatihanUtama]. @param aksi tombol atau status presensi di bawah info jadwalnya. */
+/**
+ * @param isUtama tanggalnya lebih besar, untuk [KartuLatihanUtama].
+ * @param aksi tombol atau status presensi di bawah info jadwalnya.
+ */
 @Composable
 fun LatihanInfo(latihan: Latihan?, isUtama: Boolean = false, aksi: @Composable () -> Unit = {}) {
     if (latihan == null) {
