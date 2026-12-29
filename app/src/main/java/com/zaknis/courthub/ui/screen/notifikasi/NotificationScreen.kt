@@ -18,7 +18,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
@@ -28,7 +27,6 @@ import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxDefaults
 import androidx.compose.material3.SwipeToDismissBoxState
 import androidx.compose.material3.SwipeToDismissBoxValue
-import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
@@ -58,6 +56,7 @@ import com.zaknis.courthub.ui.component.ChipRow
 import com.zaknis.courthub.ui.component.LinkButton
 import com.zaknis.courthub.ui.component.MuatSaatDekatBawah
 import com.zaknis.courthub.ui.component.SelectChip
+import com.zaknis.courthub.ui.component.TabPil
 import com.zaknis.courthub.ui.component.isiDaftar
 import com.zaknis.courthub.util.DaftarState
 import com.zaknis.courthub.util.Pemuatan
@@ -118,19 +117,14 @@ fun NotificationScreen(
         snackbarHost = { SnackbarHost(snackbar) },
     ) { innerPadding ->
         Column(Modifier.fillMaxSize().padding(innerPadding)) {
-            PrimaryTabRow(selectedTabIndex = if (state.hanyaBelumDibaca) 1 else 0) {
-                listOf(
-                    false to stringResource(R.string.umum_semua),
-                    true to stringResource(R.string.notifikasi_belum_dibaca),
-                ).forEach { (belum, label) ->
-                    Tab(
-                        selected = state.hanyaBelumDibaca == belum,
-                        onClick = { viewModel.pilihTab(belum) },
-                        text = { Text(label) },
-                        unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
+            TabPil(
+                label = listOf(
+                    stringResource(R.string.umum_semua),
+                    stringResource(R.string.notifikasi_belum_dibaca),
+                ),
+                dipilih = if (state.hanyaBelumDibaca) 1 else 0,
+                onPilih = { viewModel.pilihTab(it == 1) },
+            )
             Box(Modifier.padding(top = 8.dp)) {
                 ChipRow {
                     SelectChip(

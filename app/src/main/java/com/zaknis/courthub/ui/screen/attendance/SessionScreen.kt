@@ -24,10 +24,8 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -66,6 +64,7 @@ import com.zaknis.courthub.ui.component.ErrorState
 import com.zaknis.courthub.ui.component.LinkButton
 import com.zaknis.courthub.ui.component.LoadingButton
 import com.zaknis.courthub.ui.component.LoadingState
+import com.zaknis.courthub.ui.component.TabPil
 import com.zaknis.courthub.ui.theme.Neutral950
 import com.zaknis.courthub.ui.theme.OrangeDeep
 import com.zaknis.courthub.util.formatJam
@@ -215,34 +214,18 @@ private fun IsiSesi(
         }
         item {
             if (sesi.isTerbuka) {
-                PrimaryTabRow(tampil.ordinal, Modifier.padding(top = 8.dp)) {
-                    Tab(
-                        selected = tampil == TabSesi.SUDAH,
-                        onClick = { tab = TabSesi.SUDAH },
-                        text = {
-                            Text(
-                                stringResource(
-                                    R.string.presensi_sudah_presensi,
-                                    detail.presensi.size,
-                                ),
-                            )
-                        },
-                        unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Tab(
-                        selected = tampil == TabSesi.BELUM,
-                        onClick = { tab = TabSesi.BELUM },
-                        text = {
-                            Text(
-                                stringResource(
-                                    R.string.presensi_belum_presensi_2,
-                                    detail.belumPresensi.size,
-                                ),
-                            )
-                        },
-                        unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
+                TabPil(
+                    label = listOf(
+                        stringResource(R.string.presensi_sudah_presensi, detail.presensi.size),
+                        stringResource(
+                            R.string.presensi_belum_presensi_2,
+                            detail.belumPresensi.size,
+                        ),
+                    ),
+                    dipilih = tampil.ordinal,
+                    onPilih = { tab = TabSesi.entries[it] },
+                    modifier = Modifier.padding(top = 12.dp),
+                )
             } else {
                 HorizontalDivider(Modifier.padding(top = 16.dp))
             }

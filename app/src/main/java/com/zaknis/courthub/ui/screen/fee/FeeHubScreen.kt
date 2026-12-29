@@ -23,7 +23,6 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
@@ -62,6 +61,7 @@ import com.zaknis.courthub.ui.component.LoadingState
 import com.zaknis.courthub.ui.component.MuatSaatDekatBawah
 import com.zaknis.courthub.ui.component.PersentaseLingkaran
 import com.zaknis.courthub.ui.component.SearchField
+import com.zaknis.courthub.ui.component.TabPil
 import com.zaknis.courthub.ui.component.TambahFab
 import com.zaknis.courthub.ui.component.isiDaftar
 import com.zaknis.courthub.ui.component.warnaChip
@@ -112,16 +112,11 @@ fun FeeHubScreen(
                 .consumeWindowInsets(innerPadding)
                 .imePadding()
         ) {
-            PrimaryTabRow(state.tab.ordinal) {
-                TabIuran.entries.forEach { tab ->
-                    Tab(
-                        selected = tab == state.tab,
-                        onClick = { viewModel.pilihTab(tab) },
-                        text = { Text(stringResource(tab.label)) },
-                        unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
+            TabPil(
+                label = TabIuran.entries.map { stringResource(it.label) },
+                dipilih = state.tab.ordinal,
+                onPilih = { viewModel.pilihTab(TabIuran.entries[it]) },
+            )
             when (state.tab) {
                 TabIuran.TAGIHAN -> TagihanTab(state.q, viewModel, onDetail)
                 TabIuran.REKAP -> RekapTab(state, viewModel)

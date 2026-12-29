@@ -15,7 +15,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Badge
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -23,9 +22,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
@@ -64,6 +61,7 @@ import com.zaknis.courthub.ui.component.RoleBadge
 import com.zaknis.courthub.ui.component.SearchField
 import com.zaknis.courthub.ui.component.SelectChip
 import com.zaknis.courthub.ui.component.StatusBadge
+import com.zaknis.courthub.ui.component.TabPil
 import com.zaknis.courthub.ui.component.TambahFab
 import com.zaknis.courthub.util.Pemuatan
 import java.time.Year
@@ -138,35 +136,17 @@ fun MemberListScreen(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun MemberTabs(selected: MemberTab, jumlahPendaftar: Int, onSelect: (MemberTab) -> Unit) {
-    PrimaryTabRow(selectedTabIndex = selected.ordinal) {
-        Tab(
-            selected = selected == MemberTab.ANGGOTA,
-            onClick = { onSelect(MemberTab.ANGGOTA) },
-            text = { Text(stringResource(R.string.umum_anggota)) },
-            selectedContentColor = MaterialTheme.colorScheme.secondary,
-            unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Tab(
-            selected = selected == MemberTab.PENDAFTAR,
-            onClick = { onSelect(MemberTab.PENDAFTAR) },
-            text = {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(stringResource(R.string.anggota_pendaftar))
-                    if (jumlahPendaftar > 0) {
-                        Badge(
-                            containerColor = MaterialTheme.colorScheme.primary,
-                            contentColor = MaterialTheme.colorScheme.onPrimary,
-                        ) { Text(jumlahPendaftar.toString()) }
-                    }
-                }
-            },
-            selectedContentColor = MaterialTheme.colorScheme.secondary,
-            unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
+    TabPil(
+        label = MemberTab.entries.map {
+            when (it) {
+                MemberTab.ANGGOTA -> stringResource(R.string.umum_anggota)
+                MemberTab.PENDAFTAR -> stringResource(R.string.anggota_pendaftar)
+            }
+        },
+        dipilih = selected.ordinal,
+        onPilih = { onSelect(MemberTab.entries[it]) },
+        jumlah = { if (it == MemberTab.PENDAFTAR.ordinal) jumlahPendaftar else 0 },
+    )
 }
 
 @Composable

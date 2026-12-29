@@ -32,7 +32,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Tab
@@ -74,6 +73,7 @@ import com.zaknis.courthub.ui.component.LoadingState
 import com.zaknis.courthub.ui.component.PilihanChip
 import com.zaknis.courthub.ui.component.SelectChip
 import com.zaknis.courthub.ui.component.Skeleton
+import com.zaknis.courthub.ui.component.TabPil
 import com.zaknis.courthub.ui.screen.fee.BarisNominal
 import com.zaknis.courthub.ui.screen.schedule.RentangTanggalDialog
 import com.zaknis.courthub.util.formatRentangRingkas
@@ -105,17 +105,11 @@ fun ReportScreen(
         topBar = { BackTopBar(stringResource(R.string.umum_laporan), onBack) },
     ) { innerPadding ->
         Column(Modifier.fillMaxSize().padding(innerPadding)) {
-            PrimaryTabRow(state.tab.ordinal) {
-                TabLaporan.entries.forEach { tab ->
-                    Tab(
-                        selected = tab == state.tab,
-                        onClick = { viewModel.pilihTab(tab) },
-                        text = { Text(stringResource(tab.label)) },
-                        selectedContentColor = MaterialTheme.colorScheme.secondary,
-                        unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
+            TabPil(
+                label = TabLaporan.entries.map { stringResource(it.label) },
+                dipilih = state.tab.ordinal,
+                onPilih = { viewModel.pilihTab(TabLaporan.entries[it]) },
+            )
             when (state.tab) {
                 TabLaporan.BUAT -> BuatTab(state, viewModel)
                 TabLaporan.FILE -> FileTab(state, viewModel, onBuka)

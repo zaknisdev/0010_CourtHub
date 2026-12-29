@@ -19,9 +19,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
@@ -53,6 +51,7 @@ import com.zaknis.courthub.ui.component.MuatSaatDekatBawah
 import com.zaknis.courthub.ui.component.PilihanChip
 import com.zaknis.courthub.ui.component.SearchField
 import com.zaknis.courthub.ui.component.SelectChip
+import com.zaknis.courthub.ui.component.TabPil
 import com.zaknis.courthub.ui.component.isiDaftar
 import com.zaknis.courthub.ui.screen.match.PemainRow
 import com.zaknis.courthub.ui.theme.MedaliEmas
@@ -104,16 +103,11 @@ fun StatHubScreen(
                 .imePadding()
         ) {
             if (state.isPengurus) {
-                PrimaryTabRow(state.tab.ordinal) {
-                    TabStat.entries.forEach { tab ->
-                        Tab(
-                            selected = tab == state.tab,
-                            onClick = { viewModel.pilihTab(tab) },
-                            text = { Text(stringResource(tab.label)) },
-                            unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
+                TabPil(
+                    label = TabStat.entries.map { stringResource(it.label) },
+                    dipilih = state.tab.ordinal,
+                    onPilih = { viewModel.pilihTab(TabStat.entries[it]) },
+                )
             }
             when (state.tab) {
                 TabStat.LEADERBOARD -> LeaderboardTab(state, viewModel, onPemain)
