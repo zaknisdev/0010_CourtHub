@@ -20,7 +20,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -65,7 +67,13 @@ fun MatchFormScreen(
     Scaffold(
         topBar = {
             BackTopBar(
-                title = if (state.isUbah) "Ubah Pertandingan" else "Tambah Pertandingan",
+                title = stringResource(
+                    if (state.isUbah) {
+                        R.string.pertandingan_ubah_pertandingan
+                    } else {
+                        R.string.pertandingan_tambah_pertandingan
+                    },
+                ),
                 onBack = { if (!state.isSaving) onBack() },
             )
         },
@@ -96,13 +104,14 @@ private fun MatchFields(state: MatchFormUiState, viewModel: MatchFormViewModel) 
     FormTextField(
         value = input.lawan,
         onValueChange = viewModel::onLawanChange,
-        label = "Nama lawan",
+        label = stringResource(R.string.pertandingan_nama_lawan),
+        capitalization = KeyboardCapitalization.Words,
         error = errors[MatchField.LAWAN],
         enabled = enabled,
     )
     PickerField(
         value = input.tanggal?.formatLengkap().orEmpty(),
-        label = "Tanggal",
+        label = stringResource(R.string.umum_tanggal),
         icon = R.drawable.ic_event,
         error = errors[MatchField.TANGGAL],
         enabled = enabled,
@@ -110,7 +119,7 @@ private fun MatchFields(state: MatchFormUiState, viewModel: MatchFormViewModel) 
     )
     PickerField(
         value = input.jam?.formatJam().orEmpty(),
-        label = "Jam",
+        label = stringResource(R.string.umum_jam),
         icon = R.drawable.ic_schedule,
         error = errors[MatchField.JAM],
         enabled = enabled,
@@ -119,13 +128,17 @@ private fun MatchFields(state: MatchFormUiState, viewModel: MatchFormViewModel) 
     FormTextField(
         value = input.lokasi,
         onValueChange = viewModel::onLokasiChange,
-        label = "Lokasi",
+        label = stringResource(R.string.umum_lokasi),
         error = errors[MatchField.LOKASI],
         enabled = enabled,
         imeAction = ImeAction.Done,
     )
     PilihanJenis(input.jenis, errors[MatchField.JENIS], enabled, viewModel::onJenisChange)
-    LoadingButton("Simpan", isLoading = state.isSaving, onClick = viewModel::simpan)
+    LoadingButton(
+        stringResource(R.string.umum_simpan),
+        isLoading = state.isSaving,
+        onClick = viewModel::simpan,
+    )
 
     when (terbuka) {
         PemilihMatch.TANGGAL -> TanggalDialog(
@@ -138,7 +151,7 @@ private fun MatchFields(state: MatchFormUiState, viewModel: MatchFormViewModel) 
             },
         )
         PemilihMatch.JAM -> JamDialog(
-            judul = "Jam",
+            judul = stringResource(R.string.umum_jam),
             awal = input.jam ?: JAM_AWAL,
             onDismiss = { terbuka = null },
             onPilih = {
@@ -158,7 +171,10 @@ private fun PilihanJenis(
     onPilih: (JenisMatch) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text("Jenis pertandingan", style = MaterialTheme.typography.bodyMedium)
+        Text(
+            stringResource(R.string.umum_jenis_pertandingan),
+            style = MaterialTheme.typography.bodyMedium,
+        )
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
             JenisMatch.entries.forEachIndexed { index, jenis ->
                 SegmentedButton(

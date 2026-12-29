@@ -23,6 +23,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -64,16 +65,23 @@ fun RosterPickerScreen(
 
     Scaffold(
         topBar = {
-            BackTopBar("Atur Roster", onBack = { if (!state.isSaving) onBack() }) {
+            BackTopBar(
+                stringResource(R.string.pertandingan_atur_roster),
+                onBack = { if (!state.isSaving) onBack() },
+            ) {
                 if (state.calon != null) {
+                    val keterangan = stringResource(
+                        R.string.pertandingan_dari_pemain_terpilih,
+                        state.terpilih.size,
+                        MAKS_ROSTER,
+                    )
                     Text(
                         "${state.terpilih.size}/$MAKS_ROSTER",
                         style = MaterialTheme.typography.titleMedium,
                         modifier = Modifier
                             .padding(end = 16.dp)
                             .semantics {
-                                contentDescription =
-                                    "${state.terpilih.size} dari $MAKS_ROSTER pemain terpilih"
+                                contentDescription = keterangan
                                 liveRegion = LiveRegionMode.Polite
                             },
                     )
@@ -87,7 +95,11 @@ fun RosterPickerScreen(
                         .navigationBarsPadding()
                         .padding(horizontal = 24.dp, vertical = 12.dp)
                 ) {
-                    LoadingButton("Simpan", state.isSaving, viewModel::simpan)
+                    LoadingButton(
+                        stringResource(R.string.umum_simpan),
+                        state.isSaving,
+                        viewModel::simpan,
+                    )
                 }
             }
         },
@@ -108,7 +120,7 @@ fun RosterPickerScreen(
 
 @Composable
 private fun DaftarCalon(state: RosterPickerUiState, viewModel: RosterPickerViewModel) {
-    SearchField(state.q, viewModel::cari, "Cari nama pemain")
+    SearchField(state.q, viewModel::cari, stringResource(R.string.umum_cari_nama_pemain))
     ChipRow {
         POSISI_BASKET.keys.forEach { posisi ->
             SelectChip(posisi, state.posisi == posisi) { viewModel.pilihPosisi(posisi) }
@@ -116,7 +128,11 @@ private fun DaftarCalon(state: RosterPickerUiState, viewModel: RosterPickerViewM
     }
     // Selalu tampil satu baris, supaya daftar tidak bergeser saat pemain ke-12 dicentang.
     Text(
-        if (state.isPenuh) "Roster sudah penuh" else "Pilih maksimal $MAKS_ROSTER pemain",
+        if (state.isPenuh) {
+            stringResource(R.string.pertandingan_roster_sudah_penuh)
+        } else {
+            stringResource(R.string.pertandingan_pilih_maksimal_pemain, MAKS_ROSTER)
+        },
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         maxLines = 1,
@@ -125,7 +141,12 @@ private fun DaftarCalon(state: RosterPickerUiState, viewModel: RosterPickerViewM
     val tampil = state.tampil
     LazyColumn(Modifier.fillMaxSize()) {
         if (tampil.isEmpty()) {
-            item { EmptyState("Tidak ada pemain yang cocok", Modifier.fillParentMaxSize()) }
+            item {
+                EmptyState(
+                    stringResource(R.string.pertandingan_tidak_ada_pemain_yang_cocok),
+                    Modifier.fillParentMaxSize(),
+                )
+            }
         }
         items(tampil, key = { it.id }) { pemain ->
             CalonRow(
@@ -151,8 +172,12 @@ private fun CalonRow(
         nomorPunggung = pemain.nomorPunggung,
         posisi = pemain.posisi,
         keterangan = when {
-            pemain.isTerkunci -> "Sudah punya statistik, tidak bisa dikeluarkan"
-            !pemain.isAktif -> "Sudah nonaktif, dikeluarkan dari roster saat disimpan"
+            pemain.isTerkunci -> stringResource(
+                R.string.pertandingan_sudah_punya_statistik_tidak_bisa,
+            )
+            !pemain.isAktif -> stringResource(
+                R.string.pertandingan_sudah_nonaktif_dikeluarkan_dari_roster,
+            )
             else -> null
         },
         modifier = Modifier

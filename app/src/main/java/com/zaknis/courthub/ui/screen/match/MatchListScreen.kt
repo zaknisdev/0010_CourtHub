@@ -24,6 +24,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
@@ -32,6 +33,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.zaknis.courthub.R
 import com.zaknis.courthub.data.model.HasilMatch
 import com.zaknis.courthub.data.model.JenisMatch
 import com.zaknis.courthub.data.model.Match
@@ -72,9 +74,12 @@ fun MatchListScreen(
     }
 
     Scaffold(
-        topBar = { BackTopBar("Pertandingan", onBack) },
+        topBar = { BackTopBar(stringResource(R.string.umum_pertandingan), onBack) },
         floatingActionButton = {
-            if (state.isPengurus) TambahFab("Tambah Pertandingan", onTambah)
+            if (state.isPengurus) TambahFab(
+                stringResource(R.string.pertandingan_tambah_pertandingan),
+                onTambah,
+            )
         },
     ) { innerPadding ->
         Column(
@@ -96,33 +101,36 @@ fun MatchListScreen(
 
 @Composable
 private fun FilterBar(filter: MatchFilter, viewModel: MatchListViewModel) {
-    SearchField(filter.q, viewModel::cari, "Cari nama lawan")
+    SearchField(filter.q, viewModel::cari, stringResource(R.string.umum_cari_nama_lawan))
     ChipRow {
         PilihanChip(
-            label = filter.jenis?.label ?: "Jenis",
-            labelSemua = "Semua jenis",
+            label = filter.jenis?.label ?: stringResource(R.string.pertandingan_jenis),
+            labelSemua = stringResource(R.string.umum_semua_jenis),
             pilihan = JenisMatch.entries,
             selected = filter.jenis,
             teks = JenisMatch::label,
             onSelect = viewModel::pilihJenis,
         )
         PilihanChip(
-            label = filter.status?.label ?: "Status",
-            labelSemua = "Semua status",
+            label = filter.status?.label ?: stringResource(R.string.umum_status),
+            labelSemua = stringResource(R.string.pertandingan_semua_status),
             pilihan = StatusMatch.entries,
             selected = filter.status,
             teks = StatusMatch::label,
             onSelect = viewModel::pilihStatus,
         )
         PilihanChip(
-            label = filter.hasil?.label ?: "Hasil",
-            labelSemua = "Semua hasil",
+            label = filter.hasil?.label ?: stringResource(R.string.pertandingan_hasil),
+            labelSemua = stringResource(R.string.pertandingan_semua_hasil),
             pilihan = HasilMatch.entries,
             selected = filter.hasil,
             teks = HasilMatch::label,
             onSelect = viewModel::pilihHasil,
         )
-        if (filter.isAktif) LinkButton("Reset filter", onClick = viewModel::resetFilter)
+        if (filter.isAktif) LinkButton(
+            stringResource(R.string.umum_reset_filter),
+            onClick = viewModel::resetFilter,
+        )
     }
 }
 
@@ -140,6 +148,10 @@ private fun MatchList(
         isGagal = pertandingan.errorBerikutnya != null,
         onMuat = viewModel::muatBerikutnya,
     )
+    val pesanKosong = stringResource(
+        if (state.filter.isAktif) R.string.pertandingan_tidak_ada_pertandingan_yang_cocok
+        else R.string.pertandingan_belum_ada_pertandingan
+    )
     LazyColumn(
         state = listState,
         // Ruang bawah supaya kartu terakhir tidak tertutup FAB.
@@ -151,11 +163,7 @@ private fun MatchList(
         isiDaftar(
             state = pertandingan,
             kunci = { it.id },
-            pesanKosong = if (state.filter.isAktif) {
-                "Tidak ada pertandingan yang cocok dengan pencarian atau filter"
-            } else {
-                "Belum ada pertandingan"
-            },
+            pesanKosong = pesanKosong,
             onCobaLagi = viewModel::cobaLagi,
             onMuatBerikutnya = viewModel::muatBerikutnya,
         ) { MatchCard(it, onClick = { onDetail(it.id) }) }
@@ -174,12 +182,16 @@ private fun RekorCard(rekor: Rekor?, jenis: JenisMatch?) {
         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(
-                    if (rekor == null) "Rekor -" else "Rekor ${rekor.menang}–${rekor.kalah}",
+                    if (rekor == null) {
+                        stringResource(R.string.pertandingan_rekor_2)
+                    } else {
+                        stringResource(R.string.pertandingan_rekor, rekor.menang, rekor.kalah)
+                    },
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold,
                 )
                 Text(
-                    jenis?.label ?: "Semua jenis pertandingan",
+                    jenis?.label ?: stringResource(R.string.umum_semua_jenis_pertandingan),
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
@@ -190,7 +202,10 @@ private fun RekorCard(rekor: Rekor?, jenis: JenisMatch?) {
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
                     )
-                    Text("menang", style = MaterialTheme.typography.bodyMedium)
+                    Text(
+                        stringResource(R.string.pertandingan_menang),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
                 }
             }
         }

@@ -28,6 +28,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextDecoration
@@ -36,6 +37,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.zaknis.courthub.R
 import com.zaknis.courthub.data.model.MAKS_ROSTER
 import com.zaknis.courthub.data.model.MatchDetail
 import com.zaknis.courthub.data.model.StatusMatch
@@ -79,7 +81,10 @@ fun MatchDetailScreen(
 
     Scaffold(
         topBar = {
-            BackTopBar("Detail Pertandingan", onBack = { if (!state.isProcessing) onBack() })
+            BackTopBar(
+                stringResource(R.string.pertandingan_detail_pertandingan),
+                onBack = { if (!state.isProcessing) onBack() },
+            )
         },
     ) { innerPadding ->
         Column(Modifier.fillMaxSize().padding(innerPadding)) {
@@ -108,10 +113,9 @@ fun MatchDetailScreen(
 
     when (dialog) {
         DialogMatch.BATALKAN -> AlasanDialog(
-            judul = "Batalkan pertandingan?",
-            penjelasan = "Pertandingan tetap terlihat dengan tanda Dibatalkan dan tidak bisa " +
-                "diaktifkan lagi.",
-            aksi = "Batalkan Pertandingan",
+            judul = stringResource(R.string.pertandingan_batalkan_pertandingan_tanya),
+            penjelasan = stringResource(R.string.pertandingan_tetap_terlihat_dengan_tanda),
+            aksi = stringResource(R.string.pertandingan_batalkan_pertandingan),
             onDismiss = { dialog = null },
             onAksi = { alasan ->
                 dialog = null
@@ -120,17 +124,19 @@ fun MatchDetailScreen(
         )
         DialogMatch.HAPUS -> AlertDialog(
             onDismissRequest = { dialog = null },
-            title = { Text("Hapus pertandingan?") },
+            title = { Text(stringResource(R.string.pertandingan_hapus_pertandingan_tanya)) },
             text = {
-                Text("Pertandingan beserta roster dan skornya dihapus permanen.")
+                Text(stringResource(R.string.pertandingan_beserta_roster_dan_skornya))
             },
             confirmButton = {
-                LinkButton("Hapus", onClick = {
+                LinkButton(stringResource(R.string.umum_hapus), onClick = {
                     dialog = null
                     viewModel.hapus()
                 })
             },
-            dismissButton = { LinkButton("Kembali", onClick = { dialog = null }) },
+            dismissButton = {
+                LinkButton(stringResource(R.string.umum_batal), onClick = { dialog = null })
+            },
         )
         null -> Unit
     }
@@ -160,19 +166,19 @@ private fun Isi(detail: MatchDetail, aksi: @Composable () -> Unit) {
             }
             if (match.skor != null) SkorAkhir(match.skor, match.hasil)
             Column {
-                InfoRow("Tanggal", match.tanggal.formatLengkap())
-                InfoRow("Jam", match.jam.formatJam())
-                InfoRow("Lokasi", match.lokasi)
+                InfoRow(stringResource(R.string.umum_tanggal), match.tanggal.formatLengkap())
+                InfoRow(stringResource(R.string.umum_jam), match.jam.formatJam())
+                InfoRow(stringResource(R.string.umum_lokasi), match.lokasi)
             }
-            Judul("Skor per babak")
+            Judul(stringResource(R.string.pertandingan_skor_per_babak))
             if (match.skorBabak.isEmpty()) {
-                Keterangan("Skor belum diisi")
+                Keterangan(stringResource(R.string.pertandingan_skor_belum_diisi))
             } else {
                 TabelSkor(match)
             }
-            Judul("Roster ${detail.roster.size}/$MAKS_ROSTER")
+            Judul(stringResource(R.string.umum_roster, detail.roster.size, MAKS_ROSTER))
             if (detail.roster.isEmpty()) {
-                Keterangan("Roster belum diatur")
+                Keterangan(stringResource(R.string.pertandingan_roster_belum_diatur))
             } else {
                 Column {
                     detail.roster.forEach {
@@ -212,24 +218,34 @@ private fun Aksi(
     val enabled = !state.isProcessing
     val ukuran = Modifier.fillMaxWidth().heightIn(min = 48.dp)
     if (state.bisaInputStatistik) {
-        Button(onStatistik, ukuran, enabled) { Text("Input Statistik") }
+        Button(onStatistik, ukuran, enabled) { Text(stringResource(R.string.umum_input_statistik)) }
     }
     if (state.bisaSaranStarter) {
-        OutlinedButton(onSaranStarter, ukuran, enabled) { Text("Saran Starting Five (AI)") }
+        OutlinedButton(
+            onSaranStarter,
+            ukuran,
+            enabled,
+        ) { Text(stringResource(R.string.pertandingan_saran_starting_five_ai)) }
     }
     if (state.bisaDiubah) {
         val sudahSelesai = state.detail?.match?.status == StatusMatch.SELESAI
         if (sudahSelesai) {
-            OutlinedButton(onSkor, ukuran, enabled) { Text("Koreksi Skor") }
+            OutlinedButton(onSkor, ukuran, enabled) {
+                Text(stringResource(R.string.pertandingan_koreksi_skor))
+            }
         } else {
-            Button(onSkor, ukuran, enabled) { Text("Isi Skor") }
+            Button(onSkor, ukuran, enabled) { Text(stringResource(R.string.pertandingan_isi_skor)) }
         }
-        OutlinedButton(onRoster, ukuran, enabled) { Text("Atur Roster") }
-        OutlinedButton(onUbah, ukuran, enabled) { Text("Ubah") }
+        OutlinedButton(
+            onRoster,
+            ukuran,
+            enabled,
+        ) { Text(stringResource(R.string.pertandingan_atur_roster)) }
+        OutlinedButton(onUbah, ukuran, enabled) { Text(stringResource(R.string.umum_ubah)) }
     }
     if (state.bisaDibatalkan) {
         OutlinedButton({ onDialog(DialogMatch.BATALKAN) }, ukuran, enabled) {
-            Text("Batalkan Pertandingan")
+            Text(stringResource(R.string.pertandingan_batalkan_pertandingan))
         }
     }
     if (state.bisaDihapus) {
@@ -240,8 +256,8 @@ private fun Aksi(
             colors = ButtonDefaults.outlinedButtonColors(
                 contentColor = MaterialTheme.colorScheme.error
             ),
-        ) { Text("Hapus") }
+        ) { Text(stringResource(R.string.umum_hapus)) }
     } else {
-        Keterangan("Pertandingan yang sudah punya statistik pemain tidak bisa dihapus")
+        Keterangan(stringResource(R.string.pertandingan_yang_sudah_punya_statistik))
     }
 }

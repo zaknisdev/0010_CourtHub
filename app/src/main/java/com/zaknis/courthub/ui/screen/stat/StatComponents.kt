@@ -29,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.error
@@ -57,7 +58,7 @@ fun StatFields(input: InputStat, enabled: Boolean, onChange: (InputStat) -> Unit
     val onChangeTerbaru by rememberUpdatedState(onChange)
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(
-            "Poin: ${input.angka.poin} (dihitung otomatis)",
+            stringResource(R.string.statistik_poin_dihitung_otomatis, input.angka.poin),
             style = MaterialTheme.typography.titleSmall,
         )
         StatField.entries.chunked(2).forEach { baris ->
@@ -119,7 +120,12 @@ private fun Stepper(
                 onClick = { onChange(input.tambah(field, -1)) },
                 enabled = enabled && input.bisaDikurangi(field),
                 modifier = tanpaFokus,
-            ) { Icon(painterResource(R.drawable.ic_remove), "Kurangi ${field.nama}") }
+            ) {
+                Icon(
+                    painterResource(R.drawable.ic_remove),
+                    stringResource(R.string.statistik_kurangi, field.nama),
+                )
+            }
             BasicTextField(
                 value = TextFieldValue(teks, seleksi),
                 onValueChange = {
@@ -155,7 +161,12 @@ private fun Stepper(
                 onClick = { onChange(input.tambah(field, 1)) },
                 enabled = enabled && input.bisaDitambah(field),
                 modifier = tanpaFokus,
-            ) { Icon(painterResource(R.drawable.ic_add), "Tambah ${field.nama}") }
+            ) {
+                Icon(
+                    painterResource(R.drawable.ic_add),
+                    stringResource(R.string.statistik_tambah, field.nama),
+                )
+            }
         }
         if (error != null) {
             Text(
@@ -171,23 +182,23 @@ private fun Stepper(
 fun HapusStatDialog(nama: String, lawan: String, onDismiss: () -> Unit, onHapus: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Hapus statistik?") },
+        title = { Text(stringResource(R.string.statistik_hapus_statistik_tanya)) },
         text = {
             Text(
-                "Statistik $nama saat melawan $lawan dihapus permanen. Rata-rata dan " +
-                    "leaderboard dihitung ulang.",
+                stringResource(R.string.statistik_saat_melawan_dihapus_permanen, nama, lawan),
             )
         },
-        confirmButton = { LinkButton("Hapus", onClick = onHapus) },
-        dismissButton = { LinkButton("Kembali", onClick = onDismiss) },
+        confirmButton = { LinkButton(stringResource(R.string.umum_hapus), onClick = onHapus) },
+        dismissButton = { LinkButton(stringResource(R.string.umum_batal), onClick = onDismiss) },
     )
 }
 
 fun formatNilai(kategori: KategoriStat, nilai: Double): String =
     if (kategori.isPersen) formatPersen(nilai) else formatAngka(nilai)
 
+@Composable
 fun ringkasAngka(poin: Int, rebound: Int, assist: Int): String =
-    "$poin PTS · $rebound REB · $assist AST"
+    stringResource(R.string.statistik_pts_reb_ast, poin, rebound, assist)
 
 /** Satu statistik pertandingan. @param onClick null = hanya dibaca. */
 @Composable

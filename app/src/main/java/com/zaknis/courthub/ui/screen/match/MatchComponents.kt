@@ -16,10 +16,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.zaknis.courthub.R
 import com.zaknis.courthub.data.model.HasilMatch
 import com.zaknis.courthub.data.model.JenisMatch
 import com.zaknis.courthub.data.model.Match
@@ -36,7 +38,8 @@ import kotlinx.coroutines.flow.map
 
 const val NAMA_TIM = "CourtHub"
 
-fun judulMatch(lawan: String) = "$NAMA_TIM vs $lawan"
+@Composable
+fun judulMatch(lawan: String): String = stringResource(R.string.umum_vs_2, NAMA_TIM, lawan)
 
 @Composable
 fun HasilBadge(hasil: HasilMatch) {
@@ -117,7 +120,11 @@ fun TabelSkor(match: Match) {
     }
 
     Column(Modifier.horizontalScroll(rememberScrollState()).width(IntrinsicSize.Max)) {
-        Baris("Babak", babak + "Total", tebal = true)
+        Baris(
+            stringResource(R.string.pertandingan_babak),
+            babak + stringResource(R.string.pertandingan_total),
+            tebal = true,
+        )
         HorizontalDivider()
         Baris(
             NAMA_TIM,
@@ -161,7 +168,9 @@ fun PemainRow(
                 posisi?.let { POSISI_BASKET[it] ?: it },
             )
             Text(
-                info.joinToString(" · ").ifEmpty { "Posisi belum diisi" },
+                info.joinToString(" · ").ifEmpty {
+                    stringResource(R.string.pertandingan_posisi_belum_diisi)
+                },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

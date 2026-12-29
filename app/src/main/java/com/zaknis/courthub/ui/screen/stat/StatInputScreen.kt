@@ -32,6 +32,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.text.style.TextOverflow
@@ -86,7 +87,7 @@ fun StatInputScreen(
 
     val isian = state.isian
     Scaffold(
-        topBar = { BackTopBar("Input Statistik", onBack = ::kembali) },
+        topBar = { BackTopBar(stringResource(R.string.umum_input_statistik), onBack = ::kembali) },
         bottomBar = {
             if (!isian.isNullOrEmpty()) {
                 Box(
@@ -95,7 +96,7 @@ fun StatInputScreen(
                         .padding(horizontal = 24.dp, vertical = 12.dp)
                 ) {
                     LoadingButton(
-                        text = "Simpan Semua",
+                        text = stringResource(R.string.statistik_simpan_semua),
                         isLoading = state.isProcessing,
                         onClick = viewModel::simpan,
                         enabled = state.bisaDisimpan,
@@ -113,7 +114,10 @@ fun StatInputScreen(
         when {
             error != null -> ErrorState(error, viewModel::muat, isi)
             isian == null -> LoadingState(isi)
-            isian.isEmpty() -> EmptyState("Roster pertandingan ini masih kosong", isi)
+            isian.isEmpty() -> EmptyState(
+                stringResource(R.string.statistik_roster_pertandingan_ini_masih_kosong),
+                isi,
+            )
             else -> Column(isi) {
                 Header(state)
                 DaftarIsian(isian, state, viewModel::ubah, onHapus = { idDihapus = it })
@@ -124,9 +128,14 @@ fun StatInputScreen(
     state.peringatan?.let {
         AlertDialog(
             onDismissRequest = viewModel::onPeringatanDitutup,
-            title = { Text("Statistik tersimpan, periksa lagi") },
+            title = { Text(stringResource(R.string.statistik_tersimpan_periksa_lagi)) },
             text = { Text(it) },
-            confirmButton = { LinkButton("Mengerti", onClick = viewModel::onPeringatanDitutup) },
+            confirmButton = {
+                LinkButton(
+                    stringResource(R.string.statistik_mengerti),
+                    onClick = viewModel::onPeringatanDitutup,
+                )
+            },
         )
     }
     isian?.find { it.pemain.id == idDihapus }?.let { dihapus ->
@@ -143,15 +152,20 @@ fun StatInputScreen(
     if (showKeluar) {
         AlertDialog(
             onDismissRequest = { showKeluar = false },
-            title = { Text("Keluar tanpa menyimpan?") },
-            text = { Text("Statistik yang belum disimpan akan hilang.") },
+            title = { Text(stringResource(R.string.statistik_keluar_tanpa_menyimpan_tanya)) },
+            text = { Text(stringResource(R.string.statistik_yang_belum_disimpan_akan)) },
             confirmButton = {
-                LinkButton("Keluar", onClick = {
+                LinkButton(stringResource(R.string.umum_keluar), onClick = {
                     showKeluar = false
                     onBack()
                 })
             },
-            dismissButton = { LinkButton("Lanjut mengisi", onClick = { showKeluar = false }) },
+            dismissButton = {
+                LinkButton(
+                    stringResource(R.string.statistik_lanjut_mengisi),
+                    onClick = { showKeluar = false },
+                )
+            },
         )
     }
 }
@@ -181,14 +195,18 @@ private fun Header(state: StatInputUiState) {
         ) {
             Column(Modifier.padding(12.dp)) {
                 Text(
-                    "Total poin pemain: ${state.totalPoin} / Skor tim: ${state.skorTim}",
+                    stringResource(
+                        R.string.statistik_total_poin_pemain_skor_tim,
+                        state.totalPoin,
+                        state.skorTim,
+                    ),
                     style = MaterialTheme.typography.titleSmall,
                 )
                 Text(
                     when {
-                        selisih == 0 -> "Sudah sesuai"
-                        selisih < 0 -> "Kurang ${-selisih} poin"
-                        else -> "Lebih $selisih poin"
+                        selisih == 0 -> stringResource(R.string.statistik_sudah_sesuai)
+                        selisih < 0 -> stringResource(R.string.statistik_kurang_poin, -selisih)
+                        else -> stringResource(R.string.statistik_lebih_poin, selisih)
                     },
                     style = MaterialTheme.typography.bodySmall,
                 )
@@ -246,13 +264,17 @@ private fun KartuPemain(
             nomorPunggung = item.pemain.nomorPunggung,
             posisi = item.pemain.posisi,
             keterangan = when {
-                item.input.errors.isNotEmpty() -> "Ada isian yang salah"
+                item.input.errors.isNotEmpty() -> stringResource(
+                    R.string.statistik_ada_isian_yang_salah,
+                )
                 item.isTerisi -> ringkasAngka(angka.poin, angka.rebound, angka.assist)
-                else -> "Belum diisi"
+                else -> stringResource(R.string.umum_belum_diisi_2)
             },
             modifier = Modifier
                 .clickable(
-                    onClickLabel = if (isTerbuka) "Tutup" else "Buka",
+                    onClickLabel = stringResource(
+                        if (isTerbuka) R.string.umum_tutup else R.string.umum_buka,
+                    ),
                     role = Role.Button,
                     onClick = onBukaTutup,
                 )
@@ -261,7 +283,7 @@ private fun KartuPemain(
             if (item.isTerisi && item.input.errors.isEmpty()) {
                 Icon(
                     painterResource(R.drawable.ic_check_circle),
-                    contentDescription = "Terisi",
+                    contentDescription = stringResource(R.string.statistik_terisi),
                     tint = if (isSystemInDarkTheme()) GreenBarLight else GreenBar,
                 )
             }
@@ -275,9 +297,17 @@ private fun KartuPemain(
             Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp)) {
                 StatFields(item.input, enabled, onUbah)
                 if (item.isTersimpan) {
-                    LinkButton("Hapus statistik", onHapus, enabled = enabled)
+                    LinkButton(
+                        stringResource(R.string.statistik_hapus_statistik),
+                        onHapus,
+                        enabled = enabled,
+                    )
                 } else if (item.isTerisi) {
-                    LinkButton("Kosongkan", { onUbah(InputStat()) }, enabled = enabled)
+                    LinkButton(
+                        stringResource(R.string.statistik_kosongkan),
+                        { onUbah(InputStat()) },
+                        enabled = enabled,
+                    )
                 }
             }
         }

@@ -22,6 +22,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -34,6 +35,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.zaknis.courthub.R
 import com.zaknis.courthub.data.model.MIN_ROSTER_SKOR
 import com.zaknis.courthub.ui.component.BackTopBar
 import com.zaknis.courthub.ui.component.EmptyState
@@ -67,7 +69,13 @@ fun ScoreInputScreen(
     Scaffold(
         topBar = {
             BackTopBar(
-                title = if (state.isKoreksi) "Koreksi Skor" else "Isi Skor",
+                title = stringResource(
+                    if (state.isKoreksi) {
+                        R.string.pertandingan_koreksi_skor
+                    } else {
+                        R.string.pertandingan_isi_skor
+                    },
+                ),
                 onBack = { if (!state.isSaving) onBack() },
             )
         },
@@ -79,10 +87,13 @@ fun ScoreInputScreen(
             error != null -> ErrorState(error, viewModel::muat, fullSize)
             lawan == null -> LoadingState(fullSize)
             !state.isRosterCukup -> EmptyState(
-                message = "Roster baru ${state.jumlahRoster} pemain. Skor bisa diisi setelah " +
-                    "roster minimal $MIN_ROSTER_SKOR pemain.",
+                message = stringResource(
+                    R.string.pertandingan_roster_baru_pemain_skor_bisa,
+                    state.jumlahRoster,
+                    MIN_ROSTER_SKOR,
+                ),
                 modifier = fullSize,
-                actionLabel = "Atur Roster",
+                actionLabel = stringResource(R.string.pertandingan_atur_roster),
                 onAction = onRoster,
             )
             else -> FormColumn(innerPadding) {
@@ -91,7 +102,7 @@ fun ScoreInputScreen(
                 TombolOt(state, viewModel)
                 Pratinjau(state.input)
                 LoadingButton(
-                    text = "Simpan",
+                    text = stringResource(R.string.umum_simpan),
                     isLoading = state.isSaving,
                     onClick = viewModel::simpan,
                     enabled = state.input.hasil != null,
@@ -108,7 +119,7 @@ private fun GridSkor(
     enabled: Boolean,
     viewModel: ScoreInputViewModel,
 ) {
-    BarisSkor("Babak") {
+    BarisSkor(stringResource(R.string.pertandingan_babak)) {
         listOf(NAMA_TIM, lawan).forEach {
             Text(
                 it,
@@ -126,20 +137,20 @@ private fun GridSkor(
             SkorField(
                 value = isi.tim,
                 onValueChange = { viewModel.onTimChange(index, it) },
-                label = "Skor $NAMA_TIM ${isi.babak}",
+                label = stringResource(R.string.pertandingan_skor, NAMA_TIM, isi.babak),
                 enabled = enabled,
             )
             SkorField(
                 value = isi.lawan,
                 onValueChange = { viewModel.onLawanChange(index, it) },
-                label = "Skor $lawan ${isi.babak}",
+                label = stringResource(R.string.pertandingan_skor, lawan, isi.babak),
                 enabled = enabled,
                 imeAction = if (isTerakhir) ImeAction.Done else ImeAction.Next,
             )
         }
     }
     HorizontalDivider()
-    BarisSkor("Total") {
+    BarisSkor(stringResource(R.string.pertandingan_total)) {
         listOf(input.total.tim, input.total.lawan).forEach {
             Text(
                 it.toString(),
@@ -190,11 +201,15 @@ private fun RowScope.SkorField(
 private fun TombolOt(state: ScoreInputUiState, viewModel: ScoreInputViewModel) {
     val ukuran = Modifier.fillMaxWidth().heightIn(min = 48.dp)
     if (state.input.bisaTambahOt) {
-        OutlinedButton(viewModel::tambahOt, ukuran, !state.isSaving) { Text("Tambah OT") }
+        OutlinedButton(
+            viewModel::tambahOt,
+            ukuran,
+            !state.isSaving,
+        ) { Text(stringResource(R.string.pertandingan_tambah_ot)) }
     }
     if (state.input.punyaOt) {
         LinkButton(
-            "Hapus ${state.input.babak.last().babak}",
+            stringResource(R.string.pertandingan_hapus, state.input.babak.last().babak),
             onClick = viewModel::hapusOt,
             modifier = ukuran,
             enabled = !state.isSaving,
@@ -211,11 +226,14 @@ private fun Pratinjau(input: SkorInput) {
     }
     Text(
         when {
-            input.isMelebihiBatas -> "Skor per babak maksimal $MAKS_SKOR_BABAK."
+            input.isMelebihiBatas -> stringResource(
+                R.string.pertandingan_skor_per_babak_maksimal,
+                MAKS_SKOR_BABAK,
+            )
             !input.isOtSah ->
-                "Babak OT hanya ada kalau skor sebelumnya seri. Periksa skor atau hapus OT."
-            !input.isLengkap -> "Isi skor semua babak untuk melihat hasilnya."
-            else -> "Skor masih seri. Tambahkan babak OT."
+                stringResource(R.string.pertandingan_babak_ot_hanya_ada_kalau)
+            !input.isLengkap -> stringResource(R.string.pertandingan_isi_skor_semua_babak_untuk)
+            else -> stringResource(R.string.pertandingan_skor_masih_seri_tambahkan_babak)
         },
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,

@@ -30,6 +30,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -39,6 +40,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.zaknis.courthub.R
 import com.zaknis.courthub.data.model.JenisMatch
 import com.zaknis.courthub.data.model.KategoriStat
 import com.zaknis.courthub.data.model.PeringkatPemain
@@ -82,7 +84,16 @@ fun StatHubScreen(
 
     Scaffold(
         topBar = {
-            BackTopBar(if (state.isPengurus) "Statistik" else "Leaderboard Tim", onBack)
+            BackTopBar(
+                stringResource(
+                    if (state.isPengurus) {
+                        R.string.umum_statistik
+                    } else {
+                        R.string.umum_leaderboard_tim
+                    },
+                ),
+                onBack,
+            )
         },
     ) { innerPadding ->
         Column(
@@ -98,7 +109,7 @@ fun StatHubScreen(
                         Tab(
                             selected = tab == state.tab,
                             onClick = { viewModel.pilihTab(tab) },
-                            text = { Text(tab.label) },
+                            text = { Text(stringResource(tab.label)) },
                             unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
@@ -127,8 +138,9 @@ private fun LeaderboardTab(
         }
         ChipRow {
             PilihanChip(
-                label = state.jenis?.label ?: "Semua jenis pertandingan",
-                labelSemua = "Semua jenis pertandingan",
+                label = state.jenis?.label
+                    ?: stringResource(R.string.umum_semua_jenis_pertandingan),
+                labelSemua = stringResource(R.string.umum_semua_jenis_pertandingan),
                 pilihan = JenisMatch.entries,
                 selected = state.jenis,
                 teks = JenisMatch::label,
@@ -140,9 +152,9 @@ private fun LeaderboardTab(
     DaftarTab(
         state = peringkat,
         pesanKosong = if (state.kategori.isPersen) {
-            "Belum ada pemain dengan percobaan tembakan yang cukup"
+            stringResource(R.string.statistik_belum_ada_pemain_dengan_percobaan)
         } else {
-            "Belum ada statistik untuk kategori ini"
+            stringResource(R.string.statistik_belum_ada_statistik_untuk_kategori)
         },
         kunci = { it.pemain.id },
         viewModel = viewModel,
@@ -167,7 +179,11 @@ private fun PemainTab(
     onPemain: (id: Int) -> Unit,
 ) {
     Column(Modifier.padding(top = 12.dp)) {
-        SearchField(state.qPemain, viewModel::cariPemain, "Cari nama pemain")
+        SearchField(
+            state.qPemain,
+            viewModel::cariPemain,
+            stringResource(R.string.umum_cari_nama_pemain),
+        )
         ChipRow {
             POSISI_BASKET.keys.forEach { posisi ->
                 SelectChip(posisi, state.posisi == posisi) { viewModel.pilihPosisi(posisi) }
@@ -177,7 +193,7 @@ private fun PemainTab(
     val pemain by viewModel.pemain.collectAsStateWithLifecycle()
     DaftarTab(
         state = pemain,
-        pesanKosong = "Pemain tidak ditemukan",
+        pesanKosong = stringResource(R.string.statistik_pemain_tidak_ditemukan),
         kunci = { it.pemain.id },
         viewModel = viewModel,
     ) { item ->
@@ -186,8 +202,13 @@ private fun PemainTab(
             fotoUrl = item.pemain.fotoUrl,
             nomorPunggung = item.pemain.nomorPunggung,
             posisi = item.pemain.posisi,
-            keterangan = "${item.games} pertandingan · ${formatAngka(item.ppg)} PPG · " +
-                "${formatAngka(item.rpg)} RPG · ${formatAngka(item.apg)} APG",
+            keterangan = stringResource(
+                R.string.statistik_pertandingan_ppg_rpg_apg,
+                item.games,
+                formatAngka(item.ppg),
+                formatAngka(item.rpg),
+                formatAngka(item.apg),
+            ),
             modifier = Modifier
                 .clickable { onPemain(item.pemain.id) }
                 .padding(horizontal = 16.dp),
@@ -202,23 +223,34 @@ private fun CariTab(
     onPemain: (id: Int) -> Unit,
 ) {
     Column(Modifier.padding(vertical = 12.dp)) {
-        SearchField(state.qCari, viewModel::cari, "Cari nama pemain atau lawan")
+        SearchField(
+            state.qCari,
+            viewModel::cari,
+            stringResource(R.string.statistik_cari_nama_pemain_atau_lawan),
+        )
     }
     if (state.qCari.isBlank()) {
-        EmptyState("Ketik nama pemain atau nama lawan", Modifier.fillMaxSize())
+        EmptyState(
+            stringResource(R.string.statistik_ketik_nama_pemain_atau_nama),
+            Modifier.fillMaxSize(),
+        )
         return
     }
     val hasilCari by viewModel.hasilCari.collectAsStateWithLifecycle()
     DaftarTab(
         state = hasilCari,
-        pesanKosong = "Statistik tidak ditemukan",
+        pesanKosong = stringResource(R.string.statistik_tidak_ditemukan),
         kunci = { it.statId },
         viewModel = viewModel,
     ) { hasil ->
         BarisStatRow(
-            judul = "${hasil.nama} vs ${hasil.lawan}",
+            judul = stringResource(R.string.umum_vs_2, hasil.nama, hasil.lawan),
             tanggal = hasil.tanggal,
-            angka = ringkasAngka(hasil.poin, hasil.rebound, hasil.assist) + " · ${hasil.eff} EFF",
+            angka = ringkasAngka(
+                hasil.poin,
+                hasil.rebound,
+                hasil.assist,
+            ) + stringResource(R.string.statistik_eff, hasil.eff),
             onClick = { onPemain(hasil.pemainId) },
         )
     }
@@ -285,13 +317,17 @@ private fun PeringkatRow(
         AvatarImage(item.pemain.nama, item.pemain.fotoUrl, size = 40.dp)
         Column(Modifier.weight(1f)) {
             Text(
-                if (isSaya) "${item.pemain.nama} (Saya)" else item.pemain.nama,
+                if (isSaya) {
+                    stringResource(R.string.statistik_saya, item.pemain.nama)
+                } else {
+                    item.pemain.nama
+                },
                 style = MaterialTheme.typography.titleSmall,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                "${item.games} pertandingan",
+                stringResource(R.string.statistik_pertandingan, item.games),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -313,11 +349,12 @@ private fun Peringkat(rank: Int) {
         3 -> MedaliPerunggu
         else -> Color.Transparent
     }
+    val keterangan = stringResource(R.string.statistik_peringkat)
     Box(
         Modifier
             .size(32.dp)
             .background(medali, CircleShape)
-            .semantics { contentDescription = "Peringkat" },
+            .semantics { contentDescription = keterangan },
         contentAlignment = Alignment.Center,
     ) {
         Text(

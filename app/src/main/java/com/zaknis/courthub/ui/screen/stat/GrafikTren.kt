@@ -1,5 +1,6 @@
 package com.zaknis.courthub.ui.screen.stat
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -19,6 +20,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextLayoutResult
@@ -27,16 +29,17 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import com.zaknis.courthub.R
 import com.zaknis.courthub.data.model.TitikTren
 import kotlin.math.abs
 
 private val TINGGI_GRAFIK = 220.dp
 
-enum class MetrikTren(val label: String, val nilai: (TitikTren) -> Int) {
-    POIN("Poin", { it.poin }),
-    REBOUND("Rebound", { it.rebound }),
-    ASSIST("Assist", { it.assist }),
-    EFF("EFF", { it.eff }),
+enum class MetrikTren(@StringRes val label: Int, val nilai: (TitikTren) -> Int) {
+    POIN(R.string.statistik_poin, { it.poin }),
+    REBOUND(R.string.statistik_rebound, { it.rebound }),
+    ASSIST(R.string.statistik_assist, { it.assist }),
+    EFF(R.string.umum_eff, { it.eff }),
 }
 
 /**
@@ -83,8 +86,17 @@ fun GrafikTren(tren: List<TitikTren>, metrik: MetrikTren) {
     val warnaTooltip = MaterialTheme.colorScheme.inverseSurface
     val gayaTooltip = MaterialTheme.typography.labelMedium
         .copy(color = MaterialTheme.colorScheme.inverseOnSurface)
-    val deskripsi = "Grafik ${metrik.label} ${tren.size} pertandingan terakhir. " +
+    val namaMetrik = stringResource(metrik.label)
+    val deskripsi = stringResource(
+        R.string.statistik_grafik_pertandingan_terakhir,
+        namaMetrik,
+        tren.size,
+    ) +
         tren.zip(nilai).joinToString { (titik, n) -> "${titik.lawan} $n" }
+
+    val isiTooltip = dipilih?.let {
+        stringResource(R.string.statistik_vs, tren[it].lawan, namaMetrik, nilai[it])
+    }.orEmpty()
 
     Canvas(
         Modifier
@@ -152,10 +164,8 @@ fun GrafikTren(tren: List<TitikTren>, metrik: MetrikTren) {
         }
 
         dipilih?.let { index ->
-            val isi = "vs ${tren[index].lawan}\n" +
-                "${metrik.label} ${nilai[index]}"
             val teks = pengukur.measure(
-                isi,
+                isiTooltip,
                 gayaTooltip,
                 constraints = Constraints(maxWidth = 200.dp.roundToPx()),
             )

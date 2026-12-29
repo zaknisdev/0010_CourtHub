@@ -1,11 +1,13 @@
 package com.zaknis.courthub.ui.screen.stat
 
+import androidx.annotation.StringRes
 import androidx.compose.ui.semantics.error
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.zaknis.courthub.R
 import com.zaknis.courthub.data.local.Role
 import com.zaknis.courthub.data.local.UserSummary
 import com.zaknis.courthub.data.model.HasilCari
@@ -35,10 +37,10 @@ import kotlinx.coroutines.launch
 private const val DEBOUNCE_CARI_MS = 400L
 private const val MAKS_KATA_KUNCI = 100
 
-enum class TabStat(val label: String) {
-    LEADERBOARD("Leaderboard"),
-    PEMAIN("Pemain"),
-    CARI("Cari"),
+enum class TabStat(@StringRes val label: Int) {
+    LEADERBOARD(R.string.statistik_leaderboard),
+    PEMAIN(R.string.umum_pemain),
+    CARI(R.string.statistik_cari),
 }
 
 data class StatHubUiState(

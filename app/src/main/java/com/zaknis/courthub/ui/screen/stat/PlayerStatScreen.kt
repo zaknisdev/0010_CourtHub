@@ -31,6 +31,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -39,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.zaknis.courthub.R
 import com.zaknis.courthub.data.model.KategoriStat
 import com.zaknis.courthub.data.model.RingkasanStat
 import com.zaknis.courthub.data.model.StatPemain
@@ -79,7 +81,14 @@ fun PlayerStatScreen(
     }
 
     Scaffold(
-        topBar = { BackTopBar(if (isSaya) "Statistik Saya" else "Statistik Pemain", onBack) },
+        topBar = {
+            BackTopBar(
+                stringResource(
+                    if (isSaya) R.string.umum_statistik_saya else R.string.statistik_pemain,
+                ),
+                onBack,
+            )
+        },
     ) { innerPadding ->
         val stat = state.stat
         val error = state.error
@@ -119,22 +128,31 @@ private fun IsiStat(
                     fotoUrl = stat.pemain.fotoUrl,
                     nomorPunggung = stat.pemain.nomorPunggung,
                     posisi = stat.pemain.posisi,
-                    keterangan = "${stat.ringkasan.games} pertandingan",
+                    keterangan = stringResource(
+                        R.string.statistik_pertandingan,
+                        stat.ringkasan.games,
+                    ),
                 )
                 GridAngka(stat.ringkasan)
                 OutlinedButton(
                     onClick = { onEvaluasi(stat.pemain.id) },
                     modifier = Modifier.fillMaxWidth(),
-                ) { Text("Evaluasi AI") }
-                Judul("Tren performa")
+                ) { Text(stringResource(R.string.umum_evaluasi_ai)) }
+                Judul(stringResource(R.string.statistik_tren_performa))
             }
         }
         item { Tren(state, viewModel) }
         item {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Box(Modifier.padding(horizontal = 16.dp)) { Judul("Riwayat pertandingan") }
+                Box(
+                    Modifier.padding(horizontal = 16.dp),
+                ) { Judul(stringResource(R.string.statistik_riwayat_pertandingan)) }
                 if (stat.gameLog.isNotEmpty()) {
-                    SearchField(state.q, viewModel::cari, "Cari nama lawan")
+                    SearchField(
+                        state.q,
+                        viewModel::cari,
+                        stringResource(R.string.umum_cari_nama_lawan),
+                    )
                 }
             }
         }
@@ -142,9 +160,9 @@ private fun IsiStat(
             item {
                 EmptyState(
                     if (stat.gameLog.isEmpty()) {
-                        "Belum ada statistik"
+                        stringResource(R.string.umum_belum_ada_statistik)
                     } else {
-                        "Lawan tidak ditemukan"
+                        stringResource(R.string.statistik_lawan_tidak_ditemukan)
                     },
                     Modifier.fillMaxWidth(),
                 )
@@ -152,10 +170,10 @@ private fun IsiStat(
         }
         items(state.gameLog, key = { it.id }) { baris ->
             BarisStatRow(
-                judul = "vs ${baris.lawan}",
+                judul = stringResource(R.string.umum_vs, baris.lawan),
                 tanggal = baris.tanggal,
                 angka = with(baris.angka) { ringkasAngka(poin, rebound, assist) } +
-                    " · ${baris.eff} EFF",
+                    stringResource(R.string.statistik_eff, baris.eff),
                 onClick = if (bisaUbah) ({ viewModel.mulaiUbah(baris) }) else null,
             )
             HorizontalDivider()
@@ -214,19 +232,31 @@ private fun Tren(state: PlayerStatUiState, viewModel: PlayerStatViewModel) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         ChipRow {
             MetrikTren.entries.forEach {
-                SelectChip(it.label, it == state.metrik) { viewModel.pilihMetrik(it) }
+                SelectChip(
+                    stringResource(it.label),
+                    it == state.metrik,
+                ) { viewModel.pilihMetrik(it) }
             }
         }
         if (state.tren.isEmpty()) {
-            EmptyState("Grafik tampil setelah ada statistik pertandingan", Modifier.fillMaxWidth())
+            EmptyState(
+                stringResource(R.string.statistik_grafik_tampil_setelah_ada_statistik),
+                Modifier.fillMaxWidth(),
+            )
         } else {
             Box(Modifier.padding(horizontal = 16.dp)) { GrafikTren(state.tren, state.metrik) }
         }
         ChipRow {
-            SelectChip("5 terakhir", state.jumlahTren != StatRepository.MAKS_TREN) {
+            SelectChip(
+                stringResource(R.string.statistik_5_terakhir),
+                state.jumlahTren != StatRepository.MAKS_TREN,
+            ) {
                 viewModel.pilihJumlahTren(pendek = true)
             }
-            SelectChip("10 terakhir", state.jumlahTren == StatRepository.MAKS_TREN) {
+            SelectChip(
+                stringResource(R.string.statistik_10_terakhir),
+                state.jumlahTren == StatRepository.MAKS_TREN,
+            ) {
                 viewModel.pilihJumlahTren(pendek = false)
             }
         }
@@ -252,7 +282,7 @@ private fun UbahStatDialog(ubah: UbahBaris, nama: String, viewModel: PlayerStatV
         onDismissRequest = viewModel::batalUbah,
         // Ketukan di luar dialog tidak boleh menghilangkan isian.
         properties = DialogProperties(dismissOnClickOutside = false),
-        title = { Text("Ubah statistik vs ${ubah.baris.lawan}") },
+        title = { Text(stringResource(R.string.statistik_ubah_statistik_vs, ubah.baris.lawan)) },
         text = {
             Column(
                 Modifier.verticalScroll(rememberScrollState()),
@@ -260,18 +290,28 @@ private fun UbahStatDialog(ubah: UbahBaris, nama: String, viewModel: PlayerStatV
             ) {
                 if (ubah.error != null) ErrorBanner(ubah.error)
                 StatFields(ubah.input, enabled = !ubah.isSaving, viewModel::onInputChange)
-                LinkButton("Hapus statistik", { showHapus = true }, enabled = !ubah.isSaving)
+                LinkButton(
+                    stringResource(R.string.statistik_hapus_statistik),
+                    { showHapus = true },
+                    enabled = !ubah.isSaving,
+                )
             }
         },
         confirmButton = {
             LinkButton(
-                if (ubah.isSaving) "Menyimpan..." else "Simpan",
+                stringResource(
+                    if (ubah.isSaving) R.string.statistik_menyimpan else R.string.umum_simpan,
+                ),
                 onClick = viewModel::simpan,
                 enabled = !ubah.isSaving && ubah.input.errors.isEmpty(),
             )
         },
         dismissButton = {
-            LinkButton("Batal", onClick = viewModel::batalUbah, enabled = !ubah.isSaving)
+            LinkButton(
+                stringResource(R.string.umum_batal),
+                onClick = viewModel::batalUbah,
+                enabled = !ubah.isSaving,
+            )
         },
     )
 }
