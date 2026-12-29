@@ -1,10 +1,12 @@
 package com.zaknis.courthub.ui.component
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,16 +29,23 @@ fun EmptyState(
     modifier: Modifier = Modifier,
     actionLabel: String? = null,
     onAction: () -> Unit = {},
-) = PesanTengah(message, modifier, actionLabel, onAction)
+) = PesanTengah(message, R.drawable.ic_basketball, modifier, actionLabel, onAction)
 
 /** Gagal memuat data. */
 @Composable
 fun ErrorState(message: String, onCobaLagi: () -> Unit, modifier: Modifier = Modifier) =
-    PesanTengah(message, modifier, stringResource(R.string.umum_coba_lagi), onCobaLagi)
+    PesanTengah(
+        message,
+        R.drawable.ic_warning,
+        modifier,
+        stringResource(R.string.umum_coba_lagi),
+        onCobaLagi,
+    )
 
 @Composable
 private fun PesanTengah(
     message: String,
+    @DrawableRes icon: Int,
     modifier: Modifier,
     actionLabel: String?,
     onAction: () -> Unit,
@@ -46,7 +55,12 @@ private fun PesanTengah(
         verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(message, textAlign = TextAlign.Center)
+        IkonKotak(icon, Nada.ORANYE, ukuran = 64.dp)
+        Text(
+            message,
+            textAlign = TextAlign.Center,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
         if (actionLabel != null) OutlinedButton(onClick = onAction) { Text(actionLabel) }
     }
 }
