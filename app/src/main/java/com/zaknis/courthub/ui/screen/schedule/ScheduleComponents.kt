@@ -17,6 +17,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SelectableDates
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.TimePickerDialog
@@ -29,9 +30,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -67,36 +69,68 @@ fun ScheduleCard(jadwal: Schedule, modifier: Modifier = Modifier, onClick: () ->
         ),
         modifier = modifier.fillMaxWidth(),
     ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            Modifier.padding(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            KotakJam(jadwal, coretan)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
-                    formatJam(jadwal.jamMulai, jadwal.jamSelesai),
+                    jadwal.lokasi,
                     style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
                     textDecoration = coretan,
-                    modifier = Modifier.weight(1f),
                 )
-                if (jadwal.berulang) {
-                    Icon(
-                        painterResource(R.drawable.ic_repeat),
-                        contentDescription = stringResource(R.string.jadwal_berulang_setiap_minggu),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(18.dp),
+                jadwal.materi?.let {
+                    Text(
+                        it,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textDecoration = coretan,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
+                ScheduleBadges(jadwal, Modifier.padding(top = 4.dp))
             }
-            Text(jadwal.lokasi, textDecoration = coretan)
-            jadwal.materi?.let {
-                Text(
-                    it,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textDecoration = coretan,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
+            if (jadwal.berulang) {
+                Icon(
+                    painterResource(R.drawable.ic_repeat),
+                    contentDescription = stringResource(R.string.jadwal_berulang_setiap_minggu),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.align(Alignment.Top).padding(4.dp).size(18.dp),
                 )
             }
-            ScheduleBadges(jadwal, Modifier.padding(top = 4.dp))
+        }
+    }
+}
+
+/** Jam mulai di atas jam selesai. */
+@Composable
+private fun KotakJam(jadwal: Schedule, coretan: TextDecoration?) {
+    val warna = MaterialTheme.colorScheme
+    val keterangan = formatJam(jadwal.jamMulai, jadwal.jamSelesai)
+    Surface(
+        color = if (jadwal.isDibatalkan) warna.surfaceVariant else warna.primaryContainer,
+        contentColor =
+            if (jadwal.isDibatalkan) warna.onSurfaceVariant else warna.onPrimaryContainer,
+        shape = MaterialTheme.shapes.small,
+        modifier = Modifier.clearAndSetSemantics { contentDescription = keterangan },
+    ) {
+        Column(
+            Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text(
+                jadwal.jamMulai.formatJam(),
+                style = MaterialTheme.typography.titleLarge,
+                textDecoration = coretan,
+            )
+            Text(
+                jadwal.jamSelesai.formatJam(),
+                style = MaterialTheme.typography.bodyMedium,
+                textDecoration = coretan,
+            )
         }
     }
 }

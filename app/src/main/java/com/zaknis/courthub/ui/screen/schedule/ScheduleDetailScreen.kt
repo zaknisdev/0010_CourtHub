@@ -39,6 +39,7 @@ import com.zaknis.courthub.ui.component.AlasanDialog
 import com.zaknis.courthub.ui.component.BackTopBar
 import com.zaknis.courthub.ui.component.ErrorState
 import com.zaknis.courthub.ui.component.InfoRow
+import com.zaknis.courthub.ui.component.KartuPutih
 import com.zaknis.courthub.ui.component.LinkButton
 import com.zaknis.courthub.ui.component.LoadingState
 import com.zaknis.courthub.util.formatJam
@@ -151,7 +152,7 @@ private fun ScheduleInfo(
         ) {
             Text(jadwal.tanggal.formatLengkap(), style = MaterialTheme.typography.headlineSmall)
             ScheduleBadges(jadwal)
-            Column {
+            KartuPutih {
                 InfoRow(
                     stringResource(R.string.umum_jam),
                     formatJam(jadwal.jamMulai, jadwal.jamSelesai),

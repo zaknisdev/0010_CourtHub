@@ -32,6 +32,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.zaknis.courthub.R
 import com.zaknis.courthub.data.model.Schedule
+import com.zaknis.courthub.ui.component.KartuPutih
 import com.zaknis.courthub.util.LOCALE_INDONESIA
 import com.zaknis.courthub.util.formatBulan
 import com.zaknis.courthub.util.formatLengkap
@@ -70,53 +71,55 @@ fun KalenderBulan(
     val hariIni = LocalDate.now()
     val minggu = remember(bulan) { mingguDalamBulan(bulan) }
 
-    Box(Modifier.fillMaxWidth(), Alignment.TopCenter) {
-        Column(Modifier.widthIn(max = 480.dp).padding(horizontal = 8.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = onSebelumnya) {
-                    Icon(
-                        painterResource(R.drawable.ic_chevron_left),
-                        contentDescription = stringResource(R.string.jadwal_bulan_sebelumnya),
-                    )
-                }
-                Text(
-                    bulan.formatBulan(),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.weight(1f),
-                )
-                IconButton(onClick = onBerikutnya) {
-                    Icon(
-                        painterResource(R.drawable.ic_chevron_right),
-                        contentDescription = stringResource(R.string.jadwal_bulan_berikutnya),
-                    )
-                }
-            }
-            // Nama hari sudah dibacakan di setiap tanggal.
-            Row(Modifier.padding(vertical = 4.dp).clearAndSetSemantics {}) {
-                NAMA_HARI.forEach {
+    Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp), Alignment.TopCenter) {
+        KartuPutih(Modifier.widthIn(max = 480.dp)) {
+            Column(Modifier.padding(8.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(onClick = onSebelumnya) {
+                        Icon(
+                            painterResource(R.drawable.ic_chevron_left),
+                            contentDescription = stringResource(R.string.jadwal_bulan_sebelumnya),
+                        )
+                    }
                     Text(
-                        it,
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        bulan.formatBulan(),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.weight(1f),
                     )
+                    IconButton(onClick = onBerikutnya) {
+                        Icon(
+                            painterResource(R.drawable.ic_chevron_right),
+                            contentDescription = stringResource(R.string.jadwal_bulan_berikutnya),
+                        )
+                    }
                 }
-            }
-            minggu.forEach { baris ->
-                Row {
-                    baris.forEach { tanggal ->
-                        Box(Modifier.weight(1f), Alignment.Center) {
-                            if (tanggal != null) {
-                                SelTanggal(
-                                    tanggal = tanggal,
-                                    isDipilih = tanggal == tanggalDipilih,
-                                    isHariIni = tanggal == hariIni,
-                                    penanda = penanda[tanggal],
-                                    onClick = { onPilih(tanggal) },
-                                )
+                // Nama hari sudah dibacakan di setiap tanggal.
+                Row(Modifier.padding(vertical = 4.dp).clearAndSetSemantics {}) {
+                    NAMA_HARI.forEach {
+                        Text(
+                            it,
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                }
+                minggu.forEach { baris ->
+                    Row {
+                        baris.forEach { tanggal ->
+                            Box(Modifier.weight(1f), Alignment.Center) {
+                                if (tanggal != null) {
+                                    SelTanggal(
+                                        tanggal = tanggal,
+                                        isDipilih = tanggal == tanggalDipilih,
+                                        isHariIni = tanggal == hariIni,
+                                        penanda = penanda[tanggal],
+                                        onClick = { onPilih(tanggal) },
+                                    )
+                                }
                             }
                         }
                     }
