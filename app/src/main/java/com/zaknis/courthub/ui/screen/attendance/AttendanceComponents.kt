@@ -126,6 +126,16 @@ fun RingkasanChips(ringkasan: RingkasanPresensi, singkat: Boolean = false) {
     }
 }
 
+@Composable
+fun warnaPersentase(persentase: Double): Color {
+    val dark = isSystemInDarkTheme()
+    return when {
+        persentase >= BATAS_BAIK -> if (dark) GreenBarLight else GreenBar
+        persentase >= BATAS_CUKUP -> if (dark) YellowBarLight else YellowBar
+        else -> if (dark) RedBarLight else RedBar
+    }
+}
+
 /** Persentase kehadiran dengan batang berwarna. */
 @Composable
 fun PersentaseBar(persentase: Double?, modifier: Modifier = Modifier) {
@@ -138,7 +148,6 @@ fun PersentaseBar(persentase: Double?, modifier: Modifier = Modifier) {
         )
         return
     }
-    val dark = isSystemInDarkTheme()
     Row(
         modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -146,11 +155,7 @@ fun PersentaseBar(persentase: Double?, modifier: Modifier = Modifier) {
     ) {
         LinearProgressIndicator(
             progress = { (persentase / 100).toFloat() },
-            color = when {
-                persentase >= BATAS_BAIK -> if (dark) GreenBarLight else GreenBar
-                persentase >= BATAS_CUKUP -> if (dark) YellowBarLight else YellowBar
-                else -> if (dark) RedBarLight else RedBar
-            },
+            color = warnaPersentase(persentase),
             trackColor = MaterialTheme.colorScheme.surfaceVariant,
             drawStopIndicator = {},
             // Angkanya sudah tertulis di sebelahnya.
