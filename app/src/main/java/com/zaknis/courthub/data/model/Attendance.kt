@@ -136,7 +136,7 @@ private fun jadwalSesi(
     materi = materi?.ifBlank { null },
 )
 
-private fun JadwalSesiDto.toJadwalSesi() =
+internal fun JadwalSesiDto.toJadwalSesi() =
     jadwalSesi(tanggal, jamMulai, jamSelesai, lokasi, materi)
 
 fun SessionDto.toSesi() = SesiPresensi(

@@ -6,6 +6,7 @@ import coil3.ImageLoader
 import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import coil3.request.CachePolicy
 import com.zaknis.courthub.BuildConfig
+import com.zaknis.courthub.data.local.LocalReportStore
 import com.zaknis.courthub.data.local.NotificationSettingsStore
 import com.zaknis.courthub.data.local.SettingsStore
 import com.zaknis.courthub.data.local.TokenStore
@@ -17,11 +18,13 @@ import com.zaknis.courthub.data.remote.TokenAuthenticator
 import com.zaknis.courthub.data.repository.AiRepository
 import com.zaknis.courthub.data.repository.AttendanceRepository
 import com.zaknis.courthub.data.repository.AuthRepository
+import com.zaknis.courthub.data.repository.DashboardRepository
 import com.zaknis.courthub.data.repository.FeeRepository
 import com.zaknis.courthub.data.repository.MatchRepository
 import com.zaknis.courthub.data.repository.MemberRepository
 import com.zaknis.courthub.data.repository.NotificationRepository
 import com.zaknis.courthub.data.repository.ProfileRepository
+import com.zaknis.courthub.data.repository.ReportRepository
 import com.zaknis.courthub.data.repository.ScheduleRepository
 import com.zaknis.courthub.data.repository.SettingsRepository
 import com.zaknis.courthub.data.repository.StatRepository
@@ -42,6 +45,7 @@ import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
+import java.io.File
 
 private val Context.settingsDataStore by preferencesDataStore(name = "settings")
 private val Context.notifikasiDataStore by preferencesDataStore(name = "notifikasi")
@@ -106,6 +110,9 @@ class AppContainer(context: Context) {
     val fotoProcessor = FotoProcessor(context)
 
     val notificationRepository = NotificationRepository(api, authRepository)
+    val dashboardRepository = DashboardRepository(api, authRepository, notificationRepository)
+    val reportRepository = ReportRepository(api, authRepository)
+    val localReportStore = LocalReportStore(File(context.filesDir, LocalReportStore.NAMA_FOLDER))
     val systemNotifier = SystemNotifier(context)
     val notificationWork = NotificationWork(
         context = context,

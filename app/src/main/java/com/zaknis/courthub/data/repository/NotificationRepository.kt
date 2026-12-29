@@ -20,7 +20,7 @@ class NotificationRepository(
 ) {
     private val _belumDibaca = MutableStateFlow(0)
 
-    /** Untuk badge lonceng. Diperbarui lewat [segarkanBelumDibaca]. */
+    /** Untuk badge lonceng. Diperbarui dari dashboard dan [segarkanBelumDibaca]. */
     val belumDibaca: StateFlow<Int> = _belumDibaca.asStateFlow()
 
     /** Kalau gagal, angka lama dipertahankan. */
@@ -29,9 +29,11 @@ class NotificationRepository(
         if (result is Resource.Success) _belumDibaca.value = result.data
     }
 
-    fun kosongkanBelumDibaca() {
-        _belumDibaca.value = 0
+    fun perbaruiBelumDibaca(jumlah: Int) {
+        _belumDibaca.value = jumlah
     }
+
+    fun kosongkanBelumDibaca() = perbaruiBelumDibaca(0)
 
     suspend fun daftar(
         page: Int,

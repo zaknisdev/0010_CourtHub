@@ -15,6 +15,7 @@ val LOCALE_INDONESIA: Locale = Locale.forLanguageTag("id-ID")
 
 private val TANGGAL_LENGKAP = DateTimeFormatter.ofPattern("EEEE, d MMM yyyy", LOCALE_INDONESIA)
 private val TANGGAL = DateTimeFormatter.ofPattern("d MMM yyyy", LOCALE_INDONESIA)
+private val TANGGAL_TANPA_TAHUN = DateTimeFormatter.ofPattern("d MMM", LOCALE_INDONESIA)
 private val BULAN = DateTimeFormatter.ofPattern("MMMM yyyy", LOCALE_INDONESIA)
 private val JAM = DateTimeFormatter.ofPattern("HH.mm", LOCALE_INDONESIA)
 private val JAM_API = DateTimeFormatter.ofPattern("HH:mm", Locale.ROOT)
@@ -28,6 +29,13 @@ fun LocalDate.formatTanggal(): String = format(TANGGAL)
 /** "26 Des 2026–2 Jan 2027", atau satu tanggal saja kalau keduanya sama. */
 fun formatRentang(dari: LocalDate, sampai: LocalDate): String =
     if (dari == sampai) dari.format(TANGGAL) else "${dari.format(TANGGAL)}–${sampai.format(TANGGAL)}"
+
+/** Bagian yang sama tidak diulang: "1–31 Des 2026", "1 Okt–31 Des 2026", "1 Des 2026–5 Jan 2027". */
+fun formatRentangRingkas(dari: LocalDate, sampai: LocalDate): String = when {
+    dari == sampai || dari.year != sampai.year -> formatRentang(dari, sampai)
+    dari.month == sampai.month -> "${dari.dayOfMonth}–${sampai.format(TANGGAL)}"
+    else -> "${dari.format(TANGGAL_TANPA_TAHUN)}–${sampai.format(TANGGAL)}"
+}
 
 /** "Desember 2026" */
 fun YearMonth.formatBulan(): String = format(BULAN)
@@ -68,6 +76,9 @@ fun LocalTime.toApi(): String = format(JAM_API)
 
 /** Selalu satu desimal: 12.53 → "12,5", 12.0 → "12,0" */
 fun formatAngka(nilai: Double): String = "%.1f".format(LOCALE_INDONESIA, nilai)
+
+/** 1234 byte → "1,2 KB" */
+fun formatUkuran(byte: Long): String = "${formatAngka(byte / 1024.0)} KB"
 
 /** 85.7 → "85,7%", 80.0 → "80%" */
 fun formatPersen(nilai: Double): String =

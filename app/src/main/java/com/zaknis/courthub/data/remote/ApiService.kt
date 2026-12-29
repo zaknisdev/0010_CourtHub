@@ -7,6 +7,7 @@ import com.zaknis.courthub.data.remote.dto.AiEvaluationRequest
 import com.zaknis.courthub.data.remote.dto.AiQuotaDto
 import com.zaknis.courthub.data.remote.dto.AiStartingFiveRequest
 import com.zaknis.courthub.data.remote.dto.AiTrainingRequest
+import com.zaknis.courthub.data.remote.dto.AnggotaDashboardDto
 import com.zaknis.courthub.data.remote.dto.ApiResponse
 import com.zaknis.courthub.data.remote.dto.CancelMatchRequest
 import com.zaknis.courthub.data.remote.dto.CancelScheduleRequest
@@ -37,6 +38,7 @@ import com.zaknis.courthub.data.remote.dto.NewNotificationsDto
 import com.zaknis.courthub.data.remote.dto.NotificationPageDto
 import com.zaknis.courthub.data.remote.dto.OpenSessionRequest
 import com.zaknis.courthub.data.remote.dto.OpenedSessionDto
+import com.zaknis.courthub.data.remote.dto.PengurusDashboardDto
 import com.zaknis.courthub.data.remote.dto.PermissionRequest
 import com.zaknis.courthub.data.remote.dto.PlayerStatsDto
 import com.zaknis.courthub.data.remote.dto.PlayerSummaryPageDto
@@ -46,6 +48,7 @@ import com.zaknis.courthub.data.remote.dto.RecordRequest
 import com.zaknis.courthub.data.remote.dto.RefreshRequest
 import com.zaknis.courthub.data.remote.dto.RegisterRequest
 import com.zaknis.courthub.data.remote.dto.RejectRequest
+import com.zaknis.courthub.data.remote.dto.ReportDto
 import com.zaknis.courthub.data.remote.dto.RingkasanDto
 import com.zaknis.courthub.data.remote.dto.RosterRequest
 import com.zaknis.courthub.data.remote.dto.SavedStatsDto
@@ -453,4 +456,29 @@ interface ApiService {
 
     @DELETE("notifications/{id}")
     suspend fun deleteNotification(@Path("id") id: Int): ApiResponse<Any>
+
+    @GET("dashboard/pengurus")
+    suspend fun pengurusDashboard(): ApiResponse<PengurusDashboardDto>
+
+    @GET("dashboard/anggota")
+    suspend fun anggotaDashboard(): ApiResponse<AnggotaDashboardDto>
+
+    @GET("reports/attendance")
+    suspend fun attendanceReport(
+        @Query("dari") dari: String,
+        @Query("sampai") sampai: String,
+    ): ApiResponse<ReportDto>
+
+    @GET("reports/fees")
+    suspend fun feeReport(
+        @Query("dari") dari: String,
+        @Query("sampai") sampai: String,
+    ): ApiResponse<ReportDto>
+
+    @GET("reports/stats")
+    suspend fun statReport(
+        @Query("dari") dari: String,
+        @Query("sampai") sampai: String,
+        @Query("jenis") jenis: String?,
+    ): ApiResponse<ReportDto>
 }
