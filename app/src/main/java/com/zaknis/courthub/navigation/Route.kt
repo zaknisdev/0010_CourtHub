@@ -3,7 +3,7 @@ package com.zaknis.courthub.navigation
 import android.net.Uri
 import com.zaknis.courthub.data.local.Role
 import com.zaknis.courthub.data.model.ScopeAnalisis
-import com.zaknis.courthub.data.remote.dto.UserDto
+import com.zaknis.courthub.data.local.UserSummary
 
 /** Semua route aplikasi. [pattern] dipakai saat mendaftarkan layar di NavHost. */
 sealed class Route(val pattern: String) {
@@ -169,8 +169,8 @@ sealed class Route(val pattern: String) {
     }
 
     companion object {
-        /** Tujuan setelah sesi dipastikan valid (dari Login maupun Splash). */
-        fun setelahLogin(user: UserDto): String = when {
+        /** Tujuan user yang sudah login (dari Login maupun Splash). */
+        fun setelahLogin(user: UserSummary): String = when {
             user.harusGantiPassword -> GantiPassword.create(wajib = true)
             user.role == Role.PENGURUS -> BerandaPengurus.pattern
             else -> BerandaAnggota.pattern

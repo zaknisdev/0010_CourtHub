@@ -32,6 +32,7 @@ import com.zaknis.courthub.R
 import com.zaknis.courthub.data.local.Role
 import com.zaknis.courthub.data.local.UserSummary
 import com.zaknis.courthub.data.model.ScopeAnalisis
+import com.zaknis.courthub.data.repository.toSummary
 import com.zaknis.courthub.di.AppContainer
 import com.zaknis.courthub.ui.screen.ai.AiHubScreen
 import com.zaknis.courthub.ui.screen.ai.AnalysisDetailScreen
@@ -190,7 +191,7 @@ fun AppNavHost(
                 ),
             ) {
                 LoginScreen(
-                    onLoggedIn = { navController.navigateAsRoot(Route.setelahLogin(it)) },
+                    onLoggedIn = { navController.navigateAsRoot(Route.setelahLogin(it.toSummary())) },
                     onDaftar = dropUnlessResumed { navController.navigate(Route.Register.pattern) },
                 )
             }
