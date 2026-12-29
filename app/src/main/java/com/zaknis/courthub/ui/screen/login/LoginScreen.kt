@@ -1,5 +1,6 @@
 package com.zaknis.courthub.ui.screen.login
 
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
@@ -18,7 +19,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -29,6 +29,7 @@ import com.zaknis.courthub.data.remote.dto.UserDto
 import com.zaknis.courthub.ui.component.ErrorBanner
 import com.zaknis.courthub.ui.component.FormColumn
 import com.zaknis.courthub.ui.component.FormTextField
+import com.zaknis.courthub.ui.component.KartuUtama
 import com.zaknis.courthub.ui.component.LinkButton
 import com.zaknis.courthub.ui.component.LoadingButton
 import com.zaknis.courthub.ui.component.PasswordField
@@ -47,26 +48,28 @@ fun LoginScreen(
 
     Scaffold { innerPadding ->
         FormColumn(innerPadding) {
-            IconButton(
-                onClick = { showServerSettings = true },
-                modifier = Modifier.align(Alignment.End),
-            ) {
-                Icon(
-                    painterResource(R.drawable.ic_settings),
-                    contentDescription = stringResource(R.string.umum_pengaturan_server),
+            KartuUtama {
+                Row(verticalAlignment = Alignment.Top) {
+                    Icon(
+                        painterResource(R.drawable.ic_basketball),
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(56.dp),
+                    )
+                    Spacer(Modifier.weight(1f))
+                    IconButton(onClick = { showServerSettings = true }) {
+                        Icon(
+                            painterResource(R.drawable.ic_settings),
+                            contentDescription = stringResource(R.string.umum_pengaturan_server),
+                        )
+                    }
+                }
+                Spacer(Modifier.height(48.dp))
+                Text(
+                    stringResource(R.string.login_masuk_ke_courthub_ai),
+                    style = MaterialTheme.typography.headlineMedium,
                 )
             }
-            Icon(
-                painterResource(R.drawable.ic_basketball),
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(64.dp),
-            )
-            Text(
-                stringResource(R.string.login_masuk_ke_courthub_ai),
-                style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.Bold,
-            )
             Spacer(Modifier.height(4.dp))
 
             state.error?.let { ErrorBanner(it) }
