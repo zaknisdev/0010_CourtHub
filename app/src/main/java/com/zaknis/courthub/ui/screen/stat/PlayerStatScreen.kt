@@ -5,11 +5,15 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -18,7 +22,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
@@ -31,6 +35,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.heading
@@ -53,6 +58,8 @@ import com.zaknis.courthub.ui.component.ChipRow
 import com.zaknis.courthub.ui.component.EmptyState
 import com.zaknis.courthub.ui.component.ErrorBanner
 import com.zaknis.courthub.ui.component.ErrorState
+import com.zaknis.courthub.ui.component.KartuPutih
+import com.zaknis.courthub.ui.component.KartuUtama
 import com.zaknis.courthub.ui.component.LinkButton
 import com.zaknis.courthub.ui.component.LoadingState
 import com.zaknis.courthub.ui.component.SearchField
@@ -123,21 +130,27 @@ private fun IsiStat(
                 Modifier.padding(horizontal = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                PemainRow(
-                    nama = stat.pemain.nama,
-                    fotoUrl = stat.pemain.fotoUrl,
-                    nomorPunggung = stat.pemain.nomorPunggung,
-                    posisi = stat.pemain.posisi,
-                    keterangan = stringResource(
-                        R.string.statistik_pertandingan,
-                        stat.ringkasan.games,
-                    ),
-                )
+                KartuUtama {
+                    PemainRow(
+                        nama = stat.pemain.nama,
+                        fotoUrl = stat.pemain.fotoUrl,
+                        nomorPunggung = stat.pemain.nomorPunggung,
+                        posisi = stat.pemain.posisi,
+                        keterangan = stringResource(
+                            R.string.statistik_pertandingan,
+                            stat.ringkasan.games,
+                        ),
+                    )
+                }
                 GridAngka(stat.ringkasan)
                 OutlinedButton(
                     onClick = { onEvaluasi(stat.pemain.id) },
-                    modifier = Modifier.fillMaxWidth(),
-                ) { Text(stringResource(R.string.umum_evaluasi_ai)) }
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                ) {
+                    Icon(painterResource(R.drawable.ic_sparkle), null, Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.umum_evaluasi_ai))
+                }
                 Judul(stringResource(R.string.statistik_tren_performa))
             }
         }
@@ -169,14 +182,15 @@ private fun IsiStat(
             }
         }
         items(state.gameLog, key = { it.id }) { baris ->
-            BarisStatRow(
-                judul = stringResource(R.string.umum_vs, baris.lawan),
-                tanggal = baris.tanggal,
-                angka = with(baris.angka) { ringkasAngka(poin, rebound, assist) } +
-                    stringResource(R.string.statistik_eff, baris.eff),
-                onClick = if (bisaUbah) ({ viewModel.mulaiUbah(baris) }) else null,
-            )
-            HorizontalDivider()
+            KartuPutih(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
+                BarisStatRow(
+                    judul = stringResource(R.string.umum_vs, baris.lawan),
+                    tanggal = baris.tanggal,
+                    angka = with(baris.angka) { ringkasAngka(poin, rebound, assist) } +
+                        stringResource(R.string.statistik_eff, baris.eff),
+                    onClick = if (bisaUbah) ({ viewModel.mulaiUbah(baris) }) else null,
+                )
+            }
         }
     }
 }
@@ -244,7 +258,11 @@ private fun Tren(state: PlayerStatUiState, viewModel: PlayerStatViewModel) {
                 Modifier.fillMaxWidth(),
             )
         } else {
-            Box(Modifier.padding(horizontal = 16.dp)) { GrafikTren(state.tren, state.metrik) }
+            KartuPutih(Modifier.padding(horizontal = 16.dp)) {
+                Box(Modifier.padding(start = 8.dp, top = 12.dp, end = 12.dp, bottom = 12.dp)) {
+                    GrafikTren(state.tren, state.metrik)
+                }
+            }
         }
         ChipRow {
             SelectChip(

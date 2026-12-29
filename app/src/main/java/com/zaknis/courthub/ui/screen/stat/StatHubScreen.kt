@@ -17,7 +17,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -47,6 +46,7 @@ import com.zaknis.courthub.ui.component.AvatarImage
 import com.zaknis.courthub.ui.component.BackTopBar
 import com.zaknis.courthub.ui.component.ChipRow
 import com.zaknis.courthub.ui.component.EmptyState
+import com.zaknis.courthub.ui.component.KartuPutih
 import com.zaknis.courthub.ui.component.MuatSaatDekatBawah
 import com.zaknis.courthub.ui.component.PilihanChip
 import com.zaknis.courthub.ui.component.SearchField
@@ -284,8 +284,7 @@ private fun <T> DaftarTab(
                 onCobaLagi = viewModel::cobaLagi,
                 onMuatBerikutnya = viewModel::muatBerikutnya,
             ) { item ->
-                isi(item)
-                HorizontalDivider()
+                KartuPutih(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) { isi(item) }
             }
         }
     }

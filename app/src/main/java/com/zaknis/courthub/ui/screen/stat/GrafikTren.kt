@@ -16,7 +16,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.input.pointer.pointerInput
@@ -80,7 +82,7 @@ fun GrafikTren(tren: List<TitikTren>, metrik: MetrikTren) {
     val pengukur = rememberTextMeasurer()
     val warnaGaris = MaterialTheme.colorScheme.primary
     val warnaBantu = MaterialTheme.colorScheme.outlineVariant
-    val warnaLatar = MaterialTheme.colorScheme.surface
+    val warnaLatar = MaterialTheme.colorScheme.surfaceContainerHigh
     val gayaLabel = MaterialTheme.typography.labelSmall
         .copy(color = MaterialTheme.colorScheme.onSurfaceVariant)
     val warnaTooltip = MaterialTheme.colorScheme.inverseSurface
@@ -153,8 +155,24 @@ fun GrafikTren(tren: List<TitikTren>, metrik: MetrikTren) {
             drawLine(warnaBantu, Offset(x(it), atas), Offset(x(it), bawah), 1.dp.toPx())
         }
         val titik = nilai.mapIndexed { index, n -> Offset(x(index), y(n)) }
+        if (titik.size > 1) {
+            val bidang = Path().apply {
+                moveTo(titik.first().x, bawah)
+                titik.forEach { lineTo(it.x, it.y) }
+                lineTo(titik.last().x, bawah)
+                close()
+            }
+            drawPath(
+                bidang,
+                Brush.verticalGradient(
+                    listOf(warnaGaris.copy(alpha = 0.22f), Color.Transparent),
+                    startY = atas,
+                    endY = bawah,
+                ),
+            )
+        }
         titik.zipWithNext { awal, akhir ->
-            drawLine(warnaGaris, awal, akhir, 2.dp.toPx(), StrokeCap.Round)
+            drawLine(warnaGaris, awal, akhir, 3.dp.toPx(), StrokeCap.Round)
         }
         titik.forEachIndexed { index, posisi ->
             val radius = (if (index == dipilih) 6.dp else 4.dp).toPx()
