@@ -2,6 +2,7 @@ package com.zaknis.courthub.ui.screen.onboarding
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -18,7 +19,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -29,15 +29,16 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zaknis.courthub.R
+import com.zaknis.courthub.ui.component.IkonKotak
+import com.zaknis.courthub.ui.component.KartuUtama
 import com.zaknis.courthub.ui.component.LinkButton
+import com.zaknis.courthub.ui.component.Nada
 import kotlinx.coroutines.launch
 
 private class Halaman(
@@ -103,7 +104,11 @@ fun OnboardingScreen(
                     } else {
                         MaterialTheme.colorScheme.outlineVariant
                     }
-                    Box(Modifier.size(10.dp).clip(CircleShape).background(warna))
+                    val lebar by animateDpAsState(
+                        if (index == pagerState.currentPage) 28.dp else 8.dp,
+                        label = "lebarPenanda",
+                    )
+                    Box(Modifier.size(lebar, 8.dp).clip(CircleShape).background(warna))
                 }
             }
 
@@ -115,7 +120,7 @@ fun OnboardingScreen(
                         scope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1) }
                     }
                 },
-                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
             ) {
                 Text(
                     stringResource(
@@ -134,16 +139,14 @@ private fun IsiHalaman(halaman: Halaman) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
     ) {
-        Icon(
-            painterResource(halaman.icon),
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(120.dp),
-        )
+        KartuUtama {
+            Box(Modifier.fillMaxWidth().padding(vertical = 64.dp), Alignment.Center) {
+                IkonKotak(halaman.icon, Nada.ORANYE, ukuran = 120.dp)
+            }
+        }
         Text(
             stringResource(halaman.judul),
             style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center,
         )
         Text(
