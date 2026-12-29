@@ -1,8 +1,10 @@
 package com.zaknis.courthub.ui.screen.profil
 
 import android.net.Uri
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
@@ -65,6 +67,7 @@ data class ProfilUiState(
 class ProfilViewModel(
     private val repository: ProfileRepository,
     private val fotoProcessor: FotoProcessor,
+    private val tersimpan: SavedStateHandle,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ProfilUiState())
@@ -78,7 +81,10 @@ class ProfilViewModel(
         _uiState.update { it.copy(loadError = null) }
         viewModelScope.launch {
             when (val result = repository.profil()) {
-                is Resource.Success -> tampilkan(result.data)
+                is Resource.Success -> {
+                    tampilkan(result.data)
+                    pulihkanIsian()
+                }
                 is Resource.Error -> _uiState.update { it.copy(loadError = result.message) }
             }
         }
@@ -93,12 +99,28 @@ class ProfilViewModel(
         )
     }
 
-    fun onNoHpChange(value: String) = _uiState.update {
-        it.copy(noHp = value.digitsOnly(15), serverErrors = it.serverErrors - ProfilField.NO_HP)
+    /** Isian yang belum disimpan saat sistem mematikan aplikasi di latar. */
+    private fun pulihkanIsian() = _uiState.update {
+        it.copy(
+            noHp = tersimpan[ProfilField.NO_HP] ?: it.noHp,
+            tinggi = tersimpan[ProfilField.TINGGI] ?: it.tinggi,
+        )
     }
 
-    fun onTinggiChange(value: String) = _uiState.update {
-        it.copy(tinggi = value.digitsOnly(3), serverErrors = it.serverErrors - ProfilField.TINGGI)
+    fun onNoHpChange(value: String) {
+        val noHp = value.digitsOnly(15)
+        tersimpan[ProfilField.NO_HP] = noHp
+        _uiState.update {
+            it.copy(noHp = noHp, serverErrors = it.serverErrors - ProfilField.NO_HP)
+        }
+    }
+
+    fun onTinggiChange(value: String) {
+        val tinggi = value.digitsOnly(3)
+        tersimpan[ProfilField.TINGGI] = tinggi
+        _uiState.update {
+            it.copy(tinggi = tinggi, serverErrors = it.serverErrors - ProfilField.TINGGI)
+        }
     }
 
     fun simpan() {
@@ -110,6 +132,8 @@ class ProfilViewModel(
             when (result) {
                 is Resource.Success -> {
                     tampilkan(result.data)
+                    tersimpan.remove<String>(ProfilField.NO_HP)
+                    tersimpan.remove<String>(ProfilField.TINGGI)
                     _uiState.update { it.copy(isSaving = false, pesan = result.pesanAksi()) }
                 }
                 is Resource.Error -> {
@@ -162,7 +186,11 @@ class ProfilViewModel(
     companion object {
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {
-                ProfilViewModel(appContainer.profileRepository, appContainer.fotoProcessor)
+                ProfilViewModel(
+                    appContainer.profileRepository,
+                    appContainer.fotoProcessor,
+                    createSavedStateHandle(),
+                )
             }
         }
     }

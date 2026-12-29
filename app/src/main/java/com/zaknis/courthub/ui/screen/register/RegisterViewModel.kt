@@ -1,8 +1,10 @@
 package com.zaknis.courthub.ui.screen.register
 
 import androidx.compose.foundation.text.input.TextFieldState
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
@@ -44,9 +46,21 @@ data class RegisterUiState(
     val isBerhasil: Boolean = false,
 )
 
-class RegisterViewModel(private val authRepository: AuthRepository) : ViewModel() {
+/** Password sengaja tidak ikut disimpan ke [tersimpan], karena isinya ditulis sistem ke disk. */
+class RegisterViewModel(
+    private val authRepository: AuthRepository,
+    private val tersimpan: SavedStateHandle,
+) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(RegisterUiState())
+    private val _uiState = MutableStateFlow(
+        RegisterUiState(
+            nama = tersimpan[RegisterField.NAMA] ?: "",
+            nim = tersimpan[RegisterField.NIM] ?: "",
+            email = tersimpan[RegisterField.EMAIL] ?: "",
+            noHp = tersimpan[RegisterField.NO_HP] ?: "",
+            angkatan = tersimpan[RegisterField.ANGKATAN] ?: "",
+        )
+    )
     val uiState: StateFlow<RegisterUiState> = _uiState.asStateFlow()
 
     val password = TextFieldState()
@@ -63,8 +77,15 @@ class RegisterViewModel(private val authRepository: AuthRepository) : ViewModel(
     fun onPasswordEdited() = edit(RegisterField.PASSWORD) { it }
     fun onKonfirmasiEdited() = edit(RegisterField.KONFIRMASI) { it }
 
-    private fun edit(field: String, change: (RegisterUiState) -> RegisterUiState) =
+    private fun edit(field: String, change: (RegisterUiState) -> RegisterUiState) {
         _uiState.update { change(it).copy(fieldErrors = it.fieldErrors - field) }
+        val state = _uiState.value
+        tersimpan[RegisterField.NAMA] = state.nama
+        tersimpan[RegisterField.NIM] = state.nim
+        tersimpan[RegisterField.EMAIL] = state.email
+        tersimpan[RegisterField.NO_HP] = state.noHp
+        tersimpan[RegisterField.ANGKATAN] = state.angkatan
+    }
 
     fun daftar() {
         val state = _uiState.value
@@ -119,7 +140,7 @@ class RegisterViewModel(private val authRepository: AuthRepository) : ViewModel(
 
     companion object {
         val Factory: ViewModelProvider.Factory = viewModelFactory {
-            initializer { RegisterViewModel(appContainer.authRepository) }
+            initializer { RegisterViewModel(appContainer.authRepository, createSavedStateHandle()) }
         }
     }
 }

@@ -17,6 +17,7 @@ import com.zaknis.courthub.util.Resource
 import com.zaknis.courthub.util.pesanAksi
 import com.zaknis.courthub.util.toApi
 import com.zaknis.courthub.util.toFieldErrors
+import java.io.Serializable
 import java.time.LocalDate
 import java.time.LocalTime
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -42,7 +43,7 @@ data class MatchInput(
     val jam: LocalTime? = null,
     val lokasi: String = "",
     val jenis: JenisMatch = JenisMatch.SPARRING,
-) {
+) : Serializable {
     /** Tanggal yang sudah lewat diterima, supaya hasil pertandingan lama bisa dicatat. */
     fun validate(): Map<String, String> = buildMap {
         if (lawan.isBlank()) put(MatchField.LAWAN, "Nama lawan wajib diisi")
@@ -78,9 +79,12 @@ data class MatchFormUiState(
 class MatchFormViewModel(
     private val repository: MatchRepository,
     private val id: Int?,
+    private val tersimpan: SavedStateHandle,
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(MatchFormUiState(isUbah = id != null))
+    private val _uiState = MutableStateFlow(
+        MatchFormUiState(isUbah = id != null, input = tersimpan[KEY_INPUT] ?: MatchInput())
+    )
     val uiState: StateFlow<MatchFormUiState> = _uiState.asStateFlow()
 
     init {
@@ -98,7 +102,7 @@ class MatchFormViewModel(
                         val match = result.data.match
                         it.copy(
                             isLoading = false,
-                            input = MatchInput(
+                            input = tersimpan[KEY_INPUT] ?: MatchInput(
                                 lawan = match.lawan,
                                 tanggal = match.tanggal,
                                 jam = match.jam,
@@ -123,8 +127,11 @@ class MatchFormViewModel(
 
     fun onJenisChange(value: JenisMatch) = edit(MatchField.JENIS) { copy(jenis = value) }
 
-    private fun edit(field: String, change: MatchInput.() -> MatchInput) = _uiState.update {
-        it.copy(input = it.input.change(), fieldErrors = it.fieldErrors - field)
+    private fun edit(field: String, change: MatchInput.() -> MatchInput) {
+        _uiState.update {
+            it.copy(input = it.input.change(), fieldErrors = it.fieldErrors - field)
+        }
+        tersimpan[KEY_INPUT] = _uiState.value.input
     }
 
     fun simpan() {
@@ -162,6 +169,8 @@ class MatchFormViewModel(
     fun onPesanTampil() = _uiState.update { it.copy(pesan = null) }
 
     companion object {
+        private const val KEY_INPUT = "isian"
+
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 val handle: SavedStateHandle = createSavedStateHandle()
@@ -169,6 +178,7 @@ class MatchFormViewModel(
                     repository = appContainer.matchRepository,
                     id = handle.get<Int>(Route.MatchForm.ARG_ID)
                         ?.takeIf { it != Route.MatchForm.ID_BARU },
+                    tersimpan = handle,
                 )
             }
         }

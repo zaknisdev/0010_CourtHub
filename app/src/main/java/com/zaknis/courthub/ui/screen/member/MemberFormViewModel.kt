@@ -17,6 +17,7 @@ import com.zaknis.courthub.util.Resource
 import com.zaknis.courthub.util.Validators
 import com.zaknis.courthub.util.digitsOnly
 import com.zaknis.courthub.util.toFieldErrors
+import java.io.Serializable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -48,7 +49,7 @@ data class MemberInput(
     val posisi: String = "",
     val nomorPunggung: String = "",
     val tinggi: String = "",
-) {
+) : Serializable {
     fun validate(): Map<String, String> = buildMap {
         Validators.nama(nama)?.let { put(MemberField.NAMA, it) }
         Validators.nim(nim)?.let { put(MemberField.NIM, it) }
@@ -101,9 +102,12 @@ class MemberFormViewModel(
     private val repository: MemberRepository,
     private val authRepository: AuthRepository,
     private val id: Int?,
+    private val tersimpan: SavedStateHandle,
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(MemberFormUiState(isUbah = id != null))
+    private val _uiState = MutableStateFlow(
+        MemberFormUiState(isUbah = id != null, input = tersimpan[KEY_INPUT] ?: MemberInput())
+    )
     val uiState: StateFlow<MemberFormUiState> = _uiState.asStateFlow()
 
     /** Pesan tambah anggota, ditahan sampai dialog password sementara ditutup. */
@@ -121,7 +125,10 @@ class MemberFormViewModel(
             _uiState.update {
                 when (result) {
                     is Resource.Success ->
-                        it.copy(isLoading = false, input = result.data.toInput())
+                        it.copy(
+                            isLoading = false,
+                            input = tersimpan[KEY_INPUT] ?: result.data.toInput(),
+                        )
                     is Resource.Error -> it.copy(isLoading = false, loadError = result.message)
                 }
             }
@@ -141,8 +148,11 @@ class MemberFormViewModel(
     fun onTinggiChange(value: String) =
         edit(MemberField.TINGGI) { copy(tinggi = value.digitsOnly(3)) }
 
-    private fun edit(field: String, change: MemberInput.() -> MemberInput) = _uiState.update {
-        it.copy(input = it.input.change(), fieldErrors = it.fieldErrors - field)
+    private fun edit(field: String, change: MemberInput.() -> MemberInput) {
+        _uiState.update {
+            it.copy(input = it.input.change(), fieldErrors = it.fieldErrors - field)
+        }
+        tersimpan[KEY_INPUT] = _uiState.value.input
     }
 
     fun simpan() {
@@ -201,6 +211,8 @@ class MemberFormViewModel(
         _uiState.update { it.copy(passwordSementara = null, pesanSelesai = pesanTertunda) }
 
     companion object {
+        private const val KEY_INPUT = "isian"
+
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 val handle: SavedStateHandle = createSavedStateHandle()
@@ -209,6 +221,7 @@ class MemberFormViewModel(
                     authRepository = appContainer.authRepository,
                     id = handle.get<Int>(Route.MemberForm.ARG_ID)
                         ?.takeIf { it != Route.MemberForm.ID_BARU },
+                    tersimpan = handle,
                 )
             }
         }

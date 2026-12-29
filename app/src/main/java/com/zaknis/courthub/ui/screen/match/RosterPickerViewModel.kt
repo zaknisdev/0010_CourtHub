@@ -102,6 +102,7 @@ class RosterPickerViewModel(
     private val repository: MatchRepository,
     private val memberRepository: MemberRepository,
     private val id: Int,
+    private val tersimpan: SavedStateHandle,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(RosterPickerUiState())
@@ -123,7 +124,18 @@ class RosterPickerViewModel(
                     hasil is Resource.Error -> it.copy(error = hasil.message)
                     detail is Resource.Success && hasil is Resource.Success -> {
                         val calon = gabungCalon(hasil.data, detail.data.roster)
-                        it.copy(calon = calon, terpilih = pilihanAwal(calon, detail.data.roster))
+                        val bolehDipilih = calon.filter { c ->
+                            c.isAktif || c.isTerkunci
+                        }.map { c -> c.id }
+                        val terkunci = calon.filter { c -> c.isTerkunci }.map { c -> c.id }
+                        it.copy(
+                            calon = calon,
+                            terpilih = tersimpan.get<IntArray>(KEY_TERPILIH)
+                                ?.let { ids ->
+                                    (ids.toSet() intersect bolehDipilih.toSet()) + terkunci
+                                }
+                                ?: pilihanAwal(calon, detail.data.roster),
+                        )
                     }
                     else -> it
                 }
@@ -136,12 +148,15 @@ class RosterPickerViewModel(
     fun pilihPosisi(posisi: String) =
         _uiState.update { it.copy(posisi = posisi.takeIf { baru -> baru != it.posisi }) }
 
-    fun ubahPilihan(pemain: CalonPemain) = _uiState.update {
-        when {
-            !it.bisaDiubah(pemain) -> it
-            pemain.id in it.terpilih -> it.copy(terpilih = it.terpilih - pemain.id)
-            else -> it.copy(terpilih = it.terpilih + pemain.id)
+    fun ubahPilihan(pemain: CalonPemain) {
+        _uiState.update {
+            when {
+                !it.bisaDiubah(pemain) -> it
+                pemain.id in it.terpilih -> it.copy(terpilih = it.terpilih - pemain.id)
+                else -> it.copy(terpilih = it.terpilih + pemain.id)
+            }
         }
+        tersimpan[KEY_TERPILIH] = _uiState.value.terpilih.toIntArray()
     }
 
     fun simpan() {
@@ -176,6 +191,8 @@ class RosterPickerViewModel(
     fun onPesanTampil() = _uiState.update { it.copy(pesan = null) }
 
     companion object {
+        private const val KEY_TERPILIH = "terpilih"
+
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 val handle: SavedStateHandle = createSavedStateHandle()
@@ -183,6 +200,7 @@ class RosterPickerViewModel(
                     repository = appContainer.matchRepository,
                     memberRepository = appContainer.memberRepository,
                     id = checkNotNull(handle[Route.MatchRoster.ARG_ID]),
+                    tersimpan = handle,
                 )
             }
         }

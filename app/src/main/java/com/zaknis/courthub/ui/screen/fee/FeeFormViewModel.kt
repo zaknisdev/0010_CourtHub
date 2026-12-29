@@ -19,13 +19,14 @@ import com.zaknis.courthub.util.formatRupiah
 import com.zaknis.courthub.util.hariIniWib
 import com.zaknis.courthub.util.pesanAksi
 import com.zaknis.courthub.util.toFieldErrors
+import java.io.Serializable
+import java.time.LocalDate
+import java.time.YearMonth
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.time.LocalDate
-import java.time.YearMonth
 
 /** Nama field sesuai backend, supaya error 400 bisa langsung dipasangkan. */
 object FeeField {
@@ -47,7 +48,7 @@ data class FeeInput(
     /** Angka saja, tanpa titik ribuan. */
     val nominal: String = "",
     val jatuhTempo: LocalDate? = null,
-) {
+) : Serializable {
     fun validate(): Map<String, String> = buildMap {
         if (periode.isBlank()) put(FeeField.PERIODE, "Periode wajib diisi")
         val rupiah = nominal.toLongOrNull() ?: 0
@@ -101,9 +102,12 @@ data class FeeFormUiState(
 class FeeFormViewModel(
     private val repository: FeeRepository,
     private val id: Int?,
+    private val tersimpan: SavedStateHandle,
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(FeeFormUiState(isUbah = id != null))
+    private val _uiState = MutableStateFlow(
+        FeeFormUiState(isUbah = id != null, input = tersimpan[KEY_INPUT] ?: FeeInput())
+    )
     val uiState: StateFlow<FeeFormUiState> = _uiState.asStateFlow()
 
     init {
@@ -122,7 +126,9 @@ class FeeFormViewModel(
                         val input = tagihan.toInput()
                         it.copy(
                             isLoading = false,
-                            input = input,
+                            input = tersimpan.get<FeeInput>(KEY_INPUT)?.let { isian ->
+                                if (tagihan.adaLunas) isian.copy(nominal = input.nominal) else isian
+                            } ?: input,
                             awal = input,
                             isNominalTerkunci = tagihan.adaLunas,
                         )
@@ -145,8 +151,11 @@ class FeeFormViewModel(
     fun onJatuhTempoChange(value: LocalDate) =
         edit(FeeField.JATUH_TEMPO) { copy(jatuhTempo = value) }
 
-    private fun edit(field: String, change: FeeInput.() -> FeeInput) = _uiState.update {
-        it.copy(input = it.input.change(), fieldErrors = it.fieldErrors - field)
+    private fun edit(field: String, change: FeeInput.() -> FeeInput) {
+        _uiState.update {
+            it.copy(input = it.input.change(), fieldErrors = it.fieldErrors - field)
+        }
+        tersimpan[KEY_INPUT] = _uiState.value.input
     }
 
     /** Tagihan baru dikonfirmasi dulu karena langsung berlaku untuk semua anggota aktif. */
@@ -210,6 +219,8 @@ class FeeFormViewModel(
     fun onPesanTampil() = _uiState.update { it.copy(pesan = null) }
 
     companion object {
+        private const val KEY_INPUT = "isian"
+
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 val handle: SavedStateHandle = createSavedStateHandle()
@@ -217,6 +228,7 @@ class FeeFormViewModel(
                     repository = appContainer.feeRepository,
                     id = handle.get<Int>(Route.FeeForm.ARG_ID)
                         ?.takeIf { it != Route.FeeForm.ID_BARU },
+                    tersimpan = handle,
                 )
             }
         }

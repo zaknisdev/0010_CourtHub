@@ -16,13 +16,14 @@ import com.zaknis.courthub.util.Resource
 import com.zaknis.courthub.util.pesanAksi
 import com.zaknis.courthub.util.toApi
 import com.zaknis.courthub.util.toFieldErrors
+import java.io.Serializable
+import java.time.LocalDate
+import java.time.LocalTime
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.time.LocalDate
-import java.time.LocalTime
 
 /** Nama field sesuai backend, supaya error 400 bisa langsung dipasangkan. */
 object ScheduleField {
@@ -48,10 +49,12 @@ data class ScheduleInput(
     val catatan: String = "",
     val isBerulang: Boolean = false,
     val jumlahMinggu: Int = 4,
-) {
+) : Serializable {
     /** Tanggal yang akan dibuat kalau jadwalnya berulang. */
     val tanggalBerulang: List<LocalDate>
-        get() = tanggal?.let { awal -> List(jumlahMinggu) { awal.plusWeeks(it.toLong()) } }.orEmpty()
+        get() = tanggal?.let { awal ->
+            List(jumlahMinggu) { awal.plusWeeks(it.toLong()) }
+        }.orEmpty()
 
     /** @param awal isian sebelum diubah, null = jadwal baru. */
     fun validate(hariIni: LocalDate, awal: ScheduleInput? = null): Map<String, String> = buildMap {
@@ -100,6 +103,12 @@ private fun Schedule.toInput() = ScheduleInput(
     catatan = catatan.orEmpty(),
 )
 
+private fun ScheduleInput.denganWaktu(jadwal: Schedule) = copy(
+    tanggal = jadwal.tanggal,
+    jamMulai = jadwal.jamMulai,
+    jamSelesai = jadwal.jamSelesai,
+)
+
 data class ScheduleFormUiState(
     val isUbah: Boolean,
     val input: ScheduleInput = ScheduleInput(),
@@ -119,9 +128,12 @@ data class ScheduleFormUiState(
 class ScheduleFormViewModel(
     private val repository: ScheduleRepository,
     private val id: Int?,
+    private val tersimpan: SavedStateHandle,
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(ScheduleFormUiState(isUbah = id != null))
+    private val _uiState = MutableStateFlow(
+        ScheduleFormUiState(isUbah = id != null, input = tersimpan[KEY_INPUT] ?: ScheduleInput())
+    )
     val uiState: StateFlow<ScheduleFormUiState> = _uiState.asStateFlow()
 
     private var awal: ScheduleInput? = null
@@ -142,7 +154,13 @@ class ScheduleFormViewModel(
                         awal = input
                         it.copy(
                             isLoading = false,
-                            input = input,
+                            input = tersimpan.get<ScheduleInput>(KEY_INPUT)?.let { isian ->
+                                if (result.data.punyaSesiPresensi) {
+                                    isian.denganWaktu(result.data)
+                                } else {
+                                    isian
+                                }
+                            } ?: input,
                             isTerkunci = result.data.punyaSesiPresensi,
                         )
                     }
@@ -177,10 +195,12 @@ class ScheduleFormViewModel(
     fun onJumlahMingguChange(value: Int) =
         edit(ScheduleField.ULANG) { copy(jumlahMinggu = value.coerceIn(PILIHAN_MINGGU)) }
 
-    private fun edit(vararg fields: String, change: ScheduleInput.() -> ScheduleInput) =
+    private fun edit(vararg fields: String, change: ScheduleInput.() -> ScheduleInput) {
         _uiState.update {
             it.copy(input = it.input.change(), fieldErrors = it.fieldErrors - fields.toSet())
         }
+        tersimpan[KEY_INPUT] = _uiState.value.input
+    }
 
     fun simpan() {
         val state = _uiState.value
@@ -227,11 +247,7 @@ class ScheduleFormViewModel(
         _uiState.update {
             it.copy(
                 isTerkunci = true,
-                input = it.input.copy(
-                    tanggal = terbaru.tanggal,
-                    jamMulai = terbaru.jamMulai,
-                    jamSelesai = terbaru.jamSelesai,
-                ),
+                input = it.input.denganWaktu(terbaru),
             )
         }
     }
@@ -239,6 +255,8 @@ class ScheduleFormViewModel(
     fun onPesanTampil() = _uiState.update { it.copy(pesan = null) }
 
     companion object {
+        private const val KEY_INPUT = "isian"
+
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 val handle: SavedStateHandle = createSavedStateHandle()
@@ -246,6 +264,7 @@ class ScheduleFormViewModel(
                     repository = appContainer.scheduleRepository,
                     id = handle.get<Int>(Route.ScheduleForm.ARG_ID)
                         ?.takeIf { it != Route.ScheduleForm.ID_BARU },
+                    tersimpan = handle,
                 )
             }
         }

@@ -2,6 +2,7 @@ package com.zaknis.courthub.ui.screen.login
 
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.createSavedStateHandle
@@ -29,19 +30,27 @@ data class LoginUiState(
     val user: UserDto? = null,
 )
 
-/** @param pesanAwal pesan dari layar sebelumnya, mis. error jaringan dari Splash. */
+/** Password sengaja tidak ikut disimpan ke [tersimpan], karena isinya ditulis sistem ke disk. */
 class LoginViewModel(
     private val authRepository: AuthRepository,
-    pesanAwal: String?,
+    private val tersimpan: SavedStateHandle,
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(LoginUiState(error = pesanAwal))
+    private val _uiState = MutableStateFlow(
+        LoginUiState(
+            email = tersimpan[KEY_EMAIL] ?: "",
+            // Pesan dari layar sebelumnya, mis. error jaringan dari Splash.
+            error = tersimpan[Route.Login.ARG_PESAN],
+        )
+    )
     val uiState: StateFlow<LoginUiState> = _uiState.asStateFlow()
 
     val password = TextFieldState()
 
-    fun onEmailChange(value: String) =
+    fun onEmailChange(value: String) {
+        tersimpan[KEY_EMAIL] = value
         _uiState.update { it.copy(email = value, emailError = null) }
+    }
 
     fun onPasswordEdited() = _uiState.update { it.copy(passwordError = null) }
 
@@ -78,11 +87,13 @@ class LoginViewModel(
     }
 
     companion object {
+        private const val KEY_EMAIL = "email"
+
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 LoginViewModel(
                     authRepository = appContainer.authRepository,
-                    pesanAwal = createSavedStateHandle()[Route.Login.ARG_PESAN],
+                    tersimpan = createSavedStateHandle(),
                 )
             }
         }

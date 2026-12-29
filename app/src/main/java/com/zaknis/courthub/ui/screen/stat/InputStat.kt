@@ -3,11 +3,12 @@ package com.zaknis.courthub.ui.screen.stat
 import com.zaknis.courthub.data.model.BoxScore
 import com.zaknis.courthub.data.model.StatField
 import com.zaknis.courthub.util.digitsOnly
+import java.io.Serializable
 
 private const val DIGIT_STAT = 3
 
 /** Isian satu pemain. Field yang belum diisi tidak ada di [isi] dan dihitung 0. */
-data class InputStat(val isi: Map<StatField, String> = emptyMap()) {
+data class InputStat(val isi: Map<StatField, String> = emptyMap()) : Serializable {
 
     val isKosong: Boolean get() = isi.isEmpty()
 

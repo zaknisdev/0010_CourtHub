@@ -42,11 +42,17 @@ data class IsianPemain(
 }
 
 /** Menyusun isian dari data server. Isian lama yang belum disimpan tidak ditimpa. */
-fun susunIsian(roster: List<StatRoster>, lama: List<IsianPemain>): List<IsianPemain> {
-    val berubah = lama.filter { it.isBerubah }.associateBy { it.pemain.id }
+fun susunIsian(roster: List<StatRoster>, lama: List<IsianPemain>): List<IsianPemain> =
+    susunIsian(roster, lama.belumDisimpan())
+
+/** Isian yang berbeda dari server, per id pemain. */
+private fun List<IsianPemain>.belumDisimpan(): Map<Int, InputStat> =
+    filter { it.isBerubah }.associate { it.pemain.id to it.input }
+
+private fun susunIsian(roster: List<StatRoster>, berubah: Map<Int, InputStat>): List<IsianPemain> {
     return roster.map {
         val awal = it.angka?.let(InputStat::dari) ?: InputStat()
-        IsianPemain(it.pemain, it.statId, awal, berubah[it.pemain.id]?.input ?: awal)
+        IsianPemain(it.pemain, it.statId, awal, berubah[it.pemain.id] ?: awal)
     }
 }
 
@@ -76,6 +82,7 @@ data class StatInputUiState(
 class StatInputViewModel(
     private val repository: StatRepository,
     private val matchId: Int,
+    private val tersimpan: SavedStateHandle,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(StatInputUiState())
@@ -97,18 +104,32 @@ class StatInputViewModel(
                 result is Resource.Success -> it.copy(
                     lawan = result.data.lawan,
                     skorTim = result.data.skorTim,
-                    isian = susunIsian(result.data.roster, it.isian.orEmpty()),
+                    isian = susunIsian(
+                        result.data.roster,
+                        it.isian?.belumDisimpan() ?: tersimpan[KEY_ISIAN] ?: emptyMap(),
+                    ),
                 )
                 result is Resource.Error && it.isian == null -> it.copy(error = result.message)
                 else -> it.copy(pesan = result.pesanAksi())
             }
         }
+        simpanSementara()
     }
 
-    fun ubah(userId: Int, input: InputStat) = _uiState.update { state ->
-        state.copy(
-            isian = state.isian?.map { if (it.pemain.id == userId) it.copy(input = input) else it },
-        )
+    private fun simpanSementara() {
+        val isian = _uiState.value.isian ?: return
+        tersimpan[KEY_ISIAN] = HashMap(isian.belumDisimpan())
+    }
+
+    fun ubah(userId: Int, input: InputStat) {
+        _uiState.update { state ->
+            state.copy(
+                isian = state.isian?.map {
+                    if (it.pemain.id == userId) it.copy(input = input) else it
+                },
+            )
+        }
+        simpanSementara()
     }
 
     fun simpan() {
@@ -155,12 +176,15 @@ class StatInputViewModel(
     fun onPesanTampil() = _uiState.update { it.copy(pesan = null) }
 
     companion object {
+        private const val KEY_ISIAN = "isian"
+
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 val handle: SavedStateHandle = createSavedStateHandle()
                 StatInputViewModel(
                     repository = appContainer.statRepository,
                     matchId = checkNotNull(handle[Route.MatchStats.ARG_ID]),
+                    tersimpan = handle,
                 )
             }
         }

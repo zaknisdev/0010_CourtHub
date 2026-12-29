@@ -19,6 +19,7 @@ import com.zaknis.courthub.navigation.Route
 import com.zaknis.courthub.util.Resource
 import com.zaknis.courthub.util.digitsOnly
 import com.zaknis.courthub.util.pesanAksi
+import java.io.Serializable
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -34,7 +35,9 @@ private const val MAKS_OT = 10
 const val MAKS_SKOR_BABAK = 200
 
 /** Isian satu babak, "" = belum diisi. */
-data class InputBabak(val babak: String, val tim: String = "", val lawan: String = "") {
+data class InputBabak(val babak: String, val tim: String = "", val lawan: String = "") :
+    Serializable {
+
     val isTerisi: Boolean get() = tim.isNotEmpty() && lawan.isNotEmpty()
 
     val isMelebihiBatas: Boolean get() = isMelebihiBatas(tim) || isMelebihiBatas(lawan)
@@ -42,7 +45,8 @@ data class InputBabak(val babak: String, val tim: String = "", val lawan: String
 
 fun isMelebihiBatas(skor: String): Boolean = (skor.toIntOrNull() ?: 0) > MAKS_SKOR_BABAK
 
-data class SkorInput(val babak: List<InputBabak> = BABAK_WAJIB.map { InputBabak(it) }) {
+data class SkorInput(val babak: List<InputBabak> = BABAK_WAJIB.map { InputBabak(it) }) :
+    Serializable {
 
     val total: Skor
         get() = babak.jumlah()
@@ -132,6 +136,7 @@ data class ScoreInputUiState(
 class ScoreInputViewModel(
     private val repository: MatchRepository,
     private val id: Int,
+    private val tersimpan: SavedStateHandle,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ScoreInputUiState())
@@ -160,7 +165,11 @@ class ScoreInputViewModel(
                         lawan = match.lawan,
                         isKoreksi = match.skorBabak.isNotEmpty(),
                         jumlahRoster = roster.size,
-                        input = if (it.lawan == null) SkorInput.dari(match.skorBabak) else it.input,
+                        input = if (it.lawan == null) {
+                            tersimpan[KEY_INPUT] ?: SkorInput.dari(match.skorBabak)
+                        } else {
+                            it.input
+                        },
                     )
                 }
                 is Resource.Error -> if (it.lawan == null) {
@@ -180,8 +189,10 @@ class ScoreInputViewModel(
 
     fun hapusOt() = edit { hapusOt() }
 
-    private fun edit(change: SkorInput.() -> SkorInput) =
+    private fun edit(change: SkorInput.() -> SkorInput) {
         _uiState.update { it.copy(input = it.input.change()) }
+        tersimpan[KEY_INPUT] = _uiState.value.input
+    }
 
     fun simpan() {
         val state = _uiState.value
@@ -205,12 +216,15 @@ class ScoreInputViewModel(
     fun onPesanTampil() = _uiState.update { it.copy(pesan = null) }
 
     companion object {
+        private const val KEY_INPUT = "isian"
+
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 val handle: SavedStateHandle = createSavedStateHandle()
                 ScoreInputViewModel(
                     repository = appContainer.matchRepository,
                     id = checkNotNull(handle[Route.MatchScore.ARG_ID]),
+                    tersimpan = handle,
                 )
             }
         }
