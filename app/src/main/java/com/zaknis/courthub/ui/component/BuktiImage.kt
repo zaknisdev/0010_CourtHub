@@ -35,6 +35,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
@@ -73,7 +74,7 @@ fun BuktiImage(paymentId: Int, modifier: Modifier = Modifier) {
                         .size(SISI_DECODE)
                         .build()
                 },
-                contentDescription = "Bukti pembayaran",
+                contentDescription = stringResource(R.string.umum_bukti_pembayaran),
                 imageLoader = LocalBuktiImageLoader.current,
                 contentScale = ContentScale.Fit,
                 onSuccess = { muat = Muat.BERHASIL },
@@ -88,9 +89,12 @@ fun BuktiImage(paymentId: Int, modifier: Modifier = Modifier) {
                 horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier.padding(16.dp),
             ) {
-                Text("Gambar bukti gagal dimuat", textAlign = TextAlign.Center)
+                Text(
+                    stringResource(R.string.umum_gambar_bukti_gagal_dimuat),
+                    textAlign = TextAlign.Center,
+                )
                 OutlinedButton(onClick = { percobaan++ }) {
-                    Text("Coba Lagi", color = LocalContentColor.current)
+                    Text(stringResource(R.string.umum_coba_lagi), color = LocalContentColor.current)
                 }
             }
             Muat.BERHASIL -> Unit
@@ -121,7 +125,9 @@ fun BuktiDialog(paymentId: Int, onDismiss: () -> Unit) {
                     }
                     .pointerInput(Unit) {
                         detectTapGestures(
-                            onDoubleTap = { titik -> zoom = zoom.ketukDuaKali(titik, size.toSize()) },
+                            onDoubleTap = { titik ->
+                                zoom = zoom.ketukDuaKali(titik, size.toSize())
+                            },
                         )
                     },
             ) {
@@ -144,7 +150,12 @@ fun BuktiDialog(paymentId: Int, onDismiss: () -> Unit) {
                         .align(Alignment.TopEnd)
                         .safeDrawingPadding()
                         .padding(8.dp),
-                ) { Icon(painterResource(R.drawable.ic_close), contentDescription = "Tutup") }
+                ) {
+                    Icon(
+                        painterResource(R.drawable.ic_close),
+                        contentDescription = stringResource(R.string.umum_tutup),
+                    )
+                }
             }
         }
     }

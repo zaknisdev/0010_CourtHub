@@ -28,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -99,14 +100,14 @@ private fun warnaHijau(): Color = if (isSystemInDarkTheme()) GreenBarLight else 
 @Composable
 private fun EvaluasiView(hasil: HasilAnalisis.Evaluasi) {
     val oranye = MaterialTheme.colorScheme.primary
-    Kartu("Ringkasan") { Text(hasil.ringkasan) }
-    Kartu("Kekuatan") {
+    Kartu(stringResource(R.string.umum_ringkasan)) { Text(hasil.ringkasan) }
+    Kartu(stringResource(R.string.ai_kekuatan)) {
         hasil.kekuatan.forEach { Butir(it, R.drawable.ic_check_circle, warnaHijau()) }
     }
-    Kartu("Kelemahan") {
+    Kartu(stringResource(R.string.ai_kelemahan)) {
         hasil.kelemahan.forEach { Butir(it, R.drawable.ic_warning, oranye) }
     }
-    Kartu("Tren") {
+    Kartu(stringResource(R.string.ai_tren)) {
         val (icon, warna) = when (hasil.arahTren) {
             ArahTren.NAIK -> R.drawable.ic_trending_up to warnaHijau()
             ArahTren.TURUN -> R.drawable.ic_trending_down to MaterialTheme.colorScheme.error
@@ -116,7 +117,7 @@ private fun EvaluasiView(hasil: HasilAnalisis.Evaluasi) {
         Butir(hasil.arahTren.label, icon, warna, tebal = true)
         Text(hasil.penjelasanTren)
     }
-    Kartu("Perbandingan dengan tim") { Text(hasil.perbandinganTim) }
+    Kartu(stringResource(R.string.ai_perbandingan_dengan_tim)) { Text(hasil.perbandinganTim) }
 }
 
 @Composable
@@ -131,7 +132,7 @@ private fun Butir(teks: String, @DrawableRes icon: Int, warna: Color, tebal: Boo
 
 @Composable
 private fun LatihanView(hasil: HasilAnalisis.Latihan) {
-    Kartu("Fokus") {
+    Kartu(stringResource(R.string.ai_fokus)) {
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -144,16 +145,18 @@ private fun LatihanView(hasil: HasilAnalisis.Latihan) {
                 )
             }
         }
-        Text("${hasil.frekuensiPerMinggu} sesi per minggu")
+        Text(stringResource(R.string.ai_sesi_per_minggu, hasil.frekuensiPerMinggu))
     }
     hasil.program.forEachIndexed { index, hari -> SesiCard(hari, terbukaAwal = index == 0) }
-    Kartu("Catatan") { Text(hasil.catatan) }
+    Kartu(stringResource(R.string.umum_catatan)) { Text(hasil.catatan) }
 }
 
 @Composable
 private fun SesiCard(sesi: HariLatihan, terbukaAwal: Boolean) {
     var terbuka by rememberSaveable { mutableStateOf(terbukaAwal) }
     val total = sesi.latihan.sumOf { it.durasiMenit }
+    val keadaan =
+        stringResource(if (terbuka) R.string.umum_terbuka else R.string.ai_tertutup)
     Card(
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
@@ -164,7 +167,7 @@ private fun SesiCard(sesi: HariLatihan, terbukaAwal: Boolean) {
             Modifier
                 .fillMaxWidth()
                 .clickable(role = Role.Button) { terbuka = !terbuka }
-                .semantics { stateDescription = if (terbuka) "Terbuka" else "Tertutup" }
+                .semantics { stateDescription = keadaan }
                 .padding(16.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -177,7 +180,7 @@ private fun SesiCard(sesi: HariLatihan, terbukaAwal: Boolean) {
                 )
                 Text(sesi.fokus, style = MaterialTheme.typography.bodyMedium)
                 Text(
-                    "${sesi.latihan.size} latihan · total $total menit",
+                    stringResource(R.string.ai_latihan_total_menit, sesi.latihan.size, total),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -198,7 +201,7 @@ private fun SesiCard(sesi: HariLatihan, terbukaAwal: Boolean) {
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(it.nama, style = MaterialTheme.typography.titleSmall)
                         Text(
-                            "${it.durasiMenit} menit · ${it.setRepetisi}",
+                            stringResource(R.string.ai_menit, it.durasiMenit, it.setRepetisi),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.secondary,
                         )
@@ -219,7 +222,7 @@ val Starter.namaTampil: String get() = pemain?.nama ?: kode
 private fun StartingFiveView(hasil: HasilAnalisis.StartingFive) {
     LapanganView(hasil.lineup)
     hasil.lineup.forEach { StarterCard(it) }
-    Kartu("Catatan") { Text(hasil.catatan) }
+    Kartu(stringResource(R.string.umum_catatan)) { Text(hasil.catatan) }
 }
 
 @Composable

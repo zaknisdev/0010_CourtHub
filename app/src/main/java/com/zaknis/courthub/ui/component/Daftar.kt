@@ -36,6 +36,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.zaknis.courthub.R
@@ -57,7 +58,10 @@ fun SearchField(value: String, onValueChange: (String) -> Unit, placeholder: Str
         trailingIcon = {
             if (value.isNotEmpty()) {
                 IconButton(onClick = { onValueChange("") }) {
-                    Icon(painterResource(R.drawable.ic_close), contentDescription = "Hapus pencarian")
+                    Icon(
+                        painterResource(R.drawable.ic_close),
+                        contentDescription = stringResource(R.string.umum_hapus_pencarian),
+                    )
                 }
             }
         },

@@ -36,7 +36,9 @@ private val LETAK = linkedMapOf(
 /** AI bisa menyarankan posisi yang sama dua kali; yang kedua menempati tempat yang kosong. */
 internal fun susunLapangan(lineup: List<Starter>): Map<String, Starter> {
     val tempat = mutableMapOf<String, Starter>()
-    val (cocok, sisa) = lineup.partition { it.posisi in LETAK && tempat.putIfAbsent(it.posisi, it) == null }
+    val (cocok, sisa) = lineup.partition {
+        it.posisi in LETAK && tempat.putIfAbsent(it.posisi, it) == null
+    }
     check(cocok.size == tempat.size)
     LETAK.keys.filter { it !in tempat }.zip(sisa).forEach { (posisi, starter) ->
         tempat[posisi] = starter

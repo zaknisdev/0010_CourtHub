@@ -15,10 +15,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.zaknis.courthub.R
 
 @Composable
 fun ServerSettingsDialog(
@@ -37,7 +40,7 @@ fun ServerSettingsDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Pengaturan server") },
+        title = { Text(stringResource(R.string.umum_pengaturan_server)) },
         text = {
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
@@ -46,20 +49,33 @@ fun ServerSettingsDialog(
                 OutlinedTextField(
                     value = state.url,
                     onValueChange = viewModel::onUrlChange,
-                    label = { Text("Alamat server") },
+                    label = { Text(stringResource(R.string.umum_alamat_server)) },
                     singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Uri,
+                        imeAction = ImeAction.Done,
+                    ),
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Text(
-                    "Emulator: http://10.0.2.2:3000/api/\nHP: http://192.168.x.x:3000/api/",
+                    stringResource(R.string.umum_emulator_http_10_0_2),
                     style = MaterialTheme.typography.bodySmall,
                 )
                 OutlinedButton(
                     onClick = viewModel::testConnection,
                     enabled = !state.isTesting,
                     modifier = Modifier.fillMaxWidth(),
-                ) { Text(if (state.isTesting) "Mengetes..." else "Tes koneksi") }
+                ) {
+                    Text(
+                        stringResource(
+                            if (state.isTesting) {
+                                R.string.umum_mengetes
+                            } else {
+                                R.string.umum_tes_koneksi
+                            },
+                        ),
+                    )
+                }
                 state.message?.let {
                     Text(
                         it,
@@ -72,7 +88,9 @@ fun ServerSettingsDialog(
                 }
             }
         },
-        confirmButton = { LinkButton("Simpan", onClick = viewModel::save) },
-        dismissButton = { LinkButton("Batal", onClick = onDismiss) },
+        confirmButton = {
+            LinkButton(stringResource(R.string.umum_simpan), onClick = viewModel::save)
+        },
+        dismissButton = { LinkButton(stringResource(R.string.umum_batal), onClick = onDismiss) },
     )
 }

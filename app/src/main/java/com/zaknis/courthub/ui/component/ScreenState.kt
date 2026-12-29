@@ -10,8 +10,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.zaknis.courthub.R
 
 @Composable
 fun LoadingState(modifier: Modifier = Modifier) {
@@ -30,7 +32,7 @@ fun EmptyState(
 /** Gagal memuat data. */
 @Composable
 fun ErrorState(message: String, onCobaLagi: () -> Unit, modifier: Modifier = Modifier) =
-    PesanTengah(message, modifier, "Coba Lagi", onCobaLagi)
+    PesanTengah(message, modifier, stringResource(R.string.umum_coba_lagi), onCobaLagi)
 
 @Composable
 private fun PesanTengah(

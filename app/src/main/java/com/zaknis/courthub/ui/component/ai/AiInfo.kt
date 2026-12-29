@@ -24,6 +24,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -68,13 +69,13 @@ fun AiMetaRow(hasil: Analysis?, kuota: PemakaianKuota?) {
     ) {
         if (hasil != null) {
             Text(
-                "Dibuat ${hasil.dibuatPada.formatWaktu()}",
+                stringResource(R.string.ai_dibuat, hasil.dibuatPada.formatWaktu()),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            if (hasil.dariCache) Label("Dari cache")
+            if (hasil.dariCache) Label(stringResource(R.string.ai_dari_cache))
         }
-        if (kuota != null) Label("${kuota.terpakai}/${kuota.batas} hari ini")
+        if (kuota != null) Label(stringResource(R.string.ai_hari_ini, kuota.terpakai, kuota.batas))
     }
 }
 
@@ -86,9 +87,9 @@ private fun Label(teks: String) = LabelBadge(
 )
 
 private val PESAN_MENUNGGU = listOf(
-    "Mengumpulkan statistik…",
-    "AI sedang menganalisis…",
-    "Menyusun hasil…",
+    R.string.ai_mengumpulkan_statistik,
+    R.string.ai_sedang_menganalisis,
+    R.string.ai_menyusun_hasil,
 )
 private const val JEDA_PESAN_MS = 4_000L
 
@@ -108,12 +109,12 @@ fun AiLoading() {
     ) {
         CircularProgressIndicator()
         Text(
-            PESAN_MENUNGGU[index],
+            stringResource(PESAN_MENUNGGU[index]),
             style = MaterialTheme.typography.titleMedium,
             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         )
         Text(
-            "Bisa memakan waktu sampai 1 menit",
+            stringResource(R.string.ai_bisa_memakan_waktu_sampai_1),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -125,18 +126,23 @@ fun AiLoading() {
 fun AiErrorView(error: AiError, adaHasil: Boolean, onCobaLagi: () -> Unit) {
     val pesan = when (error) {
         AiError.DataBelumCukup ->
-            "Data statistik belum cukup untuk dianalisis (minimal 3 pertandingan)"
-        is AiError.KuotaHabis -> "Batas 10 analisis per hari tercapai, coba lagi besok"
-        is AiError.LayananSibuk -> "Layanan AI sedang sibuk, coba lagi beberapa saat"
-        AiError.ResponsTidakValid -> "Jawaban AI tidak bisa dibaca. Coba lagi."
+            stringResource(R.string.ai_data_statistik_belum_cukup_untuk)
+        is AiError.KuotaHabis -> stringResource(R.string.ai_batas_10_analisis_per_hari)
+        is AiError.LayananSibuk -> stringResource(R.string.ai_layanan_ai_sedang_sibuk_coba)
+        AiError.ResponsTidakValid -> stringResource(R.string.ai_jawaban_ai_tidak_bisa_dibaca)
         is AiError.Umum -> error.pesan
     }
     val keterangan = when {
         error is AiError.KuotaHabis -> with(error.resetPada) {
-            "Kuota kembali pada ${toLocalDate().formatTanggal()} pukul " +
-                "${toLocalTime().formatJam()} WIB"
+            stringResource(
+                R.string.ai_kuota_kembali_pada_pukul_wib,
+                toLocalDate().formatTanggal(),
+                toLocalTime().formatJam(),
+            )
         }
-        adaHasil && error is AiError.LayananSibuk -> "Menampilkan hasil terakhir yang tersimpan."
+        adaHasil && error is AiError.LayananSibuk -> stringResource(
+            R.string.ai_menampilkan_hasil_terakhir_yang_tersimpan,
+        )
         else -> null
     }
     val icon = when (error) {
@@ -172,7 +178,9 @@ fun AiErrorView(error: AiError, adaHasil: Boolean, onCobaLagi: () -> Unit) {
             }
             // Mencoba lagi tidak ada gunanya sebelum datanya bertambah atau kuotanya kembali.
             if (error != AiError.DataBelumCukup && error !is AiError.KuotaHabis) {
-                OutlinedButton(onClick = onCobaLagi) { Text("Coba Lagi") }
+                OutlinedButton(onClick = onCobaLagi) {
+                    Text(stringResource(R.string.umum_coba_lagi))
+                }
             }
         }
     }

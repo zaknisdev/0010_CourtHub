@@ -43,11 +43,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
@@ -86,6 +88,11 @@ fun FormTextField(
     enabled: Boolean,
     keyboardType: KeyboardType = KeyboardType.Text,
     imeAction: ImeAction = ImeAction.Next,
+    capitalization: KeyboardCapitalization = if (keyboardType == KeyboardType.Text) {
+        KeyboardCapitalization.Sentences
+    } else {
+        KeyboardCapitalization.Unspecified
+    },
     keterangan: String? = null,
     prefix: String? = null,
     visualTransformation: VisualTransformation = VisualTransformation.None,
@@ -100,7 +107,11 @@ fun FormTextField(
         visualTransformation = visualTransformation,
         enabled = enabled,
         singleLine = true,
-        keyboardOptions = KeyboardOptions(keyboardType = keyboardType, imeAction = imeAction),
+        keyboardOptions = KeyboardOptions(
+            capitalization = capitalization,
+            keyboardType = keyboardType,
+            imeAction = imeAction,
+        ),
         modifier = Modifier.fillMaxWidth(),
     )
 }
@@ -116,6 +127,11 @@ fun PickerField(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val keterangan = listOfNotNull(
+        label,
+        value.ifEmpty { stringResource(R.string.umum_belum_diisi) },
+        error,
+    ).joinToString(", ")
     Box(modifier) {
         OutlinedTextField(
             value = value,
@@ -137,10 +153,7 @@ fun PickerField(
             Modifier
                 .matchParentSize()
                 .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
-                .semantics {
-                    contentDescription =
-                        listOfNotNull(label, value.ifEmpty { "belum diisi" }, error).joinToString(", ")
-                }
+                .semantics { contentDescription = keterangan }
         )
     }
 }
@@ -177,7 +190,13 @@ fun PasswordField(
                         if (visible) R.drawable.ic_visibility_off else R.drawable.ic_visibility
                     ),
                     contentDescription =
-                        if (visible) "Sembunyikan password" else "Tampilkan password",
+                        stringResource(
+                            if (visible) {
+                                R.string.umum_sembunyikan_password
+                            } else {
+                                R.string.umum_tampilkan_password
+                            },
+                        ),
                 )
             }
         },

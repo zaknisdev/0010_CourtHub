@@ -29,6 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -60,11 +61,12 @@ fun FotoEditor(
     Box(contentAlignment = Alignment.Center) {
         AvatarImage(nama, fotoUrl, size = UKURAN_AVATAR)
         if (isProcessing) {
+            val keterangan = stringResource(R.string.umum_memproses_foto)
             Box(
                 Modifier
                     .size(UKURAN_AVATAR)
                     .background(Color.Black.copy(alpha = 0.5f), CircleShape)
-                    .semantics { contentDescription = "Memproses foto" },
+                    .semantics { contentDescription = keterangan },
                 contentAlignment = Alignment.Center,
             ) { CircularProgressIndicator(color = Color.White) }
         }
@@ -75,7 +77,7 @@ fun FotoEditor(
         ) {
             Icon(
                 painterResource(R.drawable.ic_camera),
-                contentDescription = "Ganti foto",
+                contentDescription = stringResource(R.string.umum_ganti_foto),
                 modifier = Modifier.size(20.dp),
             )
         }
@@ -84,12 +86,12 @@ fun FotoEditor(
     if (showPilihan) {
         ModalBottomSheet(onDismissRequest = { showPilihan = false }) {
             Column(Modifier.padding(bottom = 16.dp)) {
-                Pilihan("Pilih dari galeri", R.drawable.ic_image) {
+                Pilihan(stringResource(R.string.umum_pilih_dari_galeri), R.drawable.ic_image) {
                     showPilihan = false
                     picker.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly))
                 }
                 if (!fotoUrl.isNullOrBlank()) {
-                    Pilihan("Hapus foto", R.drawable.ic_delete) {
+                    Pilihan(stringResource(R.string.umum_hapus_foto), R.drawable.ic_delete) {
                         showPilihan = false
                         onHapus()
                     }

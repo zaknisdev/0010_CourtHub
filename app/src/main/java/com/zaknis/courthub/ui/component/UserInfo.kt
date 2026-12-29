@@ -13,7 +13,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.zaknis.courthub.R
 import com.zaknis.courthub.data.local.Role
 import com.zaknis.courthub.data.remote.dto.MemberStatus
 import com.zaknis.courthub.ui.theme.GreenDeep
@@ -26,17 +28,17 @@ fun StatusBadge(status: String) {
     val dark = isSystemInDarkTheme()
     when (status) {
         MemberStatus.AKTIF -> if (dark) {
-            LabelBadge("Aktif", GreenDeep, GreenPale)
+            LabelBadge(stringResource(R.string.umum_aktif), GreenDeep, GreenPale)
         } else {
-            LabelBadge("Aktif", GreenPale, GreenDeep)
+            LabelBadge(stringResource(R.string.umum_aktif), GreenPale, GreenDeep)
         }
         MemberStatus.MENUNGGU -> if (dark) {
-            LabelBadge("Menunggu", YellowDeep, YellowPale)
+            LabelBadge(stringResource(R.string.umum_menunggu), YellowDeep, YellowPale)
         } else {
-            LabelBadge("Menunggu", YellowPale, YellowDeep)
+            LabelBadge(stringResource(R.string.umum_menunggu), YellowPale, YellowDeep)
         }
         else -> LabelBadge(
-            "Nonaktif",
+            stringResource(R.string.umum_nonaktif),
             MaterialTheme.colorScheme.surfaceVariant,
             MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -50,7 +52,10 @@ fun RoleBadge(role: String) = LabelBadge(
     MaterialTheme.colorScheme.onPrimaryContainer,
 )
 
-fun labelRole(role: String): String = if (role == Role.PENGURUS) "Pengurus" else "Anggota"
+@Composable
+fun labelRole(role: String): String = stringResource(
+    if (role == Role.PENGURUS) R.string.umum_pengurus else R.string.umum_anggota
+)
 
 @Composable
 fun LabelBadge(text: String, container: Color, content: Color) {
@@ -76,7 +81,7 @@ fun InfoRow(label: String, value: String?) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.weight(2f),
             )
-            Text(value ?: "Belum diisi", Modifier.weight(3f))
+            Text(value ?: stringResource(R.string.umum_belum_diisi_2), Modifier.weight(3f))
         }
         HorizontalDivider()
     }

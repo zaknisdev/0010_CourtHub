@@ -13,8 +13,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import com.zaknis.courthub.R
 
 /** Kotak berdenyut sebagai pengganti isi yang sedang dimuat. Ukurannya dari [modifier]. */
 @Composable
@@ -25,11 +27,12 @@ fun Skeleton(modifier: Modifier) {
         animationSpec = infiniteRepeatable(tween(durationMillis = 800), RepeatMode.Reverse),
         label = "alpha",
     )
+    val keterangan = stringResource(R.string.umum_memuat)
     Box(
         modifier
             .graphicsLayer { this.alpha = alpha }
             .clip(MaterialTheme.shapes.small)
             .background(MaterialTheme.colorScheme.outlineVariant)
-            .semantics { contentDescription = "Memuat" }
+            .semantics { contentDescription = keterangan }
     )
 }
