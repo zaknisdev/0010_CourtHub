@@ -30,6 +30,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -49,11 +50,9 @@ import com.zaknis.courthub.ui.component.LoadingState
 import com.zaknis.courthub.ui.component.RoleBadge
 import com.zaknis.courthub.ui.component.StatusBadge
 import com.zaknis.courthub.ui.component.labelRole
-import java.time.Instant
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
+import com.zaknis.courthub.util.formatTanggal
+import com.zaknis.courthub.util.parseWaktuWib
 import java.time.format.DateTimeParseException
-import java.util.Locale
 
 @Composable
 fun MemberDetailScreen(
@@ -79,7 +78,7 @@ fun MemberDetailScreen(
     Scaffold(
         topBar = {
             BackTopBar(
-                title = "Detail Anggota",
+                title = stringResource(R.string.anggota_detail_anggota),
                 onBack = { if (!state.isProcessing) onBack() },
                 actions = {
                     if (member != null) {
@@ -125,27 +124,28 @@ fun MemberDetailScreen(
 }
 
 private val MemberAction.label: String
-    get() = when (this) {
-        MemberAction.NONAKTIFKAN -> "Nonaktifkan"
-        MemberAction.AKTIFKAN -> "Aktifkan"
-        MemberAction.JADIKAN_PENGURUS -> "Jadikan Pengurus"
-        MemberAction.JADIKAN_ANGGOTA -> "Jadikan Anggota"
-        MemberAction.RESET_PASSWORD -> "Reset Password"
+    @Composable get() = when (this) {
+        MemberAction.NONAKTIFKAN -> stringResource(R.string.anggota_nonaktifkan)
+        MemberAction.AKTIFKAN -> stringResource(R.string.anggota_aktifkan)
+        MemberAction.JADIKAN_PENGURUS -> stringResource(R.string.anggota_jadikan_pengurus)
+        MemberAction.JADIKAN_ANGGOTA -> stringResource(R.string.anggota_jadikan_anggota)
+        MemberAction.RESET_PASSWORD -> stringResource(R.string.anggota_reset_password)
     }
 
+@Composable
 private fun MemberAction.akibat(nama: String): String = when (this) {
     MemberAction.NONAKTIFKAN ->
-        "$nama tidak bisa login lagi dan sesinya langsung berakhir. Datanya tetap tersimpan, " +
-            "tetapi nomor punggungnya bisa dipakai anggota lain."
-    MemberAction.AKTIFKAN -> "$nama bisa login kembali dengan password yang terakhir dipakai."
+        stringResource(R.string.anggota_tidak_bisa_login_lagi_dan, nama)
+    MemberAction.AKTIFKAN -> stringResource(
+        R.string.anggota_bisa_login_kembali_dengan_password,
+        nama,
+    )
     MemberAction.JADIKAN_PENGURUS ->
-        "$nama mendapat akses penuh sebagai Pengurus, termasuk mengelola semua anggota, " +
-            "dan akan diminta login ulang."
+        stringResource(R.string.anggota_mendapat_akses_penuh_sebagai_pengurus, nama)
     MemberAction.JADIKAN_ANGGOTA ->
-        "$nama kehilangan akses Pengurus dan akan diminta login ulang."
+        stringResource(R.string.anggota_kehilangan_akses_pengurus_dan_akan, nama)
     MemberAction.RESET_PASSWORD ->
-        "Password lama $nama langsung tidak berlaku. Kamu akan mendapat password sementara, " +
-            "yang wajib diganti saat $nama login."
+        stringResource(R.string.anggota_password_lama_langsung_tidak_berlaku, nama, nama)
 }
 
 @Composable
@@ -160,7 +160,7 @@ private fun ConfirmDialog(
         title = { Text("${action.label}?") },
         text = { Text(action.akibat(nama)) },
         confirmButton = { LinkButton(action.label, onClick = onConfirm) },
-        dismissButton = { LinkButton("Batal", onClick = onDismiss) },
+        dismissButton = { LinkButton(stringResource(R.string.umum_batal), onClick = onDismiss) },
     )
 }
 
@@ -184,10 +184,13 @@ private fun ActionMenu(
 
     Box {
         IconButton(onClick = { expanded = true }, enabled = enabled) {
-            Icon(painterResource(R.drawable.ic_more_vert), contentDescription = "Menu aksi")
+            Icon(
+                painterResource(R.drawable.ic_more_vert),
+                contentDescription = stringResource(R.string.anggota_menu_aksi),
+            )
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            Item("Ubah", onUbah)
+            Item(stringResource(R.string.umum_ubah), onUbah)
             actions.forEach { action -> Item(action.label) { onAction(action) } }
         }
     }
@@ -227,21 +230,30 @@ private fun MemberInfo(
                 if (member.role == Role.PENGURUS) RoleBadge(member.role)
             }
             Column(Modifier.padding(top = 12.dp)) {
-                InfoRow("NIM", member.nim)
-                InfoRow("Email", member.email)
-                InfoRow("No HP", member.noHp)
-                InfoRow("Angkatan", member.angkatan.toString())
-                InfoRow("Posisi", member.posisi?.let(::labelPosisi))
-                InfoRow("Nomor punggung", member.nomorPunggung?.toString())
-                InfoRow("Tinggi", member.tinggiCm?.let { "$it cm" })
-                InfoRow("Peran", labelRole(member.role))
-                InfoRow("Terdaftar", member.createdAt?.let(::formatTanggal))
+                InfoRow(stringResource(R.string.umum_nim), member.nim)
+                InfoRow(stringResource(R.string.umum_email), member.email)
+                InfoRow(stringResource(R.string.umum_no_hp), member.noHp)
+                InfoRow(stringResource(R.string.umum_angkatan), member.angkatan.toString())
+                InfoRow(stringResource(R.string.umum_posisi), member.posisi?.let(::labelPosisi))
                 InfoRow(
-                    "Password",
+                    stringResource(R.string.umum_nomor_punggung),
+                    member.nomorPunggung?.toString(),
+                )
+                InfoRow(
+                    stringResource(R.string.anggota_tinggi),
+                    member.tinggiCm?.let { stringResource(R.string.anggota_cm, it) },
+                )
+                InfoRow(stringResource(R.string.anggota_peran), labelRole(member.role))
+                InfoRow(
+                    stringResource(R.string.anggota_terdaftar),
+                    member.createdAt?.let(::tanggalTerdaftar),
+                )
+                InfoRow(
+                    stringResource(R.string.umum_password),
                     if (member.harusGantiPassword) {
-                        "Masih sementara, belum diganti"
+                        stringResource(R.string.anggota_masih_sementara_belum_diganti)
                     } else {
-                        "Sudah dibuat sendiri"
+                        stringResource(R.string.anggota_sudah_dibuat_sendiri)
                     },
                 )
             }
@@ -253,11 +265,9 @@ private fun MemberInfo(
 internal fun labelPosisi(kode: String): String =
     POSISI_BASKET[kode]?.let { "$kode ($it)" } ?: kode
 
-/** "2026-12-15T10:00:00.000Z" → "15 Desember 2026" (zona waktu perangkat). */
-private fun formatTanggal(iso: String): String = try {
-    DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.forLanguageTag("id-ID"))
-        .withZone(ZoneId.systemDefault())
-        .format(Instant.parse(iso))
+/** "2026-12-15T10:00:00.000Z" → "15 Des 2026" */
+private fun tanggalTerdaftar(iso: String): String = try {
+    parseWaktuWib(iso).toLocalDate().formatTanggal()
 } catch (_: DateTimeParseException) {
     iso
 }

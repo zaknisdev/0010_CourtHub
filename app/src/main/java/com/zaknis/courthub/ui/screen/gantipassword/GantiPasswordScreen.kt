@@ -8,9 +8,11 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.zaknis.courthub.R
 import com.zaknis.courthub.ui.component.BackTopBar
 import com.zaknis.courthub.ui.component.ErrorBanner
 import com.zaknis.courthub.ui.component.FormColumn
@@ -37,12 +39,17 @@ fun GantiPasswordScreen(
     LaunchedEffect(state.isKeluar) { if (state.isKeluar) onKeluar() }
 
     Scaffold(
-        topBar = { BackTopBar("Ganti password", onBack = onBack.takeUnless { wajib }) },
+        topBar = {
+            BackTopBar(
+                stringResource(R.string.umum_ganti_password),
+                onBack = onBack.takeUnless { wajib },
+            )
+        },
     ) { innerPadding ->
         FormColumn(innerPadding) {
             if (wajib) {
                 Text(
-                    "Password kamu diatur ulang Pengurus, buat password baru dulu",
+                    stringResource(R.string.password_kamu_diatur_ulang_pengurus),
                     style = MaterialTheme.typography.bodyLarge,
                 )
             }
@@ -50,21 +57,21 @@ fun GantiPasswordScreen(
 
             PasswordField(
                 state = viewModel.lama,
-                label = "Password lama",
+                label = stringResource(R.string.password_lama),
                 error = state.lamaError,
                 enabled = enabled,
                 onEdited = viewModel::onLamaEdited,
             )
             PasswordField(
                 state = viewModel.baru,
-                label = "Password baru",
+                label = stringResource(R.string.password_baru),
                 error = state.baruError,
                 enabled = enabled,
                 onEdited = viewModel::onBaruEdited,
             )
             PasswordField(
                 state = viewModel.konfirmasi,
-                label = "Konfirmasi password baru",
+                label = stringResource(R.string.password_konfirmasi_password_baru),
                 error = state.konfirmasiError,
                 enabled = enabled,
                 onEdited = viewModel::onKonfirmasiEdited,
@@ -72,13 +79,13 @@ fun GantiPasswordScreen(
                 onSubmit = viewModel::simpan,
             )
             LoadingButton(
-                "Simpan password",
+                stringResource(R.string.umum_simpan),
                 isLoading = state.isLoading,
                 onClick = viewModel::simpan,
             )
             if (wajib) {
                 LinkButton(
-                    "Keluar",
+                    stringResource(R.string.umum_keluar),
                     onClick = viewModel::keluar,
                     enabled = enabled,
                     modifier = Modifier.align(Alignment.CenterHorizontally),

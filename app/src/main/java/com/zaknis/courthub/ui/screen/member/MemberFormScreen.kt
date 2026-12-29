@@ -19,10 +19,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.zaknis.courthub.R
 import com.zaknis.courthub.data.remote.dto.POSISI_BASKET
 import com.zaknis.courthub.ui.component.BackTopBar
 import com.zaknis.courthub.ui.component.ErrorBanner
@@ -47,7 +50,13 @@ fun MemberFormScreen(
     Scaffold(
         topBar = {
             BackTopBar(
-                title = if (state.isUbah) "Ubah Anggota" else "Tambah Anggota",
+                title = stringResource(
+                    if (state.isUbah) {
+                        R.string.anggota_ubah_anggota
+                    } else {
+                        R.string.anggota_tambah_anggota
+                    },
+                ),
                 onBack = { if (!state.isSaving) onBack() },
             )
         },
@@ -76,14 +85,15 @@ private fun MemberFields(state: MemberFormUiState, viewModel: MemberFormViewMode
     FormTextField(
         value = input.nama,
         onValueChange = viewModel::onNamaChange,
-        label = "Nama",
+        label = stringResource(R.string.umum_nama),
+        capitalization = KeyboardCapitalization.Words,
         error = errors[MemberField.NAMA],
         enabled = enabled,
     )
     FormTextField(
         value = input.nim,
         onValueChange = viewModel::onNimChange,
-        label = "NIM",
+        label = stringResource(R.string.umum_nim),
         error = errors[MemberField.NIM],
         enabled = enabled,
         keyboardType = KeyboardType.Number,
@@ -91,7 +101,7 @@ private fun MemberFields(state: MemberFormUiState, viewModel: MemberFormViewMode
     FormTextField(
         value = input.email,
         onValueChange = viewModel::onEmailChange,
-        label = "Email",
+        label = stringResource(R.string.umum_email),
         error = errors[MemberField.EMAIL],
         enabled = enabled,
         keyboardType = KeyboardType.Email,
@@ -99,7 +109,7 @@ private fun MemberFields(state: MemberFormUiState, viewModel: MemberFormViewMode
     FormTextField(
         value = input.noHp,
         onValueChange = viewModel::onNoHpChange,
-        label = "No HP",
+        label = stringResource(R.string.umum_no_hp),
         error = errors[MemberField.NO_HP],
         enabled = enabled,
         keyboardType = KeyboardType.Phone,
@@ -107,7 +117,7 @@ private fun MemberFields(state: MemberFormUiState, viewModel: MemberFormViewMode
     FormTextField(
         value = input.angkatan,
         onValueChange = viewModel::onAngkatanChange,
-        label = "Angkatan",
+        label = stringResource(R.string.umum_angkatan),
         error = errors[MemberField.ANGKATAN],
         enabled = enabled,
         keyboardType = KeyboardType.Number,
@@ -121,7 +131,7 @@ private fun MemberFields(state: MemberFormUiState, viewModel: MemberFormViewMode
     FormTextField(
         value = input.nomorPunggung,
         onValueChange = viewModel::onNomorPunggungChange,
-        label = "Nomor punggung (opsional)",
+        label = stringResource(R.string.anggota_nomor_punggung_opsional),
         error = errors[MemberField.NOMOR_PUNGGUNG],
         enabled = enabled,
         keyboardType = KeyboardType.Number,
@@ -129,13 +139,17 @@ private fun MemberFields(state: MemberFormUiState, viewModel: MemberFormViewMode
     FormTextField(
         value = input.tinggi,
         onValueChange = viewModel::onTinggiChange,
-        label = "Tinggi dalam cm (opsional)",
+        label = stringResource(R.string.anggota_tinggi_dalam_cm_opsional),
         error = errors[MemberField.TINGGI],
         enabled = enabled,
         keyboardType = KeyboardType.Number,
         imeAction = ImeAction.Done,
     )
-    LoadingButton("Simpan", isLoading = state.isSaving, onClick = viewModel::simpan)
+    LoadingButton(
+        stringResource(R.string.umum_simpan),
+        isLoading = state.isSaving,
+        onClick = viewModel::simpan,
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -156,7 +170,7 @@ private fun PosisiDropdown(
             value = if (value.isEmpty()) "" else labelPosisi(value),
             onValueChange = {},
             readOnly = true,
-            label = { Text("Posisi (opsional)") },
+            label = { Text(stringResource(R.string.anggota_posisi_opsional)) },
             isError = error != null,
             supportingText = error?.let { { Text(it) } },
             enabled = enabled,
@@ -169,7 +183,15 @@ private fun PosisiDropdown(
         ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             (listOf("") + POSISI_BASKET.keys).forEach { posisi ->
                 DropdownMenuItem(
-                    text = { Text(if (posisi.isEmpty()) "Belum ditentukan" else labelPosisi(posisi)) },
+                    text = {
+                        Text(
+                            if (posisi.isEmpty()) {
+                                stringResource(R.string.anggota_belum_ditentukan)
+                            } else {
+                                labelPosisi(posisi)
+                            },
+                        )
+                    },
                     onClick = {
                         expanded = false
                         onSelect(posisi)

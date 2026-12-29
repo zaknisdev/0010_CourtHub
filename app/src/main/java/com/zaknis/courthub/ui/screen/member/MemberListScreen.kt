@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Badge
 import androidx.compose.material3.Button
@@ -36,13 +37,16 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.zaknis.courthub.R
 import com.zaknis.courthub.data.local.Role
 import com.zaknis.courthub.data.remote.dto.MemberDto
 import com.zaknis.courthub.data.remote.dto.MemberStatus
@@ -87,10 +91,10 @@ fun MemberListScreen(
     }
 
     Scaffold(
-        topBar = { BackTopBar("Anggota", onBack) },
+        topBar = { BackTopBar(stringResource(R.string.umum_anggota), onBack) },
         floatingActionButton = {
             if (state.tab == MemberTab.ANGGOTA) {
-                TambahFab("Tambah Anggota", onTambah)
+                TambahFab(stringResource(R.string.anggota_tambah_anggota), onTambah)
             }
         },
     ) { innerPadding ->
@@ -138,7 +142,7 @@ private fun MemberTabs(selected: MemberTab, jumlahPendaftar: Int, onSelect: (Mem
         Tab(
             selected = selected == MemberTab.ANGGOTA,
             onClick = { onSelect(MemberTab.ANGGOTA) },
-            text = { Text("Anggota") },
+            text = { Text(stringResource(R.string.umum_anggota)) },
             selectedContentColor = MaterialTheme.colorScheme.secondary,
             unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -150,7 +154,7 @@ private fun MemberTabs(selected: MemberTab, jumlahPendaftar: Int, onSelect: (Mem
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text("Pendaftar")
+                    Text(stringResource(R.string.anggota_pendaftar))
                     if (jumlahPendaftar > 0) {
                         Badge(
                             containerColor = MaterialTheme.colorScheme.primary,
@@ -168,18 +172,27 @@ private fun MemberTabs(selected: MemberTab, jumlahPendaftar: Int, onSelect: (Mem
 @Composable
 private fun FilterBar(tab: MemberTab, filter: MemberFilter, viewModel: MemberListViewModel) {
     Column(Modifier.padding(top = 12.dp)) {
-        SearchField(filter.q, viewModel::cari, "Cari nama atau NIM")
+        SearchField(filter.q, viewModel::cari, stringResource(R.string.umum_cari_nama_atau_nim))
         ChipRow {
             AngkatanChip(filter.angkatan, viewModel::pilihAngkatan)
             if (tab == MemberTab.ANGGOTA) {
-                SelectChip("Aktif", filter.status == MemberStatus.AKTIF) {
+                SelectChip(
+                    stringResource(R.string.umum_aktif),
+                    filter.status == MemberStatus.AKTIF,
+                ) {
                     viewModel.pilihStatus(MemberStatus.AKTIF)
                 }
-                SelectChip("Nonaktif", filter.status == MemberStatus.NONAKTIF) {
+                SelectChip(
+                    stringResource(R.string.umum_nonaktif),
+                    filter.status == MemberStatus.NONAKTIF,
+                ) {
                     viewModel.pilihStatus(MemberStatus.NONAKTIF)
                 }
             }
-            if (filter.isAktif(tab)) LinkButton("Reset filter", onClick = viewModel::resetFilter)
+            if (filter.isAktif(tab)) LinkButton(
+                stringResource(R.string.umum_reset_filter),
+                onClick = viewModel::resetFilter,
+            )
         }
         if (tab == MemberTab.ANGGOTA) {
             ChipRow {
@@ -195,8 +208,12 @@ private fun FilterBar(tab: MemberTab, filter: MemberFilter, viewModel: MemberLis
 private fun AngkatanChip(selected: Int?, onSelect: (Int?) -> Unit) {
     val pilihan = remember { List(JUMLAH_PILIHAN_ANGKATAN) { Year.now().value - it } }
     PilihanChip(
-        label = if (selected == null) "Angkatan" else "Angkatan $selected",
-        labelSemua = "Semua angkatan",
+        label = if (selected == null) {
+            stringResource(R.string.umum_angkatan)
+        } else {
+            stringResource(R.string.anggota_angkatan, selected)
+        },
+        labelSemua = stringResource(R.string.anggota_semua_angkatan),
         pilihan = pilihan,
         selected = selected,
         teks = Int::toString,
@@ -245,18 +262,18 @@ private fun MemberList(
             }
             state.filter.isAktif(state.tab) -> item {
                 EmptyState(
-                    message = "Tidak ada yang cocok dengan pencarian atau filter",
+                    message = stringResource(R.string.umum_tidak_ada_yang_cocok_dengan),
                     modifier = Modifier.fillParentMaxSize(),
-                    actionLabel = "Reset filter",
+                    actionLabel = stringResource(R.string.umum_reset_filter),
                     onAction = viewModel::resetFilter,
                 )
             }
             else -> item {
                 EmptyState(
                     message = if (state.tab == MemberTab.ANGGOTA) {
-                        "Belum ada anggota"
+                        stringResource(R.string.anggota_belum_ada_anggota)
                     } else {
-                        "Tidak ada pendaftar baru"
+                        stringResource(R.string.anggota_tidak_ada_pendaftar_baru)
                     },
                     modifier = Modifier.fillParentMaxSize(),
                 )
@@ -305,7 +322,7 @@ private fun MemberCard(
                         listOfNotNull(
                             member.posisi,
                             member.nomorPunggung?.let { "#$it" },
-                            "Angkatan ${member.angkatan}",
+                            stringResource(R.string.anggota_angkatan, member.angkatan),
                         ).joinToString(" · "),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -325,12 +342,12 @@ private fun MemberCard(
                         onClick = onTolak,
                         enabled = !isProcessing,
                         modifier = Modifier.weight(1f),
-                    ) { Text("Tolak") }
+                    ) { Text(stringResource(R.string.umum_tolak)) }
                     Button(
                         onClick = onSetujui,
                         enabled = !isProcessing,
                         modifier = Modifier.weight(1f),
-                    ) { Text("Setujui") }
+                    ) { Text(stringResource(R.string.anggota_setujui)) }
                 }
             }
         }
@@ -342,20 +359,25 @@ private fun RejectDialog(nama: String, onDismiss: () -> Unit, onTolak: (alasan: 
     var alasan by rememberSaveable { mutableStateOf("") }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Tolak pendaftaran?") },
+        title = { Text(stringResource(R.string.anggota_tolak_pendaftaran_tanya)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("Akun $nama menjadi nonaktif dan tidak bisa login.")
+                Text(stringResource(R.string.anggota_akun_menjadi_nonaktif_dan_tidak, nama))
                 OutlinedTextField(
                     value = alasan,
                     onValueChange = { alasan = it.take(255) },
-                    label = { Text("Alasan (opsional)") },
+                    label = { Text(stringResource(R.string.umum_alasan_opsional)) },
+                    keyboardOptions = KeyboardOptions(
+                        capitalization = KeyboardCapitalization.Sentences,
+                    ),
                     maxLines = 4,
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
         },
-        confirmButton = { LinkButton("Tolak", onClick = { onTolak(alasan) }) },
-        dismissButton = { LinkButton("Batal", onClick = onDismiss) },
+        confirmButton = {
+            LinkButton(stringResource(R.string.umum_tolak), onClick = { onTolak(alasan) })
+        },
+        dismissButton = { LinkButton(stringResource(R.string.umum_batal), onClick = onDismiss) },
     )
 }

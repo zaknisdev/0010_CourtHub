@@ -15,9 +15,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
+import com.zaknis.courthub.R
 import com.zaknis.courthub.ui.component.LinkButton
 
 /** Hanya bisa ditutup lewat tombol, karena password tidak bisa ditampilkan lagi. */
@@ -29,7 +31,7 @@ fun TempPasswordDialog(password: String, onClose: () -> Unit) {
     AlertDialog(
         onDismissRequest = {},
         properties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false),
-        title = { Text("Password sementara") },
+        title = { Text(stringResource(R.string.anggota_password_sementara)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(
@@ -39,14 +41,14 @@ fun TempPasswordDialog(password: String, onClose: () -> Unit) {
                     fontFamily = FontFamily.Monospace,
                 )
                 Text(
-                    "Password ini hanya ditampilkan sekali. Berikan ke anggota secara langsung."
+                    stringResource(R.string.anggota_password_ini_hanya_ditampilkan_sekali)
                 )
             }
         },
-        confirmButton = { LinkButton("Selesai", onClick = onClose) },
+        confirmButton = { LinkButton(stringResource(R.string.umum_selesai), onClick = onClose) },
         dismissButton = {
             LinkButton(
-                if (isCopied) "Tersalin" else "Salin",
+                stringResource(if (isCopied) R.string.anggota_tersalin else R.string.anggota_salin),
                 onClick = {
                     context.copyPassword(password)
                     isCopied = true

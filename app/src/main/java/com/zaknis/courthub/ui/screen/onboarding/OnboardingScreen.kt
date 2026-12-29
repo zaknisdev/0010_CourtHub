@@ -1,6 +1,7 @@
 package com.zaknis.courthub.ui.screen.onboarding
 
 import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -29,6 +30,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -38,23 +40,27 @@ import com.zaknis.courthub.R
 import com.zaknis.courthub.ui.component.LinkButton
 import kotlinx.coroutines.launch
 
-private class Halaman(@DrawableRes val icon: Int, val judul: String, val isi: String)
+private class Halaman(
+    @DrawableRes val icon: Int,
+    @StringRes val judul: Int,
+    @StringRes val isi: Int,
+)
 
 private val halaman = listOf(
     Halaman(
         R.drawable.ic_group,
-        "Kelola tim",
-        "Data anggota, jadwal latihan, pertandingan, dan iuran UKM Basket di satu tempat.",
+        R.string.onboarding_kelola_tim,
+        R.string.onboarding_data_anggota_jadwal_latihan_pertandingan,
     ),
     Halaman(
         R.drawable.ic_bar_chart,
-        "Presensi & statistik",
-        "Catat kehadiran latihan dan pantau perkembangan statistik setiap pemain.",
+        R.string.onboarding_presensi_statistik,
+        R.string.onboarding_catat_kehadiran_latihan_dan_pantau,
     ),
     Halaman(
         R.drawable.ic_sparkle,
-        "Analisis AI",
-        "Dapatkan evaluasi pemain dan saran latihan yang disusun dari data tim.",
+        R.string.umum_analisis_ai,
+        R.string.onboarding_dapatkan_evaluasi_pemain_dan_saran,
     ),
 )
 
@@ -80,7 +86,10 @@ fun OnboardingScreen(
             verticalArrangement = Arrangement.spacedBy(24.dp),
         ) {
             Box(Modifier.fillMaxWidth().heightIn(min = 48.dp), Alignment.CenterEnd) {
-                if (!isTerakhir) LinkButton("Lewati", onClick = viewModel::selesai)
+                if (!isTerakhir) LinkButton(
+                    stringResource(R.string.onboarding_lewati),
+                    onClick = viewModel::selesai,
+                )
             }
 
             HorizontalPager(state = pagerState, modifier = Modifier.weight(1f)) { index ->
@@ -107,7 +116,13 @@ fun OnboardingScreen(
                     }
                 },
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-            ) { Text(if (isTerakhir) "Mulai" else "Lanjut") }
+            ) {
+                Text(
+                    stringResource(
+                        if (isTerakhir) R.string.onboarding_mulai else R.string.onboarding_lanjut,
+                    ),
+                )
+            }
         }
     }
 }
@@ -126,13 +141,13 @@ private fun IsiHalaman(halaman: Halaman) {
             modifier = Modifier.size(120.dp),
         )
         Text(
-            halaman.judul,
+            stringResource(halaman.judul),
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center,
         )
         Text(
-            halaman.isi,
+            stringResource(halaman.isi),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,

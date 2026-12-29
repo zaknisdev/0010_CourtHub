@@ -17,6 +17,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -52,7 +53,7 @@ fun LoginScreen(
             ) {
                 Icon(
                     painterResource(R.drawable.ic_settings),
-                    contentDescription = "Pengaturan server",
+                    contentDescription = stringResource(R.string.umum_pengaturan_server),
                 )
             }
             Icon(
@@ -62,7 +63,7 @@ fun LoginScreen(
                 modifier = Modifier.size(64.dp),
             )
             Text(
-                "Masuk ke CourtHub AI",
+                stringResource(R.string.login_masuk_ke_courthub_ai),
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.Bold,
             )
@@ -73,23 +74,27 @@ fun LoginScreen(
             FormTextField(
                 value = state.email,
                 onValueChange = viewModel::onEmailChange,
-                label = "Email",
+                label = stringResource(R.string.umum_email),
                 error = state.emailError,
                 enabled = !state.isLoading,
                 keyboardType = KeyboardType.Email,
             )
             PasswordField(
                 state = viewModel.password,
-                label = "Password",
+                label = stringResource(R.string.umum_password),
                 error = state.passwordError,
                 enabled = !state.isLoading,
                 onEdited = viewModel::onPasswordEdited,
                 imeAction = ImeAction.Done,
                 onSubmit = viewModel::login,
             )
-            LoadingButton("Masuk", isLoading = state.isLoading, onClick = viewModel::login)
+            LoadingButton(
+                stringResource(R.string.login_masuk),
+                isLoading = state.isLoading,
+                onClick = viewModel::login,
+            )
             LinkButton(
-                "Belum punya akun? Daftar",
+                stringResource(R.string.login_belum_punya_akun_daftar),
                 onClick = onDaftar,
                 enabled = !state.isLoading,
                 modifier = Modifier.align(Alignment.CenterHorizontally),

@@ -17,12 +17,14 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.zaknis.courthub.R
 import com.zaknis.courthub.data.remote.dto.UserDto
 import com.zaknis.courthub.ui.component.BackTopBar
 import com.zaknis.courthub.ui.component.ErrorState
@@ -55,7 +57,12 @@ fun ProfilScreen(
     BackHandler(enabled = state.isSibuk) {}
 
     Scaffold(
-        topBar = { BackTopBar("Profil", onBack = { if (!state.isSibuk) onBack() }) },
+        topBar = {
+            BackTopBar(
+                stringResource(R.string.umum_profil),
+                onBack = { if (!state.isSibuk) onBack() },
+            )
+        },
     ) { innerPadding ->
         val user = state.user
         val loadError = state.loadError
@@ -69,7 +76,7 @@ fun ProfilScreen(
                     onClick = onGantiPassword,
                     enabled = !state.isSibuk,
                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                ) { Text("Ganti Password") }
+                ) { Text(stringResource(R.string.umum_ganti_password)) }
             }
             loadError != null -> ErrorState(loadError, viewModel::muat, fullSize)
             else -> LoadingState(fullSize)
@@ -108,12 +115,12 @@ private fun Header(user: UserDto, state: ProfilUiState, viewModel: ProfilViewMod
 @Composable
 private fun DataDariPengurus(user: UserDto) {
     Column {
-        InfoRow("Email", user.email)
-        InfoRow("Angkatan", user.angkatan?.toString())
-        InfoRow("Posisi", user.posisi?.let(::labelPosisi))
-        InfoRow("Nomor punggung", user.nomorPunggung?.toString())
+        InfoRow(stringResource(R.string.umum_email), user.email)
+        InfoRow(stringResource(R.string.umum_angkatan), user.angkatan?.toString())
+        InfoRow(stringResource(R.string.umum_posisi), user.posisi?.let(::labelPosisi))
+        InfoRow(stringResource(R.string.umum_nomor_punggung), user.nomorPunggung?.toString())
         Text(
-            "Data di atas diatur Pengurus.",
+            stringResource(R.string.profil_data_di_atas_diatur_pengurus),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 8.dp),
@@ -127,7 +134,7 @@ private fun DataKontak(state: ProfilUiState, viewModel: ProfilViewModel) {
     FormTextField(
         value = state.noHp,
         onValueChange = viewModel::onNoHpChange,
-        label = "No HP",
+        label = stringResource(R.string.umum_no_hp),
         error = errors[ProfilField.NO_HP],
         enabled = !state.isSaving,
         keyboardType = KeyboardType.Phone,
@@ -135,14 +142,14 @@ private fun DataKontak(state: ProfilUiState, viewModel: ProfilViewModel) {
     FormTextField(
         value = state.tinggi,
         onValueChange = viewModel::onTinggiChange,
-        label = "Tinggi badan (cm)",
+        label = stringResource(R.string.profil_tinggi_badan_cm),
         error = errors[ProfilField.TINGGI],
         enabled = !state.isSaving,
         keyboardType = KeyboardType.Number,
         imeAction = ImeAction.Done,
     )
     LoadingButton(
-        "Simpan",
+        stringResource(R.string.umum_simpan),
         isLoading = state.isSaving,
         enabled = state.bisaSimpan,
         onClick = viewModel::simpan,

@@ -56,7 +56,11 @@ class GantiPasswordViewModel(private val authRepository: AuthRepository) : ViewM
         _uiState.value = GantiPasswordUiState(isLoading = true)
         viewModelScope.launch {
             _uiState.value =
-                when (val result = authRepository.changePassword(lamaText, baruText, konfirmasiText)) {
+                when (val result = authRepository.changePassword(
+                    lamaText,
+                    baruText,
+                    konfirmasiText,
+                )) {
                     is Resource.Success -> GantiPasswordUiState(isBerhasil = true)
                     is Resource.Error -> GantiPasswordUiState(
                         lamaError = result.fieldErrors["password_lama"],
