@@ -37,6 +37,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -55,7 +56,6 @@ import com.zaknis.courthub.ui.component.LinkButton
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-private const val MSG_BUKAN_QR = "QR bukan kode presensi CourtHub"
 private const val LAMA_PESAN_MS = 3_000L
 
 private enum class IzinKamera { DIIZINKAN, BELUM, DITOLAK, DITOLAK_PERMANEN }
@@ -74,7 +74,9 @@ fun ScanQrScreen(
         showKode = true
     }
 
-    Scaffold(topBar = { BackTopBar("Scan QR", onBack) }) { innerPadding ->
+    Scaffold(
+        topBar = { BackTopBar(stringResource(R.string.presensi_scan_qr), onBack) },
+    ) { innerPadding ->
         Column(Modifier.fillMaxSize().padding(innerPadding)) {
             Kamera(
                 isAktif = !showKode && state == KirimKodeUiState(),
@@ -86,7 +88,7 @@ fun ScanQrScreen(
                 onClick = ::bukaKode,
                 enabled = !state.isMengirim,
                 modifier = Modifier.fillMaxWidth().padding(16.dp).heightIn(min = 48.dp),
-            ) { Text("Masukkan Kode") }
+            ) { Text(stringResource(R.string.presensi_masukkan_kode)) }
         }
     }
 
@@ -104,10 +106,12 @@ fun ScanQrScreen(
         )
         error != null -> AlertDialog(
             onDismissRequest = viewModel::reset,
-            title = { Text("Presensi gagal") },
+            title = { Text(stringResource(R.string.presensi_gagal)) },
             text = { Text(error) },
-            confirmButton = { LinkButton("Scan Ulang", viewModel::reset) },
-            dismissButton = { LinkButton("Kembali", onBack) },
+            confirmButton = {
+                LinkButton(stringResource(R.string.presensi_scan_ulang), viewModel::reset)
+            },
+            dismissButton = { LinkButton(stringResource(R.string.umum_kembali), onBack) },
         )
     }
 }
@@ -151,22 +155,20 @@ private fun Kamera(isAktif: Boolean, onKode: (String) -> Unit, modifier: Modifie
 
     when {
         !adaKamera || isGagal -> EmptyState(
-            "Kamera tidak bisa dipakai di perangkat ini. Masukkan kode presensi secara manual.",
+            stringResource(R.string.presensi_kamera_tidak_bisa_dipakai_di),
             modifier,
         )
         izin == IzinKamera.DIIZINKAN -> Pemindaian(isAktif, onKode, { isGagal = true }, modifier)
         izin == IzinKamera.DITOLAK -> EmptyState(
-            "Izin kamera diperlukan untuk memindai QR presensi. Tanpa izin, kamu tetap bisa " +
-                "memasukkan kodenya secara manual.",
+            stringResource(R.string.presensi_izin_kamera_diperlukan_untuk_memindai),
             modifier,
-            actionLabel = "Izinkan Kamera",
+            actionLabel = stringResource(R.string.presensi_izinkan_kamera),
             onAction = { launcher.launch(Manifest.permission.CAMERA) },
         )
         izin == IzinKamera.DITOLAK_PERMANEN -> EmptyState(
-            "Izin kamera ditolak. Aktifkan lewat Pengaturan > Izin > Kamera, atau masukkan " +
-                "kodenya secara manual.",
+            stringResource(R.string.presensi_izin_kamera_ditolak_aktifkan_lewat),
             modifier,
-            actionLabel = "Buka Pengaturan",
+            actionLabel = stringResource(R.string.presensi_buka_pengaturan),
             onAction = {
                 context.startActivity(
                     Intent(
@@ -220,7 +222,11 @@ private fun Pemindaian(
             modifier = Modifier.align(Alignment.TopCenter).padding(24.dp),
         ) {
             Text(
-                if (showBukanQr) MSG_BUKAN_QR else "Arahkan kamera ke QR presensi",
+                if (showBukanQr) {
+                    stringResource(R.string.presensi_bukan_qr)
+                } else {
+                    stringResource(R.string.presensi_arahkan_kamera_ke_qr_presensi)
+                },
                 Modifier
                     .padding(horizontal = 16.dp, vertical = 8.dp)
                     .semantics { liveRegion = LiveRegionMode.Polite },
@@ -234,7 +240,13 @@ private fun Pemindaian(
             ) {
                 Icon(
                     painterResource(R.drawable.ic_flash_on),
-                    contentDescription = if (isSenterNyala) "Matikan senter" else "Nyalakan senter",
+                    contentDescription = stringResource(
+                        if (isSenterNyala) {
+                            R.string.presensi_matikan_senter
+                        } else {
+                            R.string.presensi_nyalakan_senter
+                        },
+                    ),
                 )
             }
         }

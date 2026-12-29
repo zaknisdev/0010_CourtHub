@@ -1,10 +1,12 @@
 package com.zaknis.courthub.ui.screen.attendance
 
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.zaknis.courthub.R
 import com.zaknis.courthub.data.model.RekapAnggota
 import com.zaknis.courthub.data.model.SesiPresensi
 import com.zaknis.courthub.data.repository.AttendanceRepository
@@ -27,7 +29,10 @@ import kotlinx.coroutines.launch
 private const val DEBOUNCE_CARI_MS = 400L
 private const val RENTANG_AWAL_HARI = 30L
 
-enum class TabRekap(val label: String) { REKAP("Rekap"), RIWAYAT("Riwayat Sesi") }
+enum class TabRekap(@StringRes val label: Int) {
+    REKAP(R.string.presensi_rekap),
+    RIWAYAT(R.string.presensi_riwayat_sesi),
+}
 
 data class AttendanceRecapUiState(
     val tab: TabRekap = TabRekap.REKAP,

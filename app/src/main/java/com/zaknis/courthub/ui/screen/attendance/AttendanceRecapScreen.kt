@@ -33,6 +33,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -78,7 +79,10 @@ fun AttendanceRecapScreen(
 
     Scaffold(
         topBar = {
-            BackTopBar("Presensi", onBack) { LinkButton("Presensi Saya", onPresensiSaya) }
+            BackTopBar(
+                stringResource(R.string.umum_presensi),
+                onBack,
+            ) { LinkButton(stringResource(R.string.presensi_saya), onPresensiSaya) }
         },
     ) { innerPadding ->
         Column(
@@ -93,7 +97,8 @@ fun AttendanceRecapScreen(
                     Tab(
                         selected = tab == state.tab,
                         onClick = { viewModel.pilihTab(tab) },
-                        text = { Text(tab.label) },
+                        text = { Text(stringResource(tab.label)) },
+                        unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
@@ -121,7 +126,7 @@ private fun FilterBar(state: AttendanceRecapUiState, viewModel: AttendanceRecapV
 
     Column(Modifier.padding(top = 12.dp)) {
         if (state.tab == TabRekap.REKAP) {
-            SearchField(state.q, viewModel::cari, "Cari nama atau NIM")
+            SearchField(state.q, viewModel::cari, stringResource(R.string.umum_cari_nama_atau_nim))
         }
         ChipRow {
             FilterChip(
@@ -133,12 +138,18 @@ private fun FilterBar(state: AttendanceRecapUiState, viewModel: AttendanceRecapV
                 },
             )
             if (state.tab == TabRekap.RIWAYAT) {
-                SelectChip("Terbuka", state.statusSesi == SessionStatus.TERBUKA) {
+                SelectChip(
+                    stringResource(R.string.umum_terbuka),
+                    state.statusSesi == SessionStatus.TERBUKA,
+                ) {
                     viewModel.pilihStatusSesi(
                         SessionStatus.TERBUKA.takeIf { it != state.statusSesi }
                     )
                 }
-                SelectChip("Ditutup", state.statusSesi == SessionStatus.DITUTUP) {
+                SelectChip(
+                    stringResource(R.string.presensi_ditutup),
+                    state.statusSesi == SessionStatus.DITUTUP,
+                ) {
                     viewModel.pilihStatusSesi(
                         SessionStatus.DITUTUP.takeIf { it != state.statusSesi }
                     )
@@ -171,7 +182,13 @@ private fun DaftarRekap(state: AttendanceRecapUiState, onCobaLagi: () -> Unit) {
             rekap == null -> item { LoadingState(Modifier.fillParentMaxSize()) }
             rekap.isEmpty() -> item {
                 EmptyState(
-                    if (state.q.isBlank()) "Belum ada data presensi" else "Anggota tidak ditemukan",
+                    stringResource(
+                        if (state.q.isBlank()) {
+                            R.string.presensi_belum_ada_data_presensi
+                        } else {
+                            R.string.presensi_anggota_tidak_ditemukan
+                        },
+                    ),
                     Modifier.fillParentMaxSize(),
                 )
             }
@@ -201,6 +218,7 @@ private fun DaftarSesi(
         isGagal = state.errorBerikutnya != null,
         onMuat = viewModel::muatSesiBerikutnya,
     )
+    val pesanKosong = stringResource(R.string.presensi_tidak_ada_sesi_presensi_pada)
     LazyColumn(
         state = listState,
         contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 24.dp),
@@ -210,7 +228,7 @@ private fun DaftarSesi(
         isiDaftar(
             state = state,
             kunci = { it.id },
-            pesanKosong = "Tidak ada sesi presensi pada rentang ini",
+            pesanKosong = pesanKosong,
             onCobaLagi = viewModel::cobaLagi,
             onMuatBerikutnya = viewModel::muatSesiBerikutnya,
         ) { sesi ->

@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -26,8 +27,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -68,7 +71,13 @@ fun ScheduleFormScreen(
     Scaffold(
         topBar = {
             BackTopBar(
-                title = if (state.isUbah) "Ubah Jadwal" else "Tambah Jadwal",
+                title = stringResource(
+                    if (state.isUbah) {
+                        R.string.jadwal_ubah_jadwal
+                    } else {
+                        R.string.jadwal_tambah_jadwal
+                    },
+                ),
                 onBack = { if (!state.isSaving) onBack() },
             )
         },
@@ -91,7 +100,7 @@ private fun ScheduleFields(state: ScheduleFormUiState, viewModel: ScheduleFormVi
 
     if (state.isTerkunci) {
         Text(
-            "Tanggal dan jam tidak bisa diubah karena jadwal ini sudah punya sesi presensi.",
+            stringResource(R.string.jadwal_tanggal_dan_jam_tidak_bisa),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -100,24 +109,27 @@ private fun ScheduleFields(state: ScheduleFormUiState, viewModel: ScheduleFormVi
     FormTextField(
         value = input.lokasi,
         onValueChange = viewModel::onLokasiChange,
-        label = "Lokasi",
+        label = stringResource(R.string.umum_lokasi),
         error = errors[ScheduleField.LOKASI],
         enabled = enabled,
     )
     FormTextField(
         value = input.materi,
         onValueChange = viewModel::onMateriChange,
-        label = "Materi (opsional)",
+        label = stringResource(R.string.jadwal_materi_opsional),
         error = errors[ScheduleField.MATERI],
         enabled = enabled,
     )
     OutlinedTextField(
         value = input.catatan,
         onValueChange = viewModel::onCatatanChange,
-        label = { Text("Catatan (opsional)") },
+        label = { Text(stringResource(R.string.jadwal_catatan_opsional)) },
         isError = errors[ScheduleField.CATATAN] != null,
         supportingText = errors[ScheduleField.CATATAN]?.let { { Text(it) } },
         enabled = enabled,
+        keyboardOptions = KeyboardOptions(
+            capitalization = KeyboardCapitalization.Sentences,
+        ),
         minLines = 3,
         maxLines = 6,
         modifier = Modifier.fillMaxWidth(),
@@ -125,7 +137,11 @@ private fun ScheduleFields(state: ScheduleFormUiState, viewModel: ScheduleFormVi
     if (!state.isUbah) {
         UlangiFields(input, errors[ScheduleField.ULANG], enabled, viewModel)
     }
-    LoadingButton("Simpan", isLoading = state.isSaving, onClick = viewModel::simpan)
+    LoadingButton(
+        stringResource(R.string.umum_simpan),
+        isLoading = state.isSaving,
+        onClick = viewModel::simpan,
+    )
 }
 
 private enum class Pemilih { TANGGAL, JAM_MULAI, JAM_SELESAI }
@@ -148,7 +164,7 @@ private fun WaktuFields(
 
     PickerField(
         value = input.tanggal?.formatLengkap().orEmpty(),
-        label = "Tanggal",
+        label = stringResource(R.string.umum_tanggal),
         icon = R.drawable.ic_event,
         error = errors[ScheduleField.TANGGAL],
         enabled = enabled,
@@ -157,7 +173,7 @@ private fun WaktuFields(
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         PickerField(
             value = input.jamMulai?.formatJam().orEmpty(),
-            label = "Jam mulai",
+            label = stringResource(R.string.jadwal_jam_mulai),
             icon = R.drawable.ic_schedule,
             error = errors[ScheduleField.JAM_MULAI],
             enabled = enabled,
@@ -166,7 +182,7 @@ private fun WaktuFields(
         )
         PickerField(
             value = input.jamSelesai?.formatJam().orEmpty(),
-            label = "Jam selesai",
+            label = stringResource(R.string.jadwal_jam_selesai),
             icon = R.drawable.ic_schedule,
             error = errors[ScheduleField.JAM_SELESAI],
             enabled = enabled,
@@ -187,7 +203,7 @@ private fun WaktuFields(
             },
         )
         Pemilih.JAM_MULAI -> JamDialog(
-            judul = "Jam mulai",
+            judul = stringResource(R.string.jadwal_jam_mulai),
             awal = input.jamMulai ?: JAM_MULAI_AWAL,
             onDismiss = tutup,
             onPilih = {
@@ -196,7 +212,7 @@ private fun WaktuFields(
             },
         )
         Pemilih.JAM_SELESAI -> JamDialog(
-            judul = "Jam selesai",
+            judul = stringResource(R.string.jadwal_jam_selesai),
             awal = input.jamSelesai ?: (input.jamMulai ?: JAM_MULAI_AWAL).plusHours(2),
             onDismiss = tutup,
             onPilih = {
@@ -227,21 +243,31 @@ private fun UlangiFields(
             ),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text("Ulangi setiap minggu", Modifier.weight(1f))
+        Text(stringResource(R.string.jadwal_ulangi_setiap_minggu), Modifier.weight(1f))
         Switch(checked = input.isBerulang, onCheckedChange = null, enabled = enabled)
     }
     if (input.isBerulang) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Jumlah minggu", Modifier.weight(1f))
+            Text(stringResource(R.string.jadwal_jumlah_minggu), Modifier.weight(1f))
             IconButton(
                 onClick = { viewModel.onJumlahMingguChange(input.jumlahMinggu - 1) },
                 enabled = enabled && input.jumlahMinggu > PILIHAN_MINGGU.first,
-            ) { Icon(painterResource(R.drawable.ic_remove), contentDescription = "Kurangi minggu") }
+            ) {
+                Icon(
+                    painterResource(R.drawable.ic_remove),
+                    contentDescription = stringResource(R.string.jadwal_kurangi_minggu),
+                )
+            }
             Text(input.jumlahMinggu.toString(), style = MaterialTheme.typography.titleMedium)
             IconButton(
                 onClick = { viewModel.onJumlahMingguChange(input.jumlahMinggu + 1) },
                 enabled = enabled && input.jumlahMinggu < PILIHAN_MINGGU.last,
-            ) { Icon(painterResource(R.drawable.ic_add), contentDescription = "Tambah minggu") }
+            ) {
+                Icon(
+                    painterResource(R.drawable.ic_add),
+                    contentDescription = stringResource(R.string.jadwal_tambah_minggu),
+                )
+            }
         }
         Pratinjau(input.tanggalBerulang)
     }
@@ -258,7 +284,7 @@ private fun UlangiFields(
 private fun Pratinjau(tanggal: List<LocalDate>) {
     if (tanggal.isEmpty()) {
         Text(
-            "Pilih tanggal untuk melihat jadwal yang akan dibuat.",
+            stringResource(R.string.jadwal_pilih_tanggal_untuk_melihat_jadwal),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -266,7 +292,7 @@ private fun Pratinjau(tanggal: List<LocalDate>) {
     }
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(
-            "${tanggal.size} jadwal akan dibuat:",
+            stringResource(R.string.jadwal_akan_dibuat, tanggal.size),
             style = MaterialTheme.typography.titleSmall,
         )
         tanggal.forEach { Text(it.formatLengkap(), style = MaterialTheme.typography.bodyMedium) }

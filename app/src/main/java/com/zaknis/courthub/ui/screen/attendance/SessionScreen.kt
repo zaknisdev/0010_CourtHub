@@ -45,6 +45,7 @@ import androidx.compose.ui.keepScreenOn
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.toClipEntry
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -95,12 +96,16 @@ fun SessionScreen(
     val detail = state.detail
     val isTerbuka = detail?.sesi?.isTerbuka == true
     Scaffold(
-        topBar = { BackTopBar("Sesi Presensi", onBack) },
+        topBar = { BackTopBar(stringResource(R.string.presensi_sesi_presensi), onBack) },
         bottomBar = {
             if (isTerbuka) {
                 Surface(color = MaterialTheme.colorScheme.surfaceContainer) {
                     Box(Modifier.navigationBarsPadding().padding(16.dp, 12.dp)) {
-                        LoadingButton("Tutup Sesi", state.isMenutup, { showTutup = true })
+                        LoadingButton(
+                            stringResource(R.string.presensi_tutup_sesi),
+                            state.isMenutup,
+                            { showTutup = true },
+                        )
                     }
                 }
             }
@@ -117,18 +122,25 @@ fun SessionScreen(
         }
     }
 
+    val alasanWajib = stringResource(R.string.presensi_alasan_wajib_diisi)
     state.koreksi?.let { target ->
         key(target.orang.userId) {
             StatusSheet(
-                judul = if (target.presensi == null) "Catat presensi" else "Koreksi status",
+                judul = stringResource(
+                    if (target.presensi == null) {
+                        R.string.presensi_catat_presensi
+                    } else {
+                        R.string.presensi_koreksi_status
+                    },
+                ),
                 keterangan = "${target.orang.nama} · ${target.orang.nim}",
                 pilihan = StatusPresensi.entries,
                 statusAwal = target.presensi?.status,
                 alasanAwal = target.presensi?.alasan,
-                tombol = "Simpan",
+                tombol = stringResource(R.string.umum_simpan),
                 isMengirim = target.isMengirim,
                 error = target.error,
-                validasiAlasan = { if (it.isEmpty()) "Alasan wajib diisi" else null },
+                validasiAlasan = { if (it.isEmpty()) alasanWajib else null },
                 onDismiss = viewModel::tutupKoreksi,
                 onKirim = viewModel::simpanKoreksi,
             )
@@ -137,28 +149,35 @@ fun SessionScreen(
     if (showTutup) {
         AlertDialog(
             onDismissRequest = { showTutup = false },
-            title = { Text("Tutup sesi presensi?") },
-            text = { Text("Anggota yang belum presensi akan tercatat Alpa.") },
+            title = { Text(stringResource(R.string.presensi_tutup_sesi_presensi_tanya)) },
+            text = { Text(stringResource(R.string.presensi_anggota_yang_belum_presensi_akan)) },
             confirmButton = {
-                LinkButton("Tutup Sesi", onClick = {
+                LinkButton(stringResource(R.string.presensi_tutup_sesi), onClick = {
                     showTutup = false
                     viewModel.tutupSesi()
                 })
             },
-            dismissButton = { LinkButton("Batal", onClick = { showTutup = false }) },
+            dismissButton = {
+                LinkButton(stringResource(R.string.umum_batal), onClick = { showTutup = false })
+            },
         )
     }
     state.hasilTutup?.let { ringkasan ->
         AlertDialog(
             onDismissRequest = viewModel::onHasilTutupDilihat,
-            title = { Text("Sesi ditutup") },
+            title = { Text(stringResource(R.string.presensi_sesi_ditutup)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text("Total ${ringkasan.total} anggota")
+                    Text(stringResource(R.string.presensi_total_anggota, ringkasan.total))
                     RingkasanChips(ringkasan)
                 }
             },
-            confirmButton = { LinkButton("Selesai", onClick = viewModel::onHasilTutupDilihat) },
+            confirmButton = {
+                LinkButton(
+                    stringResource(R.string.umum_selesai),
+                    onClick = viewModel::onHasilTutupDilihat,
+                )
+            },
         )
     }
 }
@@ -188,7 +207,9 @@ private fun IsiSesi(
                 detail.kode?.let { KartuQr(it.kode, it.qrText, onPesan) }
                 RingkasanChips(detail.ringkasan)
                 if (gagalPerbarui) {
-                    ErrorBanner("Data belum diperbarui. Periksa koneksi ke server.")
+                    ErrorBanner(
+                        stringResource(R.string.presensi_data_belum_diperbarui_periksa_koneksi),
+                    )
                 }
             }
         }
@@ -198,12 +219,28 @@ private fun IsiSesi(
                     Tab(
                         selected = tampil == TabSesi.SUDAH,
                         onClick = { tab = TabSesi.SUDAH },
-                        text = { Text("Sudah presensi (${detail.presensi.size})") },
+                        text = {
+                            Text(
+                                stringResource(
+                                    R.string.presensi_sudah_presensi,
+                                    detail.presensi.size,
+                                ),
+                            )
+                        },
+                        unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Tab(
                         selected = tampil == TabSesi.BELUM,
                         onClick = { tab = TabSesi.BELUM },
-                        text = { Text("Belum presensi (${detail.belumPresensi.size})") },
+                        text = {
+                            Text(
+                                stringResource(
+                                    R.string.presensi_belum_presensi_2,
+                                    detail.belumPresensi.size,
+                                ),
+                            )
+                        },
+                        unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             } else {
@@ -213,7 +250,12 @@ private fun IsiSesi(
         when (tampil) {
             TabSesi.SUDAH -> {
                 if (detail.presensi.isEmpty()) {
-                    item { EmptyState("Belum ada yang presensi", Modifier.fillMaxWidth()) }
+                    item {
+                        EmptyState(
+                            stringResource(R.string.presensi_belum_ada_yang_presensi),
+                            Modifier.fillMaxWidth(),
+                        )
+                    }
                 }
                 items(detail.presensi, key = { "p${it.id}" }) { presensi ->
                     PresensiRow(presensi) { viewModel.bukaKoreksi(presensi.orang, presensi) }
@@ -221,10 +263,17 @@ private fun IsiSesi(
             }
             TabSesi.BELUM -> {
                 if (detail.belumPresensi.isEmpty()) {
-                    item { EmptyState("Semua anggota sudah presensi", Modifier.fillMaxWidth()) }
+                    item {
+                        EmptyState(
+                            stringResource(R.string.presensi_semua_anggota_sudah_presensi),
+                            Modifier.fillMaxWidth(),
+                        )
+                    }
                 }
                 items(detail.belumPresensi, key = { "b${it.userId}" }) { orang ->
-                    OrangRow(orang, Modifier.clickable(onClickLabel = "Catat presensi") {
+                    OrangRow(orang, Modifier.clickable(
+                        onClickLabel = stringResource(R.string.presensi_catat_presensi),
+                    ) {
                         viewModel.bukaKoreksi(orang, null)
                     })
                 }
@@ -237,7 +286,10 @@ private fun IsiSesi(
 private fun PresensiRow(presensi: Presensi, onClick: () -> Unit) {
     OrangRow(
         orang = presensi.orang,
-        modifier = Modifier.clickable(onClickLabel = "Koreksi status", onClick = onClick),
+        modifier = Modifier.clickable(
+            onClickLabel = stringResource(R.string.presensi_koreksi_status),
+            onClick = onClick,
+        ),
         bawah = {
             presensi.alasan?.let {
                 Text(it, style = MaterialTheme.typography.bodySmall)
@@ -264,6 +316,8 @@ private fun PresensiRow(presensi: Presensi, onClick: () -> Unit) {
 private fun KartuQr(kode: String, qrText: String, onPesan: (String) -> Unit) {
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
+    val labelKode = stringResource(R.string.presensi_kode_presensi)
+    val pesanDisalin = stringResource(R.string.presensi_kode_disalin)
 
     Card(
         colors = CardDefaults.cardColors(containerColor = Color.White, contentColor = Neutral950),
@@ -286,11 +340,11 @@ private fun KartuQr(kode: String, qrText: String, onPesan: (String) -> Unit) {
             TextButton(
                 onClick = {
                     scope.launch {
-                        val clip = ClipData.newPlainText("Kode presensi", kode)
+                        val clip = ClipData.newPlainText(labelKode, kode)
                         clipboard.setClipEntry(clip.toClipEntry())
                         // Mulai Android 13, sistem sudah menampilkan pemberitahuannya sendiri.
                         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-                            onPesan("Kode disalin")
+                            onPesan(pesanDisalin)
                         }
                     }
                 },
@@ -298,7 +352,7 @@ private fun KartuQr(kode: String, qrText: String, onPesan: (String) -> Unit) {
             ) {
                 Icon(painterResource(R.drawable.ic_copy), null, Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
-                Text("Salin kode")
+                Text(stringResource(R.string.presensi_salin_kode))
             }
         }
     }

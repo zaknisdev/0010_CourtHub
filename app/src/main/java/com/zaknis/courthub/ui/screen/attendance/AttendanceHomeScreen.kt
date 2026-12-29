@@ -34,6 +34,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -83,7 +84,9 @@ fun AttendanceHomeScreen(
         }
     }
 
-    Scaffold(topBar = { BackTopBar("Presensi Saya", onBack) }) { innerPadding ->
+    Scaffold(
+        topBar = { BackTopBar(stringResource(R.string.presensi_saya), onBack) },
+    ) { innerPadding ->
         val listState = rememberLazyListState()
         MuatSaatDekatBawah(
             listState = listState,
@@ -96,6 +99,7 @@ fun AttendanceHomeScreen(
             onRefresh = viewModel::segarkan,
             modifier = Modifier.fillMaxSize().padding(innerPadding),
         ) {
+            val pesanKosong = stringResource(R.string.presensi_belum_ada_riwayat_presensi)
             LazyColumn(
                 state = listState,
                 contentPadding = PaddingValues(16.dp),
@@ -117,7 +121,7 @@ fun AttendanceHomeScreen(
                 state.riwayat?.let { item(key = "kehadiran") { KartuKehadiran(it) } }
                 item(key = "judul") {
                     Text(
-                        "Riwayat presensi",
+                        stringResource(R.string.presensi_riwayat_presensi),
                         style = MaterialTheme.typography.titleMedium,
                         modifier = Modifier.semantics { heading() },
                     )
@@ -125,7 +129,7 @@ fun AttendanceHomeScreen(
                 isiDaftar(
                     state = riwayat,
                     kunci = { it.id },
-                    pesanKosong = "Belum ada riwayat presensi",
+                    pesanKosong = pesanKosong,
                     onCobaLagi = viewModel::muatRiwayatLagi,
                     onMuatBerikutnya = viewModel::muatRiwayatBerikutnya,
                 ) { RiwayatRow(it) }
@@ -139,12 +143,12 @@ fun AttendanceHomeScreen(
     kode.hasil?.let { HasilDialog(it, kodeViewModel::reset) }
     state.izin?.let { izin ->
         StatusSheet(
-            judul = "Ajukan Izin/Sakit",
+            judul = stringResource(R.string.presensi_ajukan_izin_sakit),
             keterangan = null,
             pilihan = listOf(StatusPresensi.IZIN, StatusPresensi.SAKIT),
             statusAwal = null,
             alasanAwal = null,
-            tombol = "Kirim",
+            tombol = stringResource(R.string.umum_kirim),
             isMengirim = izin.isMengirim,
             error = izin.error,
             validasiAlasan = ::validasiAlasanIzin,
@@ -163,7 +167,10 @@ private fun KartuSesiAktif(
     onCobaLagi: () -> Unit,
 ) {
     Kartu {
-        Text("Sesi hari ini", style = MaterialTheme.typography.titleSmall)
+        Text(
+            stringResource(R.string.presensi_sesi_hari_ini),
+            style = MaterialTheme.typography.titleSmall,
+        )
         val dimuat = state.sesiAktif
         val aktif = dimuat?.aktif
         when {
@@ -171,7 +178,7 @@ private fun KartuSesiAktif(
                 ErrorState(state.errorSesi, onCobaLagi, Modifier.fillMaxWidth())
             dimuat == null -> LoadingState(Modifier.fillMaxWidth())
             aktif == null -> Text(
-                "Tidak ada sesi presensi yang terbuka",
+                stringResource(R.string.presensi_tidak_ada_sesi_presensi_yang),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             else -> {
@@ -180,9 +187,12 @@ private fun KartuSesiAktif(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text("Status saya:")
+                    Text(stringResource(R.string.presensi_status_saya))
                     if (aktif.statusSaya == null) {
-                        Text("Belum presensi", fontWeight = FontWeight.SemiBold)
+                        Text(
+                            stringResource(R.string.presensi_belum_presensi),
+                            fontWeight = FontWeight.SemiBold,
+                        )
                     } else {
                         StatusPresensiBadge(aktif.statusSaya)
                     }
@@ -192,10 +202,15 @@ private fun KartuSesiAktif(
                     Button(onScan, ukuran) {
                         Icon(painterResource(R.drawable.ic_qr_code), null, Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
-                        Text("Scan QR")
+                        Text(stringResource(R.string.presensi_scan_qr))
                     }
-                    OutlinedButton(onKode, ukuran) { Text("Masukkan Kode") }
-                    OutlinedButton({ onIzin(aktif.sesi.id) }, ukuran) { Text("Ajukan Izin/Sakit") }
+                    OutlinedButton(onKode, ukuran) {
+                        Text(stringResource(R.string.presensi_masukkan_kode))
+                    }
+                    OutlinedButton(
+                        { onIzin(aktif.sesi.id) },
+                        ukuran,
+                    ) { Text(stringResource(R.string.presensi_ajukan_izin_sakit)) }
                 }
             }
         }
@@ -206,7 +221,10 @@ private fun KartuSesiAktif(
 private fun KartuKehadiran(riwayat: RiwayatSaya) {
     Kartu {
         Column {
-            Text("Kehadiran saya", style = MaterialTheme.typography.titleSmall)
+            Text(
+                stringResource(R.string.umum_kehadiran_saya),
+                style = MaterialTheme.typography.titleSmall,
+            )
             Text(
                 formatRentang(riwayat.dari, riwayat.sampai),
                 style = MaterialTheme.typography.bodySmall,
@@ -241,7 +259,10 @@ private fun RiwayatRow(riwayat: RiwayatPresensi) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 JadwalSesiInfo(riwayat.jadwal)
                 riwayat.alasan?.let {
-                    Text("Alasan: $it", style = MaterialTheme.typography.bodySmall)
+                    Text(
+                        stringResource(R.string.presensi_alasan, it),
+                        style = MaterialTheme.typography.bodySmall,
+                    )
                 }
             }
             Column(horizontalAlignment = Alignment.End) {

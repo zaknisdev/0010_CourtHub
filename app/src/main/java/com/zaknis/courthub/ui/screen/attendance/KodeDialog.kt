@@ -27,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
@@ -51,14 +52,15 @@ fun KodeDialog(
     var kode by rememberSaveable { mutableStateOf("") }
     val lengkap = kode.length == PANJANG_KODE
     val focus = remember { FocusRequester() }
+    val keterangan = stringResource(R.string.presensi_kode_presensi)
     LaunchedEffect(Unit) { focus.requestFocus() }
 
     AlertDialog(
         onDismissRequest = { if (!state.isMengirim) onDismiss() },
-        title = { Text("Masukkan Kode") },
+        title = { Text(stringResource(R.string.presensi_masukkan_kode)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("Ketik 6 karakter kode presensi dari Pengurus.")
+                Text(stringResource(R.string.presensi_ketik_6_karakter_kode_presensi))
                 BasicTextField(
                     value = kode,
                     onValueChange = { kode = normalkanKode(it) },
@@ -76,16 +78,22 @@ fun KodeDialog(
                     modifier = Modifier
                         .fillMaxWidth()
                         .focusRequester(focus)
-                        .semantics { contentDescription = "Kode presensi" },
+                        .semantics { contentDescription = keterangan },
                 )
                 state.error?.let { ErrorBanner(it) }
                 if (state.isMengirim) LinearProgressIndicator(Modifier.fillMaxWidth())
             }
         },
         confirmButton = {
-            LinkButton("Kirim", { onKirim(kode) }, enabled = lengkap && !state.isMengirim)
+            LinkButton(
+                stringResource(R.string.umum_kirim),
+                { onKirim(kode) },
+                enabled = lengkap && !state.isMengirim,
+            )
         },
-        dismissButton = { LinkButton("Batal", onDismiss, enabled = !state.isMengirim) },
+        dismissButton = {
+            LinkButton(stringResource(R.string.umum_batal), onDismiss, enabled = !state.isMengirim)
+        },
     )
 }
 
@@ -125,7 +133,7 @@ fun HasilDialog(hasil: HasilScan, onSelesai: () -> Unit) {
     AlertDialog(
         onDismissRequest = onSelesai,
         icon = { Icon(painterResource(R.drawable.ic_check_circle), contentDescription = null) },
-        title = { Text("Presensi berhasil") },
+        title = { Text(stringResource(R.string.presensi_berhasil)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(
@@ -133,11 +141,16 @@ fun HasilDialog(hasil: HasilScan, onSelesai: () -> Unit) {
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     StatusPresensiBadge(hasil.status)
-                    Text("Pukul ${hasil.waktu.toLocalTime().formatJam()}")
+                    Text(
+                        stringResource(
+                            R.string.presensi_pukul,
+                            hasil.waktu.toLocalTime().formatJam(),
+                        ),
+                    )
                 }
                 JadwalSesiInfo(hasil.jadwal)
             }
         },
-        confirmButton = { LinkButton("Selesai", onSelesai) },
+        confirmButton = { LinkButton(stringResource(R.string.umum_selesai), onSelesai) },
     )
 }

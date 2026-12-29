@@ -23,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -31,12 +32,16 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.zaknis.courthub.R
 import com.zaknis.courthub.data.model.Schedule
+import com.zaknis.courthub.util.LOCALE_INDONESIA
 import com.zaknis.courthub.util.formatBulan
 import com.zaknis.courthub.util.formatLengkap
+import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.YearMonth
+import java.time.format.TextStyle
 
-private val NAMA_HARI = listOf("Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min")
+private val NAMA_HARI =
+    DayOfWeek.entries.map { it.getDisplayName(TextStyle.SHORT, LOCALE_INDONESIA) }
 
 enum class Penanda { AKTIF, DIBATALKAN }
 
@@ -71,7 +76,7 @@ fun KalenderBulan(
                 IconButton(onClick = onSebelumnya) {
                     Icon(
                         painterResource(R.drawable.ic_chevron_left),
-                        contentDescription = "Bulan sebelumnya",
+                        contentDescription = stringResource(R.string.jadwal_bulan_sebelumnya),
                     )
                 }
                 Text(
@@ -84,7 +89,7 @@ fun KalenderBulan(
                 IconButton(onClick = onBerikutnya) {
                     Icon(
                         painterResource(R.drawable.ic_chevron_right),
-                        contentDescription = "Bulan berikutnya",
+                        contentDescription = stringResource(R.string.jadwal_bulan_berikutnya),
                     )
                 }
             }
@@ -132,10 +137,10 @@ private fun SelTanggal(
     val warna = MaterialTheme.colorScheme
     val keterangan = listOfNotNull(
         tanggal.formatLengkap(),
-        "hari ini".takeIf { isHariIni },
+        stringResource(R.string.jadwal_hari_ini).takeIf { isHariIni },
         when (penanda) {
-            Penanda.AKTIF -> "ada jadwal"
-            Penanda.DIBATALKAN -> "jadwal dibatalkan"
+            Penanda.AKTIF -> stringResource(R.string.jadwal_ada_jadwal)
+            Penanda.DIBATALKAN -> stringResource(R.string.jadwal_dibatalkan)
             null -> null
         },
     ).joinToString(", ")

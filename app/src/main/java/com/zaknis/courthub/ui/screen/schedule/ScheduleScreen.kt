@@ -1,8 +1,8 @@
 package com.zaknis.courthub.ui.screen.schedule
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -31,6 +31,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -51,7 +52,6 @@ import com.zaknis.courthub.ui.component.TambahFab
 import com.zaknis.courthub.util.Pemuatan
 import com.zaknis.courthub.util.formatRentang
 
-private const val MSG_KOSONG = "Belum ada jadwal latihan"
 
 // Ruang bawah supaya kartu terakhir tidak tertutup FAB.
 private val JARAK_ISI = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 96.dp)
@@ -77,9 +77,14 @@ fun ScheduleScreen(
 
     Scaffold(
         topBar = {
-            BackTopBar("Jadwal", onBack) { ModeToggle(state.mode, viewModel::pilihMode) }
+            BackTopBar(
+                stringResource(R.string.umum_jadwal),
+                onBack,
+            ) { ModeToggle(state.mode, viewModel::pilihMode) }
         },
-        floatingActionButton = { if (state.isPengurus) TambahFab("Tambah Jadwal", onTambah) },
+        floatingActionButton = {
+            if (state.isPengurus) TambahFab(stringResource(R.string.jadwal_tambah_jadwal), onTambah)
+        },
     ) { innerPadding ->
         Column(
             Modifier
@@ -116,7 +121,7 @@ private fun ModeToggle(selected: ScheduleMode, onSelect: (ScheduleMode) -> Unit)
                 onClick = { onSelect(mode) },
                 shape = SegmentedButtonDefaults.itemShape(mode.ordinal, ScheduleMode.entries.size),
                 icon = {},
-                label = { Text(mode.label, maxLines = 1) },
+                label = { Text(stringResource(mode.label), maxLines = 1) },
             )
         }
     }
@@ -127,13 +132,23 @@ private fun FilterBar(filter: ScheduleFilter, viewModel: ScheduleViewModel) {
     var showRentang by rememberSaveable { mutableStateOf(false) }
 
     Column(Modifier.padding(top = 12.dp)) {
-        SearchField(filter.q, viewModel::cari, "Cari lokasi atau materi")
+        SearchField(
+            filter.q,
+            viewModel::cari,
+            stringResource(R.string.jadwal_cari_lokasi_atau_materi),
+        )
         ChipRow {
-            SelectChip("Semua", filter.status == null) { viewModel.pilihStatus(null) }
-            SelectChip("Aktif", filter.status == ScheduleStatus.AKTIF) {
+            SelectChip(
+                stringResource(R.string.umum_semua),
+                filter.status == null,
+            ) { viewModel.pilihStatus(null) }
+            SelectChip(stringResource(R.string.umum_aktif), filter.status == ScheduleStatus.AKTIF) {
                 viewModel.pilihStatus(ScheduleStatus.AKTIF)
             }
-            SelectChip("Dibatalkan", filter.status == ScheduleStatus.DIBATALKAN) {
+            SelectChip(
+                stringResource(R.string.jadwal_dibatalkan_2),
+                filter.status == ScheduleStatus.DIBATALKAN,
+            ) {
                 viewModel.pilihStatus(ScheduleStatus.DIBATALKAN)
             }
         }
@@ -146,7 +161,7 @@ private fun FilterBar(filter: ScheduleFilter, viewModel: ScheduleViewModel) {
             FilterChip(
                 selected = rentang != null,
                 onClick = { showRentang = true },
-                label = { Text(rentang ?: "Rentang tanggal") },
+                label = { Text(rentang ?: stringResource(R.string.jadwal_rentang_tanggal)) },
                 leadingIcon = {
                     Icon(
                         painterResource(R.drawable.ic_event),
@@ -155,7 +170,10 @@ private fun FilterBar(filter: ScheduleFilter, viewModel: ScheduleViewModel) {
                     )
                 },
             )
-            if (filter.isAktif) LinkButton("Reset filter", onClick = viewModel::resetFilter)
+            if (filter.isAktif) LinkButton(
+                stringResource(R.string.umum_reset_filter),
+                onClick = viewModel::resetFilter,
+            )
         }
     }
 
@@ -207,13 +225,18 @@ private fun ScheduleList(
             }
             state.filter.isAktif -> item {
                 EmptyState(
-                    message = "Tidak ada yang cocok dengan pencarian atau filter",
+                    message = stringResource(R.string.umum_tidak_ada_yang_cocok_dengan),
                     modifier = Modifier.fillParentMaxSize(),
-                    actionLabel = "Reset filter",
+                    actionLabel = stringResource(R.string.umum_reset_filter),
                     onAction = viewModel::resetFilter,
                 )
             }
-            else -> item { EmptyState(MSG_KOSONG, Modifier.fillParentMaxSize()) }
+            else -> item {
+                EmptyState(
+                    stringResource(R.string.jadwal_belum_ada_jadwal_latihan),
+                    Modifier.fillParentMaxSize(),
+                )
+            }
         }
 
         if (state.pemuatan == Pemuatan.HALAMAN_BERIKUTNYA) {
@@ -262,7 +285,12 @@ private fun ScheduleCalendar(
             else -> {
                 item { TanggalHeader(state.tanggal, Modifier.padding(horizontal = 16.dp)) }
                 if (jadwalTanggal.isEmpty()) {
-                    item { EmptyState(MSG_KOSONG, Modifier.fillMaxWidth()) }
+                    item {
+                        EmptyState(
+                            stringResource(R.string.jadwal_belum_ada_jadwal_latihan),
+                            Modifier.fillMaxWidth(),
+                        )
+                    }
                 }
                 items(jadwalTanggal, key = { it.id }) {
                     ScheduleCard(it, Modifier.padding(horizontal = 16.dp)) { onDetail(it.id) }

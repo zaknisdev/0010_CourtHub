@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LinearProgressIndicator
@@ -31,11 +32,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
+import com.zaknis.courthub.R
 import com.zaknis.courthub.data.model.JadwalSesi
 import com.zaknis.courthub.data.model.OrangPresensi
 import com.zaknis.courthub.data.model.RingkasanPresensi
@@ -90,10 +94,10 @@ fun StatusPresensiBadge(status: StatusPresensi) {
 fun SesiBadge(isTerbuka: Boolean) {
     if (isTerbuka) {
         val (latar, teks) = warnaStatus(StatusPresensi.HADIR)
-        LabelBadge("Terbuka", latar, teks)
+        LabelBadge(stringResource(R.string.umum_terbuka), latar, teks)
     } else {
         LabelBadge(
-            "Ditutup",
+            stringResource(R.string.presensi_ditutup),
             MaterialTheme.colorScheme.surfaceVariant,
             MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -141,7 +145,7 @@ fun warnaPersentase(persentase: Double): Color {
 fun PersentaseBar(persentase: Double?, modifier: Modifier = Modifier) {
     if (persentase == null) {
         Text(
-            "Belum ada sesi presensi yang selesai",
+            stringResource(R.string.umum_belum_ada_sesi_presensi_yang),
             modifier,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -278,10 +282,13 @@ fun StatusSheet(
                         alasan = it.take(MAKS_ALASAN)
                         errorAlasan = null
                     },
-                    label = { Text("Alasan") },
+                    label = { Text(stringResource(R.string.umum_alasan)) },
                     isError = errorAlasan != null,
                     supportingText = errorAlasan?.let { { Text(it) } },
                     enabled = !isMengirim,
+                    keyboardOptions = KeyboardOptions(
+                        capitalization = KeyboardCapitalization.Sentences,
+                    ),
                     maxLines = 4,
                     modifier = Modifier.fillMaxWidth(),
                 )

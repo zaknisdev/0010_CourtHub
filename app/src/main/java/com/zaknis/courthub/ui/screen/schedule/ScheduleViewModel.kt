@@ -1,10 +1,12 @@
 package com.zaknis.courthub.ui.screen.schedule
 
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.zaknis.courthub.R
 import com.zaknis.courthub.data.local.Role
 import com.zaknis.courthub.data.model.Schedule
 import com.zaknis.courthub.data.repository.AuthRepository
@@ -13,6 +15,8 @@ import com.zaknis.courthub.di.appContainer
 import com.zaknis.courthub.util.Pemuatan
 import com.zaknis.courthub.util.Resource
 import com.zaknis.courthub.util.pesanAksi
+import java.time.LocalDate
+import java.time.YearMonth
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -20,12 +24,13 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.time.LocalDate
-import java.time.YearMonth
 
 private const val DEBOUNCE_CARI_MS = 400L
 
-enum class ScheduleMode(val label: String) { DAFTAR("Daftar"), KALENDER("Kalender") }
+enum class ScheduleMode(@StringRes val label: Int) {
+    DAFTAR(R.string.jadwal_daftar),
+    KALENDER(R.string.jadwal_kalender),
+}
 
 data class ScheduleFilter(
     val q: String = "",

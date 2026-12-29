@@ -27,11 +27,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.zaknis.courthub.R
 import com.zaknis.courthub.data.model.Schedule
 import com.zaknis.courthub.ui.component.AlasanDialog
 import com.zaknis.courthub.ui.component.BackTopBar
@@ -75,7 +77,10 @@ fun ScheduleDetailScreen(
 
     Scaffold(
         topBar = {
-            BackTopBar("Detail Jadwal", onBack = { if (!state.isProcessing) onBack() })
+            BackTopBar(
+                stringResource(R.string.jadwal_detail_jadwal),
+                onBack = { if (!state.isProcessing) onBack() },
+            )
         },
     ) { innerPadding ->
         Column(Modifier.fillMaxSize().padding(innerPadding)) {
@@ -99,10 +104,9 @@ fun ScheduleDetailScreen(
 
     when (dialog) {
         DialogDetail.BATALKAN -> AlasanDialog(
-            judul = "Batalkan jadwal?",
-            penjelasan = "Jadwal tetap terlihat dengan tanda Dibatalkan dan tidak bisa " +
-                "diaktifkan lagi.",
-            aksi = "Batalkan Jadwal",
+            judul = stringResource(R.string.jadwal_batalkan_jadwal_tanya),
+            penjelasan = stringResource(R.string.jadwal_tetap_terlihat_dengan_tanda),
+            aksi = stringResource(R.string.jadwal_batalkan_jadwal),
             onDismiss = { dialog = null },
             onAksi = { alasan ->
                 dialog = null
@@ -111,15 +115,17 @@ fun ScheduleDetailScreen(
         )
         DialogDetail.HAPUS -> AlertDialog(
             onDismissRequest = { dialog = null },
-            title = { Text("Hapus jadwal?") },
-            text = { Text("Jadwal ini dihapus permanen dan tidak bisa dikembalikan.") },
+            title = { Text(stringResource(R.string.jadwal_hapus_jadwal_tanya)) },
+            text = { Text(stringResource(R.string.jadwal_ini_dihapus_permanen_dan)) },
             confirmButton = {
-                LinkButton("Hapus", onClick = {
+                LinkButton(stringResource(R.string.umum_hapus), onClick = {
                     dialog = null
                     viewModel.hapus()
                 })
             },
-            dismissButton = { LinkButton("Kembali", onClick = { dialog = null }) },
+            dismissButton = {
+                LinkButton(stringResource(R.string.umum_batal), onClick = { dialog = null })
+            },
         )
         null -> Unit
     }
@@ -146,19 +152,48 @@ private fun ScheduleInfo(
             Text(jadwal.tanggal.formatLengkap(), style = MaterialTheme.typography.headlineSmall)
             ScheduleBadges(jadwal)
             Column {
-                InfoRow("Jam", formatJam(jadwal.jamMulai, jadwal.jamSelesai))
-                InfoRow("Lokasi", jadwal.lokasi)
-                InfoRow("Materi", jadwal.materi ?: "-")
-                InfoRow("Catatan", jadwal.catatan ?: "-")
-                InfoRow("Berulang", if (jadwal.berulang) "Setiap minggu" else "Tidak")
-                InfoRow("Status", if (jadwal.isDibatalkan) "Dibatalkan" else "Aktif")
+                InfoRow(
+                    stringResource(R.string.umum_jam),
+                    formatJam(jadwal.jamMulai, jadwal.jamSelesai),
+                )
+                InfoRow(stringResource(R.string.umum_lokasi), jadwal.lokasi)
+                InfoRow(stringResource(R.string.jadwal_materi), jadwal.materi ?: "-")
+                InfoRow(stringResource(R.string.umum_catatan), jadwal.catatan ?: "-")
+                InfoRow(
+                    stringResource(R.string.jadwal_berulang),
+                    stringResource(
+                        if (jadwal.berulang) {
+                            R.string.jadwal_setiap_minggu
+                        } else {
+                            R.string.jadwal_tidak
+                        },
+                    ),
+                )
+                InfoRow(
+                    stringResource(R.string.umum_status),
+                    stringResource(
+                        if (jadwal.isDibatalkan) {
+                            R.string.jadwal_dibatalkan_2
+                        } else {
+                            R.string.umum_aktif
+                        },
+                    ),
+                )
             }
             val ukuran = Modifier.fillMaxWidth().heightIn(min = 48.dp)
             if (state.bisaBukaSesi) {
-                Button(onBukaSesi, ukuran, !state.isProcessing) { Text("Buka Sesi Presensi") }
+                Button(
+                    onBukaSesi,
+                    ukuran,
+                    !state.isProcessing,
+                ) { Text(stringResource(R.string.umum_buka_sesi_presensi)) }
             }
             if (state.bisaLihatSesi) {
-                Button(onLihatSesi, ukuran, !state.isProcessing) { Text("Lihat Sesi Presensi") }
+                Button(
+                    onLihatSesi,
+                    ukuran,
+                    !state.isProcessing,
+                ) { Text(stringResource(R.string.jadwal_lihat_sesi_presensi)) }
             }
             if (state.isPengurus) Aksi(state, onUbah, onDialog)
         }
@@ -174,9 +209,9 @@ private fun Aksi(
     val enabled = !state.isProcessing
     val ukuran = Modifier.fillMaxWidth().heightIn(min = 48.dp)
     if (state.bisaDiubah) {
-        OutlinedButton(onUbah, ukuran, enabled) { Text("Ubah") }
+        OutlinedButton(onUbah, ukuran, enabled) { Text(stringResource(R.string.umum_ubah)) }
         OutlinedButton({ onDialog(DialogDetail.BATALKAN) }, ukuran, enabled) {
-            Text("Batalkan Jadwal")
+            Text(stringResource(R.string.jadwal_batalkan_jadwal))
         }
     }
     if (state.bisaDihapus) {
@@ -187,10 +222,10 @@ private fun Aksi(
             colors = ButtonDefaults.outlinedButtonColors(
                 contentColor = MaterialTheme.colorScheme.error
             ),
-        ) { Text("Hapus") }
+        ) { Text(stringResource(R.string.umum_hapus)) }
     } else {
         Text(
-            "Jadwal dengan presensi hanya bisa dibatalkan",
+            stringResource(R.string.jadwal_dengan_presensi_hanya_bisa),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

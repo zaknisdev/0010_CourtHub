@@ -9,11 +9,13 @@ import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.core.graphics.createBitmap
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.EncodeHintType
 import com.google.zxing.qrcode.QRCodeWriter
 import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
+import com.zaknis.courthub.R
 
 /** Gambar QR hitam putih. Beri latar putih dan jarak di sekelilingnya supaya mudah terbaca. */
 @Composable
@@ -21,7 +23,7 @@ fun QrImage(teks: String, modifier: Modifier = Modifier) {
     val bitmap = remember(teks) { buatQr(teks) }
     Image(
         bitmap = bitmap,
-        contentDescription = "QR presensi",
+        contentDescription = stringResource(R.string.presensi_qr_presensi),
         contentScale = ContentScale.Fit,
         // Tanpa penghalusan, supaya tepi kotak tetap tajam saat diperbesar.
         filterQuality = FilterQuality.None,

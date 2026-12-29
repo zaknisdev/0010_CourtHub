@@ -28,6 +28,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -78,7 +79,7 @@ fun ScheduleCard(jadwal: Schedule, modifier: Modifier = Modifier, onClick: () ->
                 if (jadwal.berulang) {
                     Icon(
                         painterResource(R.drawable.ic_repeat),
-                        contentDescription = "Berulang setiap minggu",
+                        contentDescription = stringResource(R.string.jadwal_berulang_setiap_minggu),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(18.dp),
                     )
@@ -108,14 +109,14 @@ fun ScheduleBadges(jadwal: Schedule, modifier: Modifier = Modifier) {
     FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         if (jadwal.isDibatalkan) {
             LabelBadge(
-                "Dibatalkan",
+                stringResource(R.string.jadwal_dibatalkan_2),
                 MaterialTheme.colorScheme.errorContainer,
                 MaterialTheme.colorScheme.onErrorContainer,
             )
         }
         if (jadwal.punyaSesiPresensi) {
             LabelBadge(
-                "Ada presensi",
+                stringResource(R.string.jadwal_ada_presensi),
                 MaterialTheme.colorScheme.primaryContainer,
                 MaterialTheme.colorScheme.onPrimaryContainer,
             )
@@ -146,28 +147,31 @@ fun RentangTanggalDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
             LinkButton(
-                "Terapkan",
+                stringResource(R.string.jadwal_terapkan),
                 enabled = awal != null && akhir != null,
                 onClick = {
                     if (awal != null && akhir != null) onPilih(awal.toUtcDate(), akhir.toUtcDate())
                 },
             )
         },
-        dismissButton = { LinkButton("Batal", onClick = onDismiss) },
+        dismissButton = { LinkButton(stringResource(R.string.umum_batal), onClick = onDismiss) },
     ) {
         // weight supaya kalender yang panjang tidak mendorong tombol keluar dari dialog.
         DateRangePicker(
             state = state,
             modifier = Modifier.weight(1f),
             title = {
-                Text("Rentang tanggal", Modifier.padding(start = 24.dp, top = 16.dp, end = 12.dp))
+                Text(
+                    stringResource(R.string.jadwal_rentang_tanggal),
+                    Modifier.padding(start = 24.dp, top = 16.dp, end = 12.dp),
+                )
             },
             // Judul bawaan terpotong di layar HP karena teks bahasa Indonesianya panjang.
             headline = {
                 Text(
                     when {
-                        awal == null -> "Pilih tanggal mulai"
-                        akhir == null -> "Pilih tanggal akhir"
+                        awal == null -> stringResource(R.string.jadwal_pilih_tanggal_mulai)
+                        akhir == null -> stringResource(R.string.jadwal_pilih_tanggal_akhir)
                         else -> formatRentang(awal.toUtcDate(), akhir.toUtcDate())
                     },
                     style = MaterialTheme.typography.titleMedium,
@@ -205,19 +209,19 @@ fun TanggalDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
             LinkButton(
-                "Pilih",
+                stringResource(R.string.jadwal_pilih),
                 enabled = dipilih != null,
                 onClick = { dipilih?.let(onPilih) },
             )
         },
-        dismissButton = { LinkButton("Batal", onClick = onDismiss) },
+        dismissButton = { LinkButton(stringResource(R.string.umum_batal), onClick = onDismiss) },
     ) {
         DatePicker(
             state = state,
             // Judul bawaan "Tanggal yang dipilih" terpotong selama belum ada tanggal terpilih.
             headline = {
                 Text(
-                    dipilih?.formatLengkap() ?: "Belum dipilih",
+                    dipilih?.formatLengkap() ?: stringResource(R.string.jadwal_belum_dipilih),
                     style = MaterialTheme.typography.titleLarge,
                     modifier = Modifier.padding(start = 24.dp, end = 12.dp, bottom = 12.dp),
                 )
@@ -239,8 +243,11 @@ fun JamDialog(
         title = { Text(judul, Modifier.padding(bottom = 16.dp)) },
         onDismissRequest = onDismiss,
         confirmButton = {
-            LinkButton("Pilih", onClick = { onPilih(LocalTime.of(state.hour, state.minute)) })
+            LinkButton(
+                stringResource(R.string.jadwal_pilih),
+                onClick = { onPilih(LocalTime.of(state.hour, state.minute)) },
+            )
         },
-        dismissButton = { LinkButton("Batal", onClick = onDismiss) },
+        dismissButton = { LinkButton(stringResource(R.string.umum_batal), onClick = onDismiss) },
     ) { TimePicker(state) }
 }
