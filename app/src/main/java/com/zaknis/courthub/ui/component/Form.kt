@@ -28,9 +28,11 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TextFieldColors
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -78,6 +80,18 @@ fun FormColumn(contentPadding: PaddingValues, content: @Composable ColumnScope.(
     }
 }
 
+/** Isian berlatar putih dengan garis tipis; garisnya baru menonjol saat aktif atau salah. */
+@Composable
+fun warnaIsian(): TextFieldColors {
+    val latar = MaterialTheme.colorScheme.surfaceContainerHigh
+    return OutlinedTextFieldDefaults.colors(
+        focusedContainerColor = latar,
+        unfocusedContainerColor = latar,
+        errorContainerColor = latar,
+        unfocusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f),
+    )
+}
+
 /** @param keterangan teks bantuan di bawah field, digantikan [error] kalau ada. */
 @Composable
 fun FormTextField(
@@ -107,6 +121,7 @@ fun FormTextField(
         visualTransformation = visualTransformation,
         enabled = enabled,
         singleLine = true,
+        colors = warnaIsian(),
         keyboardOptions = KeyboardOptions(
             capitalization = capitalization,
             keyboardType = keyboardType,
@@ -143,6 +158,7 @@ fun PickerField(
             supportingText = error?.let { { Text(it) } },
             enabled = enabled,
             singleLine = true,
+            colors = warnaIsian(),
             modifier = Modifier
                 .fillMaxWidth()
                 .focusProperties { canFocus = false }
@@ -204,6 +220,7 @@ fun PasswordField(
             keyboardType = KeyboardType.Password,
             imeAction = imeAction,
         ),
+        colors = warnaIsian(),
         onKeyboardAction = { default -> if (onSubmit != null) onSubmit() else default() },
         modifier = Modifier.fillMaxWidth(),
     )
@@ -221,7 +238,7 @@ fun LoadingButton(
         enabled = enabled && !isLoading,
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 48.dp),
+            .heightIn(min = 52.dp),
     ) {
         if (isLoading) {
             CircularProgressIndicator(
