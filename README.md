@@ -31,16 +31,19 @@ Catatan aturan:
 
 ## Screenshot
 
-Berkas disimpan di [`docs/screenshots/`](docs/screenshots/README.md).
+Semua gambar memakai data demo. Isi evaluasi AI berasal dari mode tiruan backend (`AI_MOCK=true`).
 
-| Layar | File | Layar | File |
-| --- | --- | --- | --- |
-| Login | `login.png` | Pertandingan | `pertandingan.png` |
-| Beranda Pengurus | `beranda-pengurus.png` | Statistik | `statistik.png` |
-| Beranda Anggota | `beranda-anggota.png` | Iuran | `iuran.png` |
-| Kelola Anggota | `anggota.png` | Evaluasi AI | `ai-evaluasi.png` |
-| Jadwal | `jadwal.png` | Notifikasi | `notifikasi.png` |
-| Presensi QR | `presensi-qr.png` | Laporan | `laporan.png` |
+| Login | Beranda Pengurus | Beranda Anggota | Kelola Anggota |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/login.png" width="200" alt="Login"> | <img src="docs/screenshots/beranda-pengurus.png" width="200" alt="Beranda Pengurus"> | <img src="docs/screenshots/beranda-anggota.png" width="200" alt="Beranda Anggota"> | <img src="docs/screenshots/anggota.png" width="200" alt="Kelola Anggota"> |
+
+| Jadwal | Presensi QR | Pertandingan | Statistik |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/jadwal.png" width="200" alt="Jadwal"> | <img src="docs/screenshots/presensi-qr.png" width="200" alt="Presensi QR"> | <img src="docs/screenshots/pertandingan.png" width="200" alt="Pertandingan"> | <img src="docs/screenshots/statistik.png" width="200" alt="Statistik"> |
+
+| Iuran | Evaluasi AI | Notifikasi | Laporan |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/iuran.png" width="200" alt="Iuran"> | <img src="docs/screenshots/ai-evaluasi.png" width="200" alt="Evaluasi AI"> | <img src="docs/screenshots/notifikasi.png" width="200" alt="Notifikasi"> | <img src="docs/screenshots/laporan.png" width="200" alt="Laporan"> |
 
 ## Tech Stack
 
