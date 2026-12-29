@@ -10,3 +10,6 @@ captures/
 local.properties
 *.jks
 *.keystore
+
+# Kunci tanda tangan rilis
+keystore.properties

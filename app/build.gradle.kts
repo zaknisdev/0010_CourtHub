@@ -1,8 +1,19 @@
+import java.util.Properties
+
 // AGP 9 sudah membawa dukungan Kotlin, jadi plugin kotlin-android tidak perlu dipasang.
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
 }
+
+/** Kunci tanda tangan rilis, tidak ikut ke Git. Contoh isinya di keystore.properties.example. */
+val keystoreFile = rootProject.file("keystore.properties")
+val keystore = Properties().apply {
+    if (keystoreFile.exists()) keystoreFile.inputStream().use { load(it) }
+}
+
+fun keystore(nama: String): String = keystore.getProperty(nama)?.takeIf { it.isNotBlank() }
+    ?: throw GradleException("$nama belum diisi di keystore.properties")
 
 android {
     namespace = "com.zaknis.courthub"
@@ -15,18 +26,39 @@ android {
         // sampai pengguna memberi izin runtime ACCESS_LOCAL_NETWORK.
         targetSdk = 36
         versionCode = 1
-        versionName = "1.0"
+        versionName = "1.0.0"
+    }
+
+    signingConfigs {
+        // Tanpa keystore.properties, APK rilis tetap jadi tetapi belum ditandatangani.
+        if (keystoreFile.exists()) {
+            create("release") {
+                storeFile = rootProject.file(keystore("storeFile"))
+                storePassword = keystore("storePassword")
+                keyAlias = keystore("keyAlias")
+                keyPassword = keystore("keyPassword")
+            }
+        }
     }
 
     buildTypes {
         release {
+            // R8 sengaja dimatikan: Gson dan Retrofit membaca nama field, anotasi, dan tipe generik
+            // lewat reflection. Tanpa aturan keep yang lengkap, data dari server bisa terbaca null
+            // atau aplikasi crash, dan itu baru ketahuan saat versi rilis dijalankan.
             isMinifyEnabled = false
+            signingConfig = signingConfigs.findByName("release")
         }
     }
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
+    }
+
+    bundle {
+        // Aplikasi selalu berbahasa Indonesia, jadi teksnya tidak boleh dipisah per bahasa.
+        language { enableSplit = false }
     }
 
     buildFeatures {
@@ -37,6 +69,7 @@ android {
 
 dependencies {
     implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.core.splashscreen)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
