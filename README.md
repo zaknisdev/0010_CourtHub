@@ -7,7 +7,9 @@ Aplikasi Android untuk manajemen UKM Basket: akun pengurus & anggota, jadwal, pr
 - Onboarding saat pertama kali membuka aplikasi
 - Login, pendaftaran anggota, dan ganti password (wajib kalau password diatur ulang Pengurus)
 - Sesi tersimpan: aplikasi langsung membuka Beranda, token diperbarui otomatis, dan kembali ke Login saat sesi berakhir
-- Beranda sesuai peran (Pengurus dan Anggota); menu Laporan masih "Segera hadir"
+- Beranda sesuai peran dengan ringkasan yang dimuat ulang setiap kali tampil (bisa juga ditarik ke bawah):
+  - Pengurus: anggota aktif dan pendaftar, rata-rata kehadiran bulan ini, rekor, tunggakan iuran, latihan berikutnya (langsung buka atau lihat sesi presensi), dan pertandingan berikutnya
+  - Anggota: latihan berikutnya (tombol Presensi Sekarang saat sesi terbuka), kehadiran 30 hari terakhir, statistik, pertandingan berikutnya, dan iuran yang belum lunas
 - Profil (Pengurus dan Anggota), dibuka dari avatar di Beranda:
   - ubah no HP dan tinggi badan; data lain diatur Pengurus
   - ganti atau hapus foto; foto dari galeri otomatis ditegakkan, dikecilkan (maks 1080 px), dan dikompres sebelum dikirim
@@ -52,6 +54,9 @@ Aplikasi Android untuk manajemen UKM Basket: akun pengurus & anggota, jadwal, pr
   - lonceng di Beranda dengan jumlah belum dibaca, dan riwayat dengan filter tipe, tandai dibaca, serta geser untuk hapus (bisa diurungkan)
   - notifikasi sistem untuk jadwal, pengingat, pertandingan, dan iuran; tiap tipe bisa dimatikan
   - pengingat otomatis 2 jam sebelum latihan
+- Laporan (khusus Pengurus):
+  - rekap presensi, rekap kas, dan statistik pemain untuk bulan ini, bulan lalu, 3 bulan terakhir, atau rentang sendiri (maksimal 366 hari), dengan pratinjau ringkasan
+  - ekspor ke file CSV di penyimpanan internal, lalu buka sebagai tabel tanpa internet, bagikan, atau hapus
 - Pengaturan alamat server dengan tes koneksi
 - Mode terang dan gelap
 
@@ -108,10 +113,22 @@ Aplikasi tidak memakai push (FCM). Notifikasi baru diambil dari backend oleh Wor
 
 Semua pekerjaan latar dibatalkan saat logout atau sesi berakhir. Di Android 13+ izin notifikasi diminta sekali saat pertama masuk Beranda; setelah itu bisa diubah lewat **Pengaturan Notifikasi** (menu titik tiga di Beranda). Build debug punya tombol **Sinkron Sekarang** di layar itu untuk pengujian.
 
+## File Laporan CSV
+
+**Lokasi:** `/data/data/com.zaknis.courthub/files/laporan/` (penyimpanan internal, tanpa permission). Bisa dilihat lewat Android Studio → **Device Explorer** pada build debug. File ikut terhapus kalau aplikasi di-uninstall atau datanya dibersihkan, jadi bagikan dulu file yang perlu disimpan.
+
+**Nama file:** `<jenis>_<dari>_sd_<sampai>_<waktu ekspor WIB>.csv`, contoh `rekap-presensi_2026-12-01_sd_2026-12-31_20261229-203400.csv`. Jenisnya `rekap-presensi`, `rekap-kas`, atau `statistik-pemain`.
+
+**Isi:** CSV sesuai RFC 4180 (pemisah koma, UTF-8 dengan BOM): header kolom, baris data, satu baris kosong, lalu `Ringkasan,<nama>,<nilai>`. Angka ditulis polos dengan titik desimal.
+
+**Membaca tanpa internet:** buka **Laporan → File Laporan**, lalu ketuk filenya. Isinya dibaca langsung dari perangkat. Internet hanya dibutuhkan untuk membuat laporan baru dan saat aplikasi pertama dibuka, karena sesi login diperiksa ke server.
+
+**Membuka di Excel:** kalau pengaturan regional Windows memakai titik koma sebagai pemisah (umum untuk Indonesia), klik dua kali akan menaruh semua isi di satu kolom. Pakai **Data → From Text/CSV** dan pilih pemisah koma. Google Sheets langsung membacanya dengan benar.
+
 ## Progres Mingguan
 
 | Minggu | Progres |
 | --- | --- |
 | Minggu 1 (15–21 Des) | Setup project, jaringan & token, login/register/ganti password, beranda per role, kelola anggota, profil |
 | Minggu 2 (22–28 Des) | Jadwal latihan: daftar, kalender, detail, dan form tambah/ubah; presensi: sesi QR, scan/kode, izin, koreksi, rekap; pertandingan: daftar & rekor, roster, skor per babak; statistik: input box score, rata-rata & grafik tren, leaderboard; iuran: tagihan, unggah & verifikasi bukti, catat tunai, rekap kas, pengingat. Minggu 2 selesai |
-| Minggu 3 (mulai 29 Des) | Analisis AI: evaluasi pemain, rekomendasi latihan, saran starting five, riwayat & kuota; notifikasi: sinkronisasi latar, pengingat latihan, riwayat, badge, dan pengaturan |
+| Minggu 3 (mulai 29 Des) | Analisis AI: evaluasi pemain, rekomendasi latihan, saran starting five, riwayat & kuota; notifikasi: sinkronisasi latar, pengingat latihan, riwayat, badge, dan pengaturan; dashboard Beranda Pengurus dan Anggota; laporan: ekspor CSV, tabel offline, bagikan, dan hapus |
