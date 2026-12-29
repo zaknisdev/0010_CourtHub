@@ -14,7 +14,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -45,7 +44,11 @@ import com.zaknis.courthub.data.model.KuotaAi
 import com.zaknis.courthub.data.model.TipeAnalisis
 import com.zaknis.courthub.ui.component.BackTopBar
 import com.zaknis.courthub.ui.component.ChipRow
+import com.zaknis.courthub.ui.component.IkonKotak
+import com.zaknis.courthub.ui.component.KartuPutih
+import com.zaknis.courthub.ui.component.KartuUtama
 import com.zaknis.courthub.ui.component.MuatSaatDekatBawah
+import com.zaknis.courthub.ui.component.Nada
 import com.zaknis.courthub.ui.component.SelectChip
 import com.zaknis.courthub.ui.component.isiDaftar
 import com.zaknis.courthub.ui.screen.match.judulMatch
@@ -154,8 +157,9 @@ fun AiHubScreen(
                     onCobaLagi = viewModel::cobaLagi,
                     onMuatBerikutnya = viewModel::muatBerikutnya,
                 ) {
-                    RiwayatRow(it, onClick = { onHasil(it.id) })
-                    HorizontalDivider()
+                    KartuPutih(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
+                        RiwayatRow(it, onClick = { onHasil(it.id) })
+                    }
                 }
             }
         }
@@ -200,33 +204,25 @@ fun AiHubScreen(
 
 @Composable
 private fun KuotaCard(kuota: KuotaAi) {
-    Card(
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer,
-            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-        ),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(
-                stringResource(R.string.ai_kuota_hari_ini_terpakai, kuota.terpakai, kuota.batas),
-                style = MaterialTheme.typography.titleMedium,
-            )
-            LinearProgressIndicator(
-                progress = { kuota.terpakai.toFloat() / kuota.batas.coerceAtLeast(1) },
-                trackColor = MaterialTheme.colorScheme.surfaceVariant,
-                drawStopIndicator = {},
-                modifier = Modifier.fillMaxWidth(),
-            )
-            Text(
-                stringResource(
-                    R.string.ai_sisa_kembali_penuh_pukul_wib,
-                    kuota.sisa,
-                    kuota.resetPada.toLocalTime().formatJam(),
-                ),
-                style = MaterialTheme.typography.bodyMedium,
-            )
-        }
+    KartuUtama {
+        Text(
+            stringResource(R.string.ai_kuota_hari_ini_terpakai, kuota.terpakai, kuota.batas),
+            style = MaterialTheme.typography.titleMedium,
+        )
+        LinearProgressIndicator(
+            progress = { kuota.terpakai.toFloat() / kuota.batas.coerceAtLeast(1) },
+            trackColor = MaterialTheme.colorScheme.surfaceVariant,
+            drawStopIndicator = {},
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Text(
+            stringResource(
+                R.string.ai_sisa_kembali_penuh_pukul_wib,
+                kuota.sisa,
+                kuota.resetPada.toLocalTime().formatJam(),
+            ),
+            style = MaterialTheme.typography.bodyMedium,
+        )
     }
 }
 
@@ -249,7 +245,7 @@ private fun TombolCepat(
             horizontalArrangement = Arrangement.spacedBy(16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(painterResource(icon), null, tint = MaterialTheme.colorScheme.primary)
+            IkonKotak(icon, Nada.UNGU)
             Column(Modifier.weight(1f)) {
                 Text(judul, style = MaterialTheme.typography.titleSmall)
                 Text(
