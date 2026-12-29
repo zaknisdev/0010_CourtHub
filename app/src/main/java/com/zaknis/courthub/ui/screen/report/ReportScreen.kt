@@ -67,9 +67,12 @@ import com.zaknis.courthub.ui.component.BackTopBar
 import com.zaknis.courthub.ui.component.ChipRow
 import com.zaknis.courthub.ui.component.EmptyState
 import com.zaknis.courthub.ui.component.ErrorState
+import com.zaknis.courthub.ui.component.IkonKotak
+import com.zaknis.courthub.ui.component.KartuPutih
 import com.zaknis.courthub.ui.component.LinkButton
 import com.zaknis.courthub.ui.component.LoadingButton
 import com.zaknis.courthub.ui.component.LoadingState
+import com.zaknis.courthub.ui.component.Nada
 import com.zaknis.courthub.ui.component.PilihanChip
 import com.zaknis.courthub.ui.component.SelectChip
 import com.zaknis.courthub.ui.component.Skeleton
@@ -117,6 +120,13 @@ fun ReportScreen(
         }
     }
 }
+
+private val JenisLaporan?.nada: Nada
+    get() = when (this) {
+        JenisLaporan.PRESENSI -> Nada.HIJAU
+        JenisLaporan.IURAN -> Nada.KUNING
+        JenisLaporan.STATISTIK, null -> Nada.ORANYE
+    }
 
 @get:DrawableRes
 private val JenisLaporan?.icon: Int
@@ -235,7 +245,7 @@ private fun KartuJenis(jenis: JenisLaporan, selected: Boolean, onClick: () -> Un
             horizontalArrangement = Arrangement.spacedBy(16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(painterResource(jenis.icon), contentDescription = null)
+            IkonKotak(jenis.icon, jenis.nada)
             Column(Modifier.weight(1f)) {
                 Text(jenis.label, style = MaterialTheme.typography.titleMedium)
                 Text(
@@ -306,15 +316,16 @@ private fun FileTab(state: ReportUiState, viewModel: ReportViewModel, onBuka: (S
         )
         else -> LazyColumn(penuh, contentPadding = PaddingValues(vertical = 8.dp)) {
             items(state.files, key = { it.nama }) { file ->
-                FileRow(
-                    file = file,
-                    onBuka = { onBuka(file.nama) },
-                    onBagikan = {
-                        if (!context.bagikanLaporan(file.file)) viewModel.onGagalBagikan()
-                    },
-                    onHapus = { namaDihapus = file.nama },
-                )
-                HorizontalDivider()
+                KartuPutih(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
+                    FileRow(
+                        file = file,
+                        onBuka = { onBuka(file.nama) },
+                        onBagikan = {
+                            if (!context.bagikanLaporan(file.file)) viewModel.onGagalBagikan()
+                        },
+                        onHapus = { namaDihapus = file.nama },
+                    )
+                }
             }
         }
     }
@@ -363,12 +374,7 @@ private fun FileRow(
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(
-            painterResource(file.keterangan?.jenis.icon),
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(28.dp),
-        )
+        IkonKotak(file.keterangan?.jenis.icon, file.keterangan?.jenis.nada)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(file.judul, style = MaterialTheme.typography.titleSmall)
             Text(
