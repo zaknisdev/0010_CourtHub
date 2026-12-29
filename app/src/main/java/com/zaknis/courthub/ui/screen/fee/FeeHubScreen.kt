@@ -20,7 +20,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -55,6 +54,8 @@ import com.zaknis.courthub.ui.component.BackTopBar
 import com.zaknis.courthub.ui.component.ChipRow
 import com.zaknis.courthub.ui.component.EmptyState
 import com.zaknis.courthub.ui.component.ErrorState
+import com.zaknis.courthub.ui.component.KartuPutih
+import com.zaknis.courthub.ui.component.KartuUtama
 import com.zaknis.courthub.ui.component.LinkButton
 import com.zaknis.courthub.ui.component.LoadingButton
 import com.zaknis.courthub.ui.component.LoadingState
@@ -66,6 +67,7 @@ import com.zaknis.courthub.ui.component.TambahFab
 import com.zaknis.courthub.ui.component.isiDaftar
 import com.zaknis.courthub.ui.component.warnaChip
 import com.zaknis.courthub.ui.screen.schedule.RentangTanggalDialog
+import com.zaknis.courthub.ui.theme.GreenBarLight
 import com.zaknis.courthub.util.Pemuatan
 import com.zaknis.courthub.util.formatRentang
 import com.zaknis.courthub.util.formatRupiah
@@ -336,7 +338,7 @@ private fun LazyListScope.isiRekap(
             )
         }
     }
-    items(rekap.perPeriode) { PeriodeRow(it) }
+    items(rekap.perPeriode) { KartuPutih { PeriodeRow(it) } }
 
     item { JudulBagian(stringResource(R.string.iuran_penunggak, rekap.penunggak.size)) }
     if (rekap.penunggak.isEmpty()) {
@@ -348,8 +350,7 @@ private fun LazyListScope.isiRekap(
         }
     }
     items(rekap.penunggak, key = { it.anggota.id }) {
-        PenunggakRow(it)
-        HorizontalDivider(Modifier.padding(top = 12.dp))
+        KartuPutih { PenunggakRow(it) }
     }
 }
 
@@ -362,46 +363,38 @@ private fun JudulBagian(teks: String) = Text(
 
 @Composable
 private fun TotalCard(rekap: RekapKas) {
-    Card(
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
-        ),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                PersentaseLingkaran(rekap.persentaseTerbayar, hijauProgres())
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        stringResource(R.string.iuran_terbayar),
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                    Text(
-                        formatRupiah(rekap.totalTerbayar),
-                        style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.Bold,
-                    )
-                }
-            }
-            Column {
-                BarisNominal(
-                    stringResource(R.string.iuran_total_tagihan),
-                    formatRupiah(rekap.totalTagihan),
+    KartuUtama {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            PersentaseLingkaran(rekap.persentaseTerbayar, GreenBarLight)
+            Column(Modifier.weight(1f)) {
+                Text(
+                    stringResource(R.string.iuran_terbayar),
+                    style = MaterialTheme.typography.bodyMedium,
                 )
-                BarisNominal(
-                    stringResource(R.string.iuran_tunggakan_lewat_jatuh_tempo),
-                    formatRupiah(rekap.totalTunggakan),
+                Text(
+                    formatRupiah(rekap.totalTerbayar),
+                    style = MaterialTheme.typography.headlineSmall,
                 )
             }
-            if (rekap.menungguVerifikasi > 0) {
-                WarnaBadge(
-                    stringResource(R.string.umum_menunggu_verifikasi, rekap.menungguVerifikasi),
-                    StatusBayar.MENUNGGU_VERIFIKASI,
-                )
-            }
+        }
+        Column {
+            BarisNominal(
+                stringResource(R.string.iuran_total_tagihan),
+                formatRupiah(rekap.totalTagihan),
+            )
+            BarisNominal(
+                stringResource(R.string.iuran_tunggakan_lewat_jatuh_tempo),
+                formatRupiah(rekap.totalTunggakan),
+            )
+        }
+        if (rekap.menungguVerifikasi > 0) {
+            WarnaBadge(
+                stringResource(R.string.umum_menunggu_verifikasi, rekap.menungguVerifikasi),
+                StatusBayar.MENUNGGU_VERIFIKASI,
+            )
         }
     }
 }
@@ -409,7 +402,7 @@ private fun TotalCard(rekap: RekapKas) {
 @Composable
 private fun PeriodeRow(item: Tagihan) {
     val ringkasan = item.ringkasan
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(item.periode, style = MaterialTheme.typography.titleSmall)
         ProgresBar(ringkasan.totalTerbayar, ringkasan.totalTagihan)
         Text(
@@ -424,7 +417,7 @@ private fun PeriodeRow(item: Tagihan) {
 @Composable
 private fun PenunggakRow(item: Penunggak) {
     Row(
-        Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
+        Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}.padding(16.dp, 12.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
