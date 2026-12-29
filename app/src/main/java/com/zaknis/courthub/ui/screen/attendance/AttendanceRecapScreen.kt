@@ -18,7 +18,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -45,6 +44,7 @@ import com.zaknis.courthub.ui.component.BackTopBar
 import com.zaknis.courthub.ui.component.ChipRow
 import com.zaknis.courthub.ui.component.EmptyState
 import com.zaknis.courthub.ui.component.ErrorState
+import com.zaknis.courthub.ui.component.KartuPutih
 import com.zaknis.courthub.ui.component.LinkButton
 import com.zaknis.courthub.ui.component.LoadingState
 import com.zaknis.courthub.ui.component.MuatSaatDekatBawah
@@ -191,13 +191,14 @@ private fun DaftarRekap(state: AttendanceRecapUiState, onCobaLagi: () -> Unit) {
                 )
             }
             else -> items(rekap, key = { it.orang.userId }) { item ->
-                OrangRow(item.orang, bawah = {
-                    PersentaseBar(item.kehadiran.persentase)
-                    if (item.kehadiran.persentase != null) {
-                        RingkasanChips(item.kehadiran.ringkasan, singkat = true)
-                    }
-                })
-                HorizontalDivider()
+                KartuPutih(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
+                    OrangRow(item.orang, bawah = {
+                        PersentaseBar(item.kehadiran.persentase)
+                        if (item.kehadiran.persentase != null) {
+                            RingkasanChips(item.kehadiran.ringkasan, singkat = true)
+                        }
+                    })
+                }
             }
         }
     }

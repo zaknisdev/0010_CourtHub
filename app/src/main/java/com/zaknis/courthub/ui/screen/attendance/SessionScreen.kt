@@ -304,7 +304,7 @@ private fun KartuQr(kode: String, qrText: String, onPesan: (String) -> Unit) {
 
     Card(
         colors = CardDefaults.cardColors(containerColor = Color.White, contentColor = Neutral950),
-        border = CardDefaults.outlinedCardBorder(),
+        shape = MaterialTheme.shapes.large,
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(
