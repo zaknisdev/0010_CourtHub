@@ -101,14 +101,25 @@ fun KartuUtama(
     }
 }
 
+/** Kartu biasa. Jarak dalamnya diatur [isi]. */
+@Composable
+fun KartuPutih(modifier: Modifier = Modifier, isi: @Composable ColumnScope.() -> Unit) = Card(
+    colors = CardDefaults.cardColors(
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+    ),
+    modifier = modifier.fillMaxWidth(),
+    content = isi,
+)
+
 /** Area ring, garis lemparan bebas, dan garis tiga angka di sisi kanan. */
 fun Modifier.garisLapangan(): Modifier = drawBehind {
     val garis = Stroke(1.5.dp.toPx())
-    val warna = Orange.copy(alpha = 0.4f)
+    val warna = Orange.copy(alpha = 0.28f)
     val tengah = size.height / 2
     val panjang = 88.dp.toPx()
     val lebar = 72.dp.toPx()
-    fun lingkaran(x: Float, radius: Float) = drawCircle(warna, radius, Offset(x, tengah), style = garis)
+    fun lingkaran(x: Float, radius: Float) =
+        drawCircle(warna, radius, Offset(x, tengah), style = garis)
 
     drawRect(
         warna,
