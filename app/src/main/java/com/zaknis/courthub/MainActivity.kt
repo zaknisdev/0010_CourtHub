@@ -10,7 +10,10 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.core.splashscreen.SplashScreen
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
 import com.zaknis.courthub.navigation.AppNavHost
 import com.zaknis.courthub.ui.component.LocalBuktiImageLoader
 import com.zaknis.courthub.ui.component.LocalSumberFoto
@@ -18,6 +21,8 @@ import com.zaknis.courthub.ui.component.SumberFoto
 import com.zaknis.courthub.ui.theme.CourtHubTheme
 import com.zaknis.courthub.util.LOCALE_INDONESIA
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
 
@@ -35,6 +40,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        tahanSplashSampaiSesiTerbaca(installSplashScreen())
         super.onCreate(savedInstanceState)
         // Saat layar diputar atau dibuka lagi dari Recents, intent lamanya ikut terkirim.
         val dariRecents = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
@@ -55,6 +61,15 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    /**
+     * Layar yang butuh login belum menggambar apa pun sebelum sesi terbaca dari disk. Terlihat kalau
+     * aplikasi dibuka lagi langsung di layar itu, setelah sistem mematikannya di latar.
+     */
+    private fun tahanSplashSampaiSesiTerbaca(splash: SplashScreen) {
+        val pembacaan = lifecycleScope.launch { container.authRepository.currentUser.first() }
+        splash.setKeepOnScreenCondition { pembacaan.isActive }
     }
 
     override fun onNewIntent(intent: Intent) {

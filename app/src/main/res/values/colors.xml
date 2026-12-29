@@ -2,5 +2,8 @@
 <resources>
     <color name="ic_launcher_background">#1C1917</color>
     <!-- Sama dengan Orange di Color.kt -->
-    <color name="notifikasi">#E8590C</color>
+    <color name="oranye">#E8590C</color>
+    <!-- Sama dengan background tema terang (Neutral50); versi gelapnya di values-night -->
+    <color name="latar_splash">#FAFAF9</color>
+    <bool name="latar_splash_terang">true</bool>
 </resources>

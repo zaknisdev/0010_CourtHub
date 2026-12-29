@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Untuk ikon bertema (Android 13+): sistem hanya memakai bentuknya, jadi garisnya berongga. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:pathData="M54,28a26,26 0,1 0,0.01 0zM28,54H80M54,28V80M35.6,35.6Q49,54 35.6,72.4M72.4,35.6Q59,54 72.4,72.4"
+        android:strokeWidth="4"
+        android:strokeColor="#FFFFFFFF" />
+</vector>

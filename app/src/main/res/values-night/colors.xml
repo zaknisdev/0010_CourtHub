@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Sama dengan background tema gelap (Neutral950) -->
+    <color name="latar_splash">#141210</color>
+    <bool name="latar_splash_terang">false</bool>
+</resources>

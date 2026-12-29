@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import androidx.annotation.StringRes
 import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -31,26 +32,49 @@ class SystemNotifier(private val context: Context) {
 
     /** Aman dipanggil berulang; pilihan pengguna pada channel yang sudah ada tidak berubah. */
     fun buatChannel() {
-        fun channel(id: String, nama: String, keterangan: String, penting: Boolean = false) =
-            NotificationChannelCompat.Builder(
-                id,
-                if (penting) {
-                    NotificationManagerCompat.IMPORTANCE_HIGH
-                } else {
-                    NotificationManagerCompat.IMPORTANCE_DEFAULT
-                },
-            ).setName(nama).setDescription(keterangan).build()
+        fun channel(
+            id: String,
+            @StringRes nama: Int,
+            @StringRes keterangan: Int,
+            penting: Boolean = false,
+        ) = NotificationChannelCompat.Builder(
+            id,
+            if (penting) {
+                NotificationManagerCompat.IMPORTANCE_HIGH
+            } else {
+                NotificationManagerCompat.IMPORTANCE_DEFAULT
+            },
+        )
+            .setName(context.getString(nama))
+            .setDescription(context.getString(keterangan))
+            .build()
 
         manager.createNotificationChannelsCompat(
             listOf(
-                channel(TipeNotifikasi.JADWAL.channel, "Jadwal", "Jadwal latihan baru atau berubah"),
-                channel(TipeNotifikasi.PENGINGAT.channel, "Pengingat", "Presensi dan analisis AI"),
-                channel(TipeNotifikasi.PERTANDINGAN.channel, "Pertandingan", "Info pertandingan"),
-                channel(TipeNotifikasi.IURAN.channel, "Iuran", "Tagihan dan pembayaran iuran"),
+                channel(
+                    TipeNotifikasi.JADWAL.channel,
+                    R.string.channel_jadwal,
+                    R.string.channel_jadwal_isi,
+                ),
+                channel(
+                    TipeNotifikasi.PENGINGAT.channel,
+                    R.string.channel_pengingat,
+                    R.string.channel_pengingat_isi,
+                ),
+                channel(
+                    TipeNotifikasi.PERTANDINGAN.channel,
+                    R.string.channel_pertandingan,
+                    R.string.channel_pertandingan_isi,
+                ),
+                channel(
+                    TipeNotifikasi.IURAN.channel,
+                    R.string.channel_iuran,
+                    R.string.channel_iuran_isi,
+                ),
                 channel(
                     CHANNEL_PENGINGAT_LATIHAN,
-                    "Pengingat Latihan",
-                    "Muncul 2 jam sebelum latihan",
+                    R.string.channel_latihan,
+                    R.string.channel_latihan_isi,
                     penting = true,
                 ),
             )
@@ -74,8 +98,8 @@ class SystemNotifier(private val context: Context) {
             tag = TAG_RINGKASAN,
             id = 0,
             channel = TipeNotifikasi.PENGINGAT.channel,
-            judul = "Notifikasi baru",
-            isi = "Ketuk untuk melihat semua notifikasi",
+            judul = context.getString(R.string.notifikasi_baru),
+            isi = context.getString(R.string.notifikasi_baru_isi),
         ) {
             setGroup(GRUP_SERVER)
             setGroupSummary(true)
@@ -90,8 +114,8 @@ class SystemNotifier(private val context: Context) {
         tag = TAG_CONTOH,
         id = 0,
         channel = TipeNotifikasi.PENGINGAT.channel,
-        judul = "Tes notifikasi",
-        isi = "Notifikasi CourtHub AI berfungsi di perangkat ini.",
+        judul = context.getString(R.string.notifikasi_tes_judul),
+        isi = context.getString(R.string.notifikasi_tes_isi),
     )
 
     /** Menutup notifikasi server yang sudah dibaca atau dihapus di aplikasi. */
@@ -115,8 +139,8 @@ class SystemNotifier(private val context: Context) {
     ) {
         if (!isDiizinkan) return
         val notification = NotificationCompat.Builder(context, channel)
-            .setSmallIcon(R.drawable.ic_basketball)
-            .setColor(context.getColor(R.color.notifikasi))
+            .setSmallIcon(R.drawable.ic_notifikasi)
+            .setColor(context.getColor(R.color.oranye))
             .setContentTitle(judul)
             .setContentText(isi)
             .setStyle(NotificationCompat.BigTextStyle().bigText(isi))
