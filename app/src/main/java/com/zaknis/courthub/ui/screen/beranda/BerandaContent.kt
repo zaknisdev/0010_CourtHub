@@ -1,24 +1,22 @@
 package com.zaknis.courthub.ui.screen.beranda
 
 import androidx.annotation.DrawableRes
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.GridItemSpan
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -39,28 +37,43 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role as PeranTombol
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zaknis.courthub.R
 import com.zaknis.courthub.ui.component.AvatarImage
+import com.zaknis.courthub.ui.component.IkonKotak
 import com.zaknis.courthub.ui.component.LinkButton
+import com.zaknis.courthub.ui.component.Nada
 import com.zaknis.courthub.ui.component.RoleBadge
 import com.zaknis.courthub.ui.component.ServerSettingsDialog
 import com.zaknis.courthub.util.Pemuatan
 
-class MenuBeranda(val judul: String, @DrawableRes val icon: Int, val onClick: () -> Unit)
+class MenuBeranda(
+    val judul: String,
+    @DrawableRes val icon: Int,
+    val nada: Nada,
+    val onClick: () -> Unit,
+)
+
+/** Lebar minimal satu kolom menu, cukup untuk "Pertandingan" dalam satu baris. */
+private const val LEBAR_MENU = 78
 
 /**
- * Kerangka beranda yang sama untuk kedua peran: top bar, menu akun, ringkasan, dan grid menu.
+ * Kerangka beranda yang sama untuk kedua peran: top bar, kartu utama, menu, dan ringkasan.
  *
- * @param ringkasan kartu-kartu dari [dashboard]. Menu di bawahnya tetap tampil walaupun gagal dimuat.
+ * @param utama latihan berikutnya, di atas menu.
+ * @param ringkasan kartu lain dari [dashboard]. Menu tetap tampil walaupun keduanya gagal dimuat.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -75,6 +88,7 @@ fun BerandaContent(
     onProfil: () -> Unit,
     onGantiPassword: () -> Unit,
     onLoggedOut: () -> Unit,
+    utama: @Composable () -> Unit,
     ringkasan: @Composable () -> Unit,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -116,25 +130,17 @@ fun BerandaContent(
                 onRefresh = { onMuat(Pemuatan.SEGARKAN) },
                 modifier = Modifier.fillMaxSize(),
             ) {
-                LazyVerticalGrid(
-                    columns = GridCells.Adaptive(minSize = 150.dp),
-                    contentPadding = PaddingValues(16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState())
+                        .padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 24.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
-                    modifier = Modifier.fillMaxSize(),
                 ) {
-                    item(span = { GridItemSpan(maxLineSpan) }) {
-                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                            dashboard.error?.let { GagalMemuat(it) { onMuat(Pemuatan.SEGARKAN) } }
-                            ringkasan()
-                            Text(
-                                stringResource(R.string.beranda_menu),
-                                style = MaterialTheme.typography.titleMedium,
-                                modifier = Modifier.padding(top = 8.dp).semantics { heading() },
-                            )
-                        }
-                    }
-                    items(menu) { KartuMenu(it, enabled = !state.isLoggingOut) }
+                    dashboard.error?.let { GagalMemuat(it) { onMuat(Pemuatan.SEGARKAN) } }
+                    utama()
+                    GridMenu(menu, enabled = !state.isLoggingOut)
+                    ringkasan()
                 }
             }
         }
@@ -238,26 +244,48 @@ private fun MenuAkun(
 }
 
 @Composable
-private fun KartuMenu(menu: MenuBeranda, enabled: Boolean) {
-    Card(
-        onClick = menu.onClick,
-        enabled = enabled,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
-        ),
-    ) {
-        Column(
-            modifier = Modifier.fillMaxWidth().heightIn(min = 112.dp).padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-            horizontalAlignment = Alignment.Start,
-        ) {
-            Icon(
-                painterResource(menu.icon),
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(32.dp),
-            )
-            Text(menu.judul, style = MaterialTheme.typography.titleMedium)
+private fun GridMenu(menu: List<MenuBeranda>, enabled: Boolean) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(
+            stringResource(R.string.beranda_menu),
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.padding(top = 8.dp).semantics { heading() },
+        )
+        BoxWithConstraints {
+            // Teks yang diperbesar butuh kolom lebih lebar.
+            val muat = (maxWidth / (LEBAR_MENU * LocalDensity.current.fontScale).dp).toInt()
+            val kolom = when {
+                muat >= menu.size -> menu.size
+                muat >= 4 -> 4
+                else -> muat.coerceAtLeast(2)
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                menu.chunked(kolom).forEach { baris ->
+                    Row {
+                        baris.forEach { TombolMenu(it, enabled, Modifier.weight(1f)) }
+                        repeat(kolom - baris.size) { Spacer(Modifier.weight(1f)) }
+                    }
+                }
+            }
         }
+    }
+}
+
+@Composable
+private fun TombolMenu(menu: MenuBeranda, enabled: Boolean, modifier: Modifier) {
+    Column(
+        modifier = modifier
+            .clip(MaterialTheme.shapes.medium)
+            .clickable(enabled = enabled, role = PeranTombol.Button, onClick = menu.onClick)
+            .padding(vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        IkonKotak(menu.icon, menu.nada, ukuran = 56.dp)
+        Text(
+            menu.judul,
+            style = MaterialTheme.typography.labelMedium,
+            textAlign = TextAlign.Center,
+        )
     }
 }

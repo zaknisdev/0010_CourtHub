@@ -28,6 +28,7 @@ import com.zaknis.courthub.data.model.StatistikSaya
 import com.zaknis.courthub.data.model.StatusBayar
 import com.zaknis.courthub.data.model.selain
 import com.zaknis.courthub.ui.component.LabelBadge
+import com.zaknis.courthub.ui.component.Nada
 import com.zaknis.courthub.ui.component.PersentaseLingkaran
 import com.zaknis.courthub.ui.screen.attendance.StatusPresensiBadge
 import com.zaknis.courthub.ui.screen.attendance.warnaPersentase
@@ -68,36 +69,52 @@ fun BerandaAnggotaScreen(
         viewModel = viewModel,
         role = Role.ANGGOTA,
         menu = listOf(
-            MenuBeranda(stringResource(R.string.umum_profil), R.drawable.ic_person, onProfil),
-            MenuBeranda(stringResource(R.string.umum_jadwal), R.drawable.ic_event, onJadwal),
+            MenuBeranda(
+                stringResource(R.string.umum_profil),
+                R.drawable.ic_person,
+                Nada.UNGU,
+                onProfil,
+            ),
+            MenuBeranda(
+                stringResource(R.string.umum_jadwal),
+                R.drawable.ic_event,
+                Nada.BIRU,
+                onJadwal,
+            ),
             MenuBeranda(
                 stringResource(R.string.umum_presensi),
                 R.drawable.ic_check_circle,
+                Nada.HIJAU,
                 onPresensi,
             ),
             MenuBeranda(
                 stringResource(R.string.umum_pertandingan),
                 R.drawable.ic_basketball,
+                Nada.ORANYE,
                 onPertandingan,
             ),
             MenuBeranda(
                 stringResource(R.string.umum_statistik_saya),
                 R.drawable.ic_bar_chart,
+                Nada.ORANYE,
                 onStatistik,
             ),
             MenuBeranda(
                 stringResource(R.string.umum_leaderboard_tim),
                 R.drawable.ic_leaderboard,
+                Nada.KUNING,
                 onLeaderboard,
             ),
             MenuBeranda(
                 stringResource(R.string.umum_iuran_saya),
                 R.drawable.ic_credit_card,
+                Nada.KUNING,
                 onIuran,
             ),
             MenuBeranda(
                 stringResource(R.string.umum_evaluasi_ai),
                 R.drawable.ic_sparkle,
+                Nada.UNGU,
             ) { state.userId?.let(onEvaluasiAi) },
         ),
         dashboard = dashboard,
@@ -107,39 +124,54 @@ fun BerandaAnggotaScreen(
         onProfil = onProfil,
         onGantiPassword = onGantiPassword,
         onLoggedOut = onLoggedOut,
-    ) {
-        val latihan = dashboard.data?.latihan
-        val sesi = dashboard.data?.sesiTerbuka
-        sesi.selain(latihan)?.let {
-            KartuDashboard(
-                stringResource(R.string.beranda_sesi_presensi_terbuka),
-                onPresensi,
-                isMenonjol = true,
-            ) {
-                LatihanInfo(it.latihan) { PresensiSaya(it, onPresensi) }
+        utama = {
+            val latihan = dashboard.data?.latihan
+            val sesi = dashboard.data?.sesiTerbuka
+            sesi.selain(latihan)?.let {
+                KartuDashboard(
+                    stringResource(R.string.beranda_sesi_presensi_terbuka),
+                    R.drawable.ic_qr_code,
+                    Nada.ORANYE,
+                    onPresensi,
+                    isMenonjol = true,
+                ) {
+                    LatihanInfo(it.latihan) { PresensiSaya(it, onPresensi) }
+                }
             }
-        }
-        KartuDashboard(
-            stringResource(R.string.beranda_latihan_berikutnya),
-            onClick = { if (latihan == null) onJadwal() else onDetailJadwal(latihan.id) },
-        ) {
-            IsiKartu(dashboard, tinggi = 72.dp) { data ->
-                LatihanInfo(data.latihan) {
-                    if (sesi != null && sesi.latihan.id == data.latihan?.id) {
-                        PresensiSaya(sesi, onPresensi)
+            KartuLatihanUtama(
+                onClick = { if (latihan == null) onJadwal() else onDetailJadwal(latihan.id) },
+            ) {
+                IsiKartu(dashboard, tinggi = 72.dp) { data ->
+                    LatihanInfo(data.latihan, isUtama = true) {
+                        if (sesi != null && sesi.latihan.id == data.latihan?.id) {
+                            PresensiSaya(sesi, onPresensi)
+                        }
                     }
                 }
             }
-        }
-        KartuDashboard(stringResource(R.string.umum_kehadiran_saya), onPresensi) {
+        },
+    ) {
+        KartuDashboard(
+            stringResource(R.string.umum_kehadiran_saya),
+            R.drawable.ic_check_circle,
+            Nada.HIJAU,
+            onPresensi,
+        ) {
             IsiKartu(dashboard, tinggi = 88.dp) { Kehadiran(it.kehadiran) }
         }
-        KartuDashboard(stringResource(R.string.beranda_statistik_saya), onStatistik) {
+        KartuDashboard(
+            stringResource(R.string.beranda_statistik_saya),
+            R.drawable.ic_bar_chart,
+            Nada.ORANYE,
+            onStatistik,
+        ) {
             IsiKartu(dashboard, tinggi = 48.dp) { Statistik(it.statistik) }
         }
         val pertandingan = dashboard.data?.pertandingan
         KartuDashboard(
             stringResource(R.string.beranda_pertandingan_berikutnya),
+            R.drawable.ic_basketball,
+            Nada.ORANYE,
             onClick = {
                 if (pertandingan == null) {
                     onPertandingan()
@@ -158,7 +190,12 @@ fun BerandaAnggotaScreen(
                 }
             }
         }
-        KartuDashboard(stringResource(R.string.beranda_iuran_saya), onIuran) {
+        KartuDashboard(
+            stringResource(R.string.beranda_iuran_saya),
+            R.drawable.ic_credit_card,
+            Nada.KUNING,
+            onIuran,
+        ) {
             IsiKartu(dashboard, tinggi = 72.dp) { Iuran(it.iuran) }
         }
     }

@@ -27,6 +27,7 @@ import com.zaknis.courthub.data.model.StatusBayar
 import com.zaknis.courthub.data.model.selain
 import com.zaknis.courthub.ui.component.LabelBadge
 import com.zaknis.courthub.ui.component.LoadingButton
+import com.zaknis.courthub.ui.component.Nada
 import com.zaknis.courthub.ui.screen.fee.WarnaBadge
 import com.zaknis.courthub.util.Pemuatan
 import com.zaknis.courthub.util.formatPersen
@@ -78,32 +79,52 @@ fun BerandaPengurusScreen(
         viewModel = viewModel,
         role = Role.PENGURUS,
         menu = listOf(
-            MenuBeranda(stringResource(R.string.umum_anggota), R.drawable.ic_group, onAnggota),
-            MenuBeranda(stringResource(R.string.umum_jadwal), R.drawable.ic_event, onJadwal),
+            MenuBeranda(
+                stringResource(R.string.umum_anggota),
+                R.drawable.ic_group,
+                Nada.UNGU,
+                onAnggota,
+            ),
+            MenuBeranda(
+                stringResource(R.string.umum_jadwal),
+                R.drawable.ic_event,
+                Nada.BIRU,
+                onJadwal,
+            ),
             MenuBeranda(
                 stringResource(R.string.umum_presensi),
                 R.drawable.ic_check_circle,
+                Nada.HIJAU,
                 onPresensi,
             ),
             MenuBeranda(
                 stringResource(R.string.umum_pertandingan),
                 R.drawable.ic_basketball,
+                Nada.ORANYE,
                 onPertandingan,
             ),
             MenuBeranda(
                 stringResource(R.string.umum_statistik),
                 R.drawable.ic_bar_chart,
+                Nada.ORANYE,
                 onStatistik,
             ),
-            MenuBeranda(stringResource(R.string.umum_iuran), R.drawable.ic_credit_card, onIuran),
+            MenuBeranda(
+                stringResource(R.string.umum_iuran),
+                R.drawable.ic_credit_card,
+                Nada.KUNING,
+                onIuran,
+            ),
             MenuBeranda(
                 stringResource(R.string.umum_analisis_ai),
                 R.drawable.ic_sparkle,
+                Nada.UNGU,
                 onAnalisisAi,
             ),
             MenuBeranda(
                 stringResource(R.string.umum_laporan),
                 R.drawable.ic_description,
+                Nada.HIJAU,
                 onLaporan,
             ),
         ),
@@ -114,19 +135,23 @@ fun BerandaPengurusScreen(
         onProfil = onProfil,
         onGantiPassword = onGantiPassword,
         onLoggedOut = onLoggedOut,
+        utama = {
+            KartuLatihan(
+                state = dashboard,
+                isMembukaSesi = bukaSesi.isMembuka,
+                onJadwal = onJadwal,
+                onDetailJadwal = onDetailJadwal,
+                onBukaSesi = dashboardViewModel::bukaSesi,
+                onSesi = onSesi,
+            )
+        },
     ) {
         BarisAngka(dashboard, onAnggota, onPendaftar, onPresensi, onPertandingan, onIuran)
-        KartuLatihan(
-            state = dashboard,
-            isMembukaSesi = bukaSesi.isMembuka,
-            onJadwal = onJadwal,
-            onDetailJadwal = onDetailJadwal,
-            onBukaSesi = dashboardViewModel::bukaSesi,
-            onSesi = onSesi,
-        )
         val pertandingan = dashboard.data?.pertandingan
         KartuDashboard(
             stringResource(R.string.beranda_pertandingan_berikutnya),
+            R.drawable.ic_basketball,
+            Nada.ORANYE,
             onClick = {
                 if (pertandingan == null) {
                     onPertandingan()
@@ -169,7 +194,14 @@ private fun BarisAngka(
 
     Baris(
         kiri = { modifier ->
-            KartuDashboard(stringResource(R.string.beranda_anggota_aktif), onAnggota, modifier) {
+            KartuDashboard(
+                stringResource(R.string.beranda_anggota_aktif),
+                R.drawable.ic_group,
+                Nada.UNGU,
+                onAnggota,
+                modifier,
+                isSempit = true,
+            ) {
                 IsiKartu(state, tinggi = 28.dp) {
                     Column {
                         AngkaBesar("${it.anggotaAktif}")
@@ -193,8 +225,11 @@ private fun BarisAngka(
         kanan = { modifier ->
             KartuDashboard(
                 stringResource(R.string.beranda_rata_rata_kehadiran),
+                R.drawable.ic_check_circle,
+                Nada.HIJAU,
                 onPresensi,
                 modifier,
+                isSempit = true,
             ) {
                 IsiKartu(state, tinggi = 28.dp) {
                     Column {
@@ -207,7 +242,14 @@ private fun BarisAngka(
     )
     Baris(
         kiri = { modifier ->
-            KartuDashboard(stringResource(R.string.beranda_rekor), onPertandingan, modifier) {
+            KartuDashboard(
+                stringResource(R.string.beranda_rekor),
+                R.drawable.ic_leaderboard,
+                Nada.ORANYE,
+                onPertandingan,
+                modifier,
+                isSempit = true,
+            ) {
                 IsiKartu(state, tinggi = 28.dp) {
                     Column {
                         AngkaBesar("${it.menang}–${it.kalah}")
@@ -217,7 +259,14 @@ private fun BarisAngka(
             }
         },
         kanan = { modifier ->
-            KartuDashboard(stringResource(R.string.beranda_tunggakan_iuran), onIuran, modifier) {
+            KartuDashboard(
+                stringResource(R.string.beranda_tunggakan_iuran),
+                R.drawable.ic_credit_card,
+                Nada.KUNING,
+                onIuran,
+                modifier,
+                isSempit = true,
+            ) {
                 IsiKartu(state, tinggi = 28.dp) {
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         AngkaBesar(formatRupiah(it.totalTunggakan))
@@ -252,6 +301,8 @@ private fun KartuLatihan(
     sesi.selain(latihan)?.let {
         KartuDashboard(
             stringResource(R.string.beranda_sesi_presensi_terbuka),
+            R.drawable.ic_qr_code,
+            Nada.ORANYE,
             onClick = { onSesi(it.id) },
             isMenonjol = true,
         ) {
@@ -263,12 +314,11 @@ private fun KartuLatihan(
             }
         }
     }
-    KartuDashboard(
-        stringResource(R.string.beranda_latihan_berikutnya),
+    KartuLatihanUtama(
         onClick = { if (latihan == null) onJadwal() else onDetailJadwal(latihan.id) },
     ) {
         IsiKartu(state, tinggi = 72.dp) { data ->
-            LatihanInfo(data.latihan) {
+            LatihanInfo(data.latihan, isUtama = true) {
                 if (data.bisaBukaSesi(hariIniWib())) {
                     LoadingButton(
                         stringResource(R.string.umum_buka_sesi_presensi),

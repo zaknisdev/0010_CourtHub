@@ -169,10 +169,18 @@ fun PersentaseBar(persentase: Double?, modifier: Modifier = Modifier) {
     }
 }
 
+/** @param isBesar untuk kartu utama. */
 @Composable
-fun JadwalSesiInfo(jadwal: JadwalSesi, modifier: Modifier = Modifier) {
+fun JadwalSesiInfo(jadwal: JadwalSesi, modifier: Modifier = Modifier, isBesar: Boolean = false) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(jadwal.tanggal.formatLengkap(), style = MaterialTheme.typography.titleMedium)
+        Text(
+            jadwal.tanggal.formatLengkap(),
+            style = if (isBesar) {
+                MaterialTheme.typography.headlineSmall
+            } else {
+                MaterialTheme.typography.titleMedium
+            },
+        )
         Text(
             "${formatJam(jadwal.jamMulai, jadwal.jamSelesai)} · ${jadwal.lokasi}",
             style = MaterialTheme.typography.bodyMedium,
