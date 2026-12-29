@@ -12,12 +12,14 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -66,6 +68,8 @@ fun SearchField(value: String, onValueChange: (String) -> Unit, placeholder: Str
             }
         },
         singleLine = true,
+        shape = CircleShape,
+        colors = warnaIsian(),
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
         // Hasil sudah muncul saat mengetik, jadi tombol Cari cukup menutup keyboard.
         keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),
@@ -88,8 +92,20 @@ fun ChipRow(content: @Composable () -> Unit) {
 
 @Composable
 fun SelectChip(label: String, selected: Boolean, onClick: () -> Unit) {
-    FilterChip(selected = selected, onClick = onClick, label = { Text(label) })
+    FilterChip(
+        selected = selected,
+        onClick = onClick,
+        label = { Text(label) },
+        shape = CircleShape,
+        colors = warnaChip(),
+    )
 }
+
+/** Chip putih seperti kartu, supaya terlihat bisa ditekan. */
+@Composable
+fun warnaChip() = FilterChipDefaults.filterChipColors(
+    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+)
 
 /** Chip filter yang membuka menu pilihan. null = tanpa filter. */
 @Composable
@@ -124,6 +140,8 @@ fun <T : Any> PilihanChip(
                     modifier = Modifier.size(18.dp),
                 )
             },
+            shape = CircleShape,
+            colors = warnaChip(),
         )
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             Item(labelSemua, null)

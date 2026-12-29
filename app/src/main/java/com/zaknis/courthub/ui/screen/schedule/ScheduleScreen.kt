@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -49,6 +50,7 @@ import com.zaknis.courthub.ui.component.MuatSaatDekatBawah
 import com.zaknis.courthub.ui.component.SearchField
 import com.zaknis.courthub.ui.component.SelectChip
 import com.zaknis.courthub.ui.component.TambahFab
+import com.zaknis.courthub.ui.component.warnaChip
 import com.zaknis.courthub.util.Pemuatan
 import com.zaknis.courthub.util.formatRentang
 
@@ -169,6 +171,8 @@ private fun FilterBar(filter: ScheduleFilter, viewModel: ScheduleViewModel) {
                         modifier = Modifier.size(18.dp),
                     )
                 },
+                shape = CircleShape,
+                colors = warnaChip(),
             )
             if (filter.isAktif) LinkButton(
                 stringResource(R.string.umum_reset_filter),

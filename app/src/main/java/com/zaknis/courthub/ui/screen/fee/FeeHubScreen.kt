@@ -14,6 +14,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -63,6 +64,7 @@ import com.zaknis.courthub.ui.component.PersentaseLingkaran
 import com.zaknis.courthub.ui.component.SearchField
 import com.zaknis.courthub.ui.component.TambahFab
 import com.zaknis.courthub.ui.component.isiDaftar
+import com.zaknis.courthub.ui.component.warnaChip
 import com.zaknis.courthub.ui.screen.schedule.RentangTanggalDialog
 import com.zaknis.courthub.util.Pemuatan
 import com.zaknis.courthub.util.formatRentang
@@ -247,6 +249,8 @@ private fun RekapTab(state: FeeHubUiState, viewModel: FeeHubViewModel) {
                 leadingIcon = {
                     Icon(painterResource(R.drawable.ic_event), null, Modifier.size(18.dp))
                 },
+                shape = CircleShape,
+                colors = warnaChip(),
             )
             if (adaRentang) {
                 LinkButton(
