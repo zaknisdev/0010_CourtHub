@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -59,11 +60,11 @@ fun labelRole(role: String): String = stringResource(
 
 @Composable
 fun LabelBadge(text: String, container: Color, content: Color) {
-    Surface(color = container, contentColor = content, shape = MaterialTheme.shapes.small) {
+    Surface(color = container, contentColor = content, shape = CircleShape) {
         Text(
             text,
             style = MaterialTheme.typography.labelMedium,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
         )
     }
 }
@@ -83,6 +84,6 @@ fun InfoRow(label: String, value: String?) {
             )
             Text(value ?: stringResource(R.string.umum_belum_diisi_2), Modifier.weight(3f))
         }
-        HorizontalDivider()
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
     }
 }
