@@ -1,10 +1,12 @@
 package com.zaknis.courthub.ui.screen.fee
 
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.zaknis.courthub.R
 import com.zaknis.courthub.data.model.RekapKas
 import com.zaknis.courthub.data.model.Tagihan
 import com.zaknis.courthub.data.repository.FeeRepository
@@ -14,6 +16,7 @@ import com.zaknis.courthub.util.DaftarState
 import com.zaknis.courthub.util.Pemuatan
 import com.zaknis.courthub.util.Resource
 import com.zaknis.courthub.util.pesanAksi
+import java.time.LocalDate
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -21,9 +24,11 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.time.LocalDate
 
-enum class TabIuran(val label: String) { TAGIHAN("Tagihan"), REKAP("Rekap Kas") }
+enum class TabIuran(@StringRes val label: Int) {
+    TAGIHAN(R.string.iuran_tab_tagihan),
+    REKAP(R.string.iuran_rekap_kas),
+}
 
 data class FeeHubUiState(
     val tab: TabIuran = TabIuran.TAGIHAN,

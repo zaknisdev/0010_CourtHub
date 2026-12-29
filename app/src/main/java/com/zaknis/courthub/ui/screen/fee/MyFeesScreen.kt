@@ -41,6 +41,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -48,6 +49,7 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
+import com.zaknis.courthub.R
 import com.zaknis.courthub.data.model.RingkasanSaya
 import com.zaknis.courthub.data.model.StatusBayar
 import com.zaknis.courthub.data.model.TagihanSaya
@@ -93,7 +95,9 @@ fun MyFeesScreen(
         }
     }
 
-    Scaffold(topBar = { BackTopBar("Iuran Saya", onBack) }) { innerPadding ->
+    Scaffold(
+        topBar = { BackTopBar(stringResource(R.string.umum_iuran_saya), onBack) },
+    ) { innerPadding ->
         Column(
             Modifier
                 .fillMaxSize()
@@ -101,7 +105,7 @@ fun MyFeesScreen(
                 .consumeWindowInsets(innerPadding)
                 .imePadding()
         ) {
-            SearchField(state.q, viewModel::cari, "Cari periode")
+            SearchField(state.q, viewModel::cari, stringResource(R.string.iuran_cari_periode))
             StatusBayarChips(state.status, viewModel::pilihStatus)
             PullToRefreshBox(
                 isRefreshing = state.pemuatan == Pemuatan.SEGARKAN,
@@ -151,9 +155,9 @@ private fun DaftarTagihan(
             tagihan.isEmpty() -> item {
                 EmptyState(
                     if (state.isFilterAktif) {
-                        "Tidak ada iuran yang cocok dengan pencarian atau filter"
+                        stringResource(R.string.iuran_tidak_ada_iuran_yang_cocok)
                     } else {
-                        "Belum ada tagihan iuran"
+                        stringResource(R.string.iuran_belum_ada_tagihan_iuran)
                     },
                     lebar,
                 )
@@ -175,9 +179,19 @@ private fun RingkasanCard(ringkasan: RingkasanSaya) {
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(Modifier.padding(16.dp)) {
-            BarisNominal("Belum lunas", formatRupiah(ringkasan.belumLunas), isTebal = true)
-            BarisNominal("Terbayar", formatRupiah(ringkasan.totalTerbayar))
-            BarisNominal("Total tagihan", formatRupiah(ringkasan.totalTagihan))
+            BarisNominal(
+                stringResource(R.string.iuran_belum_lunas),
+                formatRupiah(ringkasan.belumLunas),
+                isTebal = true,
+            )
+            BarisNominal(
+                stringResource(R.string.iuran_terbayar),
+                formatRupiah(ringkasan.totalTerbayar),
+            )
+            BarisNominal(
+                stringResource(R.string.iuran_total_tagihan),
+                formatRupiah(ringkasan.totalTagihan),
+            )
         }
     }
 }
@@ -212,35 +226,50 @@ private fun TagihanSayaCard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    "Jatuh tempo ${tagihan.jatuhTempo.formatTanggal()}",
+                    stringResource(R.string.umum_jatuh_tempo, tagihan.jatuhTempo.formatTanggal()),
                     style = MaterialTheme.typography.bodyMedium,
                     color = abuAbu,
                 )
-                if (tagihan.terlambat) WarnaBadge("Terlambat", StatusBayar.BELUM_BAYAR)
+                if (tagihan.terlambat) WarnaBadge(
+                    stringResource(R.string.iuran_terlambat),
+                    StatusBayar.BELUM_BAYAR,
+                )
             }
             if (tagihan.status == StatusBayar.LUNAS) {
                 val info = listOfNotNull(tagihan.metode?.label, tagihan.tanggal?.formatTanggal())
                 if (info.isNotEmpty()) {
                     Text(
-                        "Dibayar: ${info.joinToString(" · ")}",
+                        stringResource(R.string.iuran_dibayar, info.joinToString(" · ")),
                         style = MaterialTheme.typography.bodyMedium,
                         color = abuAbu,
                     )
                 }
             } else if (tagihan.alasanTolak != null) {
-                ErrorBanner("Pembayaran belum diterima. Alasan: ${tagihan.alasanTolak}")
+                ErrorBanner(
+                    stringResource(
+                        R.string.iuran_pembayaran_belum_diterima_alasan,
+                        tagihan.alasanTolak,
+                    ),
+                )
             }
 
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 when (tagihan.status) {
                     StatusBayar.BELUM_BAYAR ->
-                        Button({ onUnggah(tagihan.paymentId) }) { Text("Unggah Bukti") }
+                        Button(
+                            { onUnggah(tagihan.paymentId) },
+                        ) { Text(stringResource(R.string.iuran_unggah_bukti)) }
                     StatusBayar.MENUNGGU_VERIFIKASI ->
-                        OutlinedButton({ onUnggah(tagihan.paymentId) }) { Text("Ganti Bukti") }
+                        OutlinedButton(
+                            { onUnggah(tagihan.paymentId) },
+                        ) { Text(stringResource(R.string.iuran_ganti_bukti)) }
                     StatusBayar.LUNAS -> Unit
                 }
                 if (tagihan.adaBukti) {
-                    LinkButton("Lihat Bukti", onClick = { onLihat(tagihan.paymentId) })
+                    LinkButton(
+                        stringResource(R.string.iuran_lihat_bukti),
+                        onClick = { onLihat(tagihan.paymentId) },
+                    )
                 }
             }
         }
@@ -258,14 +287,20 @@ private fun UnggahDialog(
 ) {
     AlertDialog(
         onDismissRequest = onBatal, // diabaikan ViewModel selama mengirim
-        title = { Text("Kirim bukti ini?") },
+        title = { Text(stringResource(R.string.iuran_kirim_bukti_ini_tanya)) },
         text = {
             Column(
                 Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 if (tagihan != null) {
-                    Text("Iuran ${tagihan.periode} · ${formatRupiah(tagihan.nominal)}")
+                    Text(
+                        stringResource(
+                            R.string.iuran_iuran,
+                            tagihan.periode,
+                            formatRupiah(tagihan.nominal),
+                        ),
+                    )
                 }
                 Box(Modifier.fillMaxWidth().height(280.dp), Alignment.Center) {
                     if (unggahan.jpeg == null) {
@@ -273,7 +308,9 @@ private fun UnggahDialog(
                     } else {
                         AsyncImage(
                             model = unggahan.jpeg,
-                            contentDescription = "Pratinjau bukti pembayaran",
+                            contentDescription = stringResource(
+                                R.string.iuran_pratinjau_bukti_pembayaran,
+                            ),
                             contentScale = ContentScale.Fit,
                             modifier = Modifier.fillMaxSize(),
                         )
@@ -282,19 +319,28 @@ private fun UnggahDialog(
                 unggahan.progres?.let { ProgresKirim(it) }
                 unggahan.error?.let { ErrorBanner(it) }
                 if (!unggahan.isMengirim) {
-                    LinkButton("Pilih foto lain", onClick = onPilihLain)
+                    LinkButton(
+                        stringResource(R.string.iuran_pilih_foto_lain),
+                        onClick = onPilihLain,
+                    )
                 }
             }
         },
         confirmButton = {
             LinkButton(
-                if (unggahan.error == null) "Kirim" else "Coba Lagi",
+                stringResource(
+                    if (unggahan.error == null) R.string.umum_kirim else R.string.umum_coba_lagi,
+                ),
                 onClick = onKirim,
                 enabled = unggahan.jpeg != null && !unggahan.isMengirim,
             )
         },
         dismissButton = {
-            LinkButton("Batal", onClick = onBatal, enabled = !unggahan.isMengirim)
+            LinkButton(
+                stringResource(R.string.umum_batal),
+                onClick = onBatal,
+                enabled = !unggahan.isMengirim,
+            )
         },
     )
 }
@@ -304,10 +350,10 @@ private fun ProgresKirim(progres: Float) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         if (progres < 1f) {
             LinearProgressIndicator(progress = { progres }, modifier = Modifier.fillMaxWidth())
-            Text("Mengirim ${(progres * 100).roundToInt()}%")
+            Text(stringResource(R.string.iuran_mengirim, (progres * 100).roundToInt()))
         } else {
             LinearProgressIndicator(Modifier.fillMaxWidth())
-            Text("Menunggu jawaban server…")
+            Text(stringResource(R.string.iuran_menunggu_jawaban_server))
         }
     }
 }

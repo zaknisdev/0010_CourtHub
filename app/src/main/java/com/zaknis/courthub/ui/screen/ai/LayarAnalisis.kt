@@ -27,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zaknis.courthub.R
@@ -101,7 +102,11 @@ fun LayarAnalisis(
                         AiMetaRow(hasil, state.kuota)
                         if (bisaDibuat) {
                             LoadingButton(
-                                if (hasil == null) "Buat $nama" else "Perbarui $nama",
+                                if (hasil == null) {
+                                    stringResource(R.string.ai_buat, nama)
+                                } else {
+                                    stringResource(R.string.ai_perbarui, nama)
+                                },
                                 isLoading = false,
                                 onClick = { pemuat.buat(paksa = false) },
                             )
@@ -117,17 +122,19 @@ fun LayarAnalisis(
     if (showPaksa) {
         AlertDialog(
             onDismissRequest = { showPaksa = false },
-            title = { Text("Paksa buat ulang?") },
+            title = { Text(stringResource(R.string.ai_paksa_buat_ulang_tanya)) },
             text = {
-                Text("Akan memakai 1 kuota, walaupun datanya belum berubah sejak hasil terakhir.")
+                Text(stringResource(R.string.ai_akan_memakai_1_kuota_walaupun))
             },
             confirmButton = {
-                LinkButton("Buat Ulang", onClick = {
+                LinkButton(stringResource(R.string.ai_buat_ulang), onClick = {
                     showPaksa = false
                     pemuat.buat(paksa = true)
                 })
             },
-            dismissButton = { LinkButton("Batal", onClick = { showPaksa = false }) },
+            dismissButton = {
+                LinkButton(stringResource(R.string.umum_batal), onClick = { showPaksa = false })
+            },
         )
     }
 }
@@ -152,11 +159,14 @@ private fun MenuPaksa(enabled: Boolean, onPaksa: () -> Unit) {
     var expanded by remember { mutableStateOf(false) }
     Box {
         IconButton(onClick = { expanded = true }, enabled = enabled) {
-            Icon(painterResource(R.drawable.ic_more_vert), contentDescription = "Menu lainnya")
+            Icon(
+                painterResource(R.drawable.ic_more_vert),
+                contentDescription = stringResource(R.string.umum_menu_lainnya),
+            )
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             DropdownMenuItem(
-                text = { Text("Paksa buat ulang") },
+                text = { Text(stringResource(R.string.ai_paksa_buat_ulang)) },
                 onClick = {
                     expanded = false
                     onPaksa()

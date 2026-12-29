@@ -7,6 +7,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -16,6 +17,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.zaknis.courthub.R
 import com.zaknis.courthub.data.model.Analysis
 import com.zaknis.courthub.data.model.TipeAnalisis
 import com.zaknis.courthub.data.repository.AiRepository
@@ -83,10 +85,10 @@ fun AnalysisDetailScreen(
         topBar = {
             BackTopBar(
                 when (analisis?.tipe) {
-                    TipeAnalisis.EVALUASI -> "Evaluasi Pemain"
-                    TipeAnalisis.LATIHAN -> "Rekomendasi Latihan"
-                    TipeAnalisis.STARTING5 -> "Saran Starting Five"
-                    null -> "Hasil Analisis"
+                    TipeAnalisis.EVALUASI -> stringResource(R.string.ai_evaluasi_pemain)
+                    TipeAnalisis.LATIHAN -> stringResource(R.string.ai_rekomendasi_latihan)
+                    TipeAnalisis.STARTING5 -> stringResource(R.string.ai_saran_starting_five)
+                    null -> stringResource(R.string.ai_hasil_analisis)
                 },
                 onBack,
             )

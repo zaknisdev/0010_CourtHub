@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -19,6 +20,7 @@ import androidx.compose.ui.text.input.OffsetMapping
 import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
+import com.zaknis.courthub.R
 import com.zaknis.courthub.data.model.StatusBayar
 import com.zaknis.courthub.ui.component.ChipRow
 import com.zaknis.courthub.ui.component.LabelBadge
@@ -52,7 +54,7 @@ fun WarnaBadge(teks: String, warna: StatusBayar) {
 /** @param selected null = semua status. */
 @Composable
 fun StatusBayarChips(selected: StatusBayar?, onSelect: (StatusBayar?) -> Unit) = ChipRow {
-    SelectChip("Semua", selected == null) { onSelect(null) }
+    SelectChip(stringResource(R.string.umum_semua), selected == null) { onSelect(null) }
     StatusBayar.entries.forEach { SelectChip(it.label, it == selected) { onSelect(it) } }
 }
 

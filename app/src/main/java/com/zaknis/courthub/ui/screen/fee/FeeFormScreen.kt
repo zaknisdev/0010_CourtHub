@@ -15,6 +15,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -56,7 +57,9 @@ fun FeeFormScreen(
     Scaffold(
         topBar = {
             BackTopBar(
-                title = if (state.isUbah) "Ubah Tagihan" else "Buat Tagihan",
+                title = stringResource(
+                    if (state.isUbah) R.string.iuran_ubah_tagihan else R.string.iuran_buat_tagihan,
+                ),
                 onBack = { if (!state.isSaving) onBack() },
             )
         },
@@ -74,16 +77,27 @@ fun FeeFormScreen(
         val input = state.input
         AlertDialog(
             onDismissRequest = viewModel::batalKonfirmasi,
-            title = { Text("Buat tagihan ${input.periode.trim()}?") },
+            title = {
+                Text(stringResource(R.string.iuran_buat_tagihan_tanya, input.periode.trim()))
+            },
             text = {
                 Text(
-                    "Tagihan akan dibuat untuk semua anggota aktif.\n\n" +
-                        "Nominal: ${formatRupiah(input.nominal.toLongOrNull() ?: 0)}\n" +
-                        "Jatuh tempo: ${input.jatuhTempo?.formatTanggal().orEmpty()}"
+                    stringResource(
+                        R.string.iuran_tagihan_akan_dibuat_untuk_semua,
+                        formatRupiah(input.nominal.toLongOrNull() ?: 0),
+                        input.jatuhTempo?.formatTanggal().orEmpty(),
+                    )
                 )
             },
-            confirmButton = { LinkButton("Buat Tagihan", onClick = viewModel::buat) },
-            dismissButton = { LinkButton("Batal", onClick = viewModel::batalKonfirmasi) },
+            confirmButton = {
+                LinkButton(stringResource(R.string.iuran_buat_tagihan), onClick = viewModel::buat)
+            },
+            dismissButton = {
+                LinkButton(
+                    stringResource(R.string.umum_batal),
+                    onClick = viewModel::batalKonfirmasi,
+                )
+            },
         )
     }
 }
@@ -99,35 +113,37 @@ private fun FeeFields(state: FeeFormUiState, viewModel: FeeFormViewModel) {
     FormTextField(
         value = input.periode,
         onValueChange = viewModel::onPeriodeChange,
-        label = "Periode",
+        label = stringResource(R.string.umum_periode),
         error = errors[FeeField.PERIODE],
         enabled = enabled,
-        keterangan = "Contoh: Januari 2027",
+        keterangan = stringResource(R.string.iuran_contoh_januari_2027),
     )
     AssistChip(
         onClick = viewModel::isiBulanDepan,
         enabled = enabled,
-        label = { Text("Bulan depan (${periodeBulanDepan(hariIniWib())})") },
+        label = {
+            Text(stringResource(R.string.iuran_bulan_depan, periodeBulanDepan(hariIniWib())))
+        },
     )
     FormTextField(
         value = input.nominal,
         onValueChange = viewModel::onNominalChange,
-        label = "Nominal",
+        label = stringResource(R.string.iuran_nominal),
         error = errors[FeeField.NOMINAL],
         enabled = enabled && !state.isNominalTerkunci,
         keyboardType = KeyboardType.Number,
         imeAction = ImeAction.Done,
         keterangan = if (state.isNominalTerkunci) {
-            "Nominal tidak bisa diubah karena sudah ada pembayaran lunas"
+            stringResource(R.string.iuran_nominal_tidak_bisa_diubah_karena)
         } else {
             null
         },
-        prefix = "Rp",
+        prefix = stringResource(R.string.iuran_rp),
         visualTransformation = RibuanTransformation,
     )
     PickerField(
         value = input.jatuhTempo?.formatLengkap().orEmpty(),
-        label = "Jatuh tempo",
+        label = stringResource(R.string.iuran_jatuh_tempo),
         icon = R.drawable.ic_event,
         error = errors[FeeField.JATUH_TEMPO],
         enabled = enabled,
@@ -137,7 +153,9 @@ private fun FeeFields(state: FeeFormUiState, viewModel: FeeFormViewModel) {
         },
     )
     LoadingButton(
-        text = if (state.isUbah) "Simpan" else "Buat Tagihan",
+        text = stringResource(
+            if (state.isUbah) R.string.umum_simpan else R.string.iuran_buat_tagihan,
+        ),
         isLoading = state.isSaving,
         enabled = state.bisaSimpan,
         onClick = viewModel::simpan,

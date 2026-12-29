@@ -27,7 +27,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.zaknis.courthub.R
 import com.zaknis.courthub.data.model.AksiBayar
 import com.zaknis.courthub.data.model.Pembayaran
 import com.zaknis.courthub.data.model.Tagihan
@@ -77,11 +79,13 @@ fun PembayaranSheet(
                 ) {
                     BuktiImage(
                         pembayaran.id,
-                        Modifier.clickable(onClickLabel = "Perbesar") { isLayarPenuh = true },
+                        Modifier.clickable(
+                            onClickLabel = stringResource(R.string.iuran_perbesar),
+                        ) { isLayarPenuh = true },
                     )
                 }
                 Text(
-                    "Ketuk gambar untuk memperbesar",
+                    stringResource(R.string.iuran_ketuk_gambar_untuk_memperbesar),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -127,12 +131,14 @@ private fun Judul(pembayaran: Pembayaran) {
 @Composable
 private fun Info(pembayaran: Pembayaran, tagihan: Tagihan) {
     Column {
-        InfoRow("Periode", tagihan.periode)
-        InfoRow("Nominal", formatRupiah(tagihan.nominal))
-        pembayaran.metode?.let { InfoRow("Metode", it.label) }
-        pembayaran.tanggal?.let { InfoRow("Tanggal", it.formatTanggal()) }
-        pembayaran.verifier?.let { InfoRow("Diproses oleh", it) }
-        pembayaran.alasanTolak?.let { InfoRow("Alasan", it) }
+        InfoRow(stringResource(R.string.umum_periode), tagihan.periode)
+        InfoRow(stringResource(R.string.iuran_nominal), formatRupiah(tagihan.nominal))
+        pembayaran.metode?.let { InfoRow(stringResource(R.string.iuran_metode), it.label) }
+        pembayaran.tanggal?.let {
+            InfoRow(stringResource(R.string.umum_tanggal), it.formatTanggal())
+        }
+        pembayaran.verifier?.let { InfoRow(stringResource(R.string.iuran_diproses_oleh), it) }
+        pembayaran.alasanTolak?.let { InfoRow(stringResource(R.string.umum_alasan), it) }
     }
 }
 
@@ -141,12 +147,26 @@ private fun TombolAksi(aksi: AksiBayar, enabled: Boolean, onClick: () -> Unit) {
     val ukuran = Modifier.fillMaxWidth().heightIn(min = 48.dp)
     val merah = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)
     when (aksi) {
-        AksiBayar.VERIFIKASI -> Button(onClick, ukuran, enabled) { Text("Verifikasi") }
-        AksiBayar.CATAT_TUNAI -> OutlinedButton(onClick, ukuran, enabled) { Text("Catat Tunai") }
+        AksiBayar.VERIFIKASI -> Button(onClick, ukuran, enabled) {
+            Text(stringResource(R.string.iuran_verifikasi))
+        }
+        AksiBayar.CATAT_TUNAI -> OutlinedButton(onClick, ukuran, enabled) {
+            Text(stringResource(R.string.iuran_catat_tunai))
+        }
         AksiBayar.TOLAK ->
-            OutlinedButton(onClick, ukuran, enabled, colors = merah) { Text("Tolak") }
+            OutlinedButton(
+                onClick,
+                ukuran,
+                enabled,
+                colors = merah,
+            ) { Text(stringResource(R.string.umum_tolak)) }
         AksiBayar.BATALKAN_PELUNASAN ->
-            OutlinedButton(onClick, ukuran, enabled, colors = merah) { Text("Batalkan Pelunasan") }
+            OutlinedButton(
+                onClick,
+                ukuran,
+                enabled,
+                colors = merah,
+            ) { Text(stringResource(R.string.iuran_batalkan_pelunasan)) }
     }
 }
 
@@ -158,36 +178,42 @@ private fun KonfirmasiAksi(
     onDismiss: () -> Unit,
     onAksi: (alasan: String) -> Unit,
 ) {
-    val iuran = "iuran ${tagihan.periode} sebesar ${formatRupiah(tagihan.nominal)}"
+    val iuran = stringResource(
+        R.string.iuran_sebesar,
+        tagihan.periode,
+        formatRupiah(tagihan.nominal),
+    )
     when (aksi) {
         AksiBayar.VERIFIKASI -> KonfirmasiDialog(
-            judul = "Verifikasi pembayaran?",
-            isi = "Pembayaran $iuran dari $nama ditandai Lunas.",
-            aksi = "Verifikasi",
+            judul = stringResource(R.string.iuran_verifikasi_pembayaran_tanya),
+            isi = stringResource(R.string.iuran_pembayaran_dari_ditandai_lunas, iuran, nama),
+            aksi = stringResource(R.string.iuran_verifikasi),
             onDismiss = onDismiss,
             onAksi = { onAksi("") },
         )
         AksiBayar.CATAT_TUNAI -> KonfirmasiDialog(
-            judul = "Catat pembayaran tunai?",
-            isi = "Pastikan uang tunai untuk $iuran dari $nama sudah diterima. Statusnya " +
-                "langsung menjadi Lunas.",
-            aksi = "Catat Tunai",
+            judul = stringResource(R.string.iuran_catat_pembayaran_tunai_tanya),
+            isi = stringResource(R.string.iuran_pastikan_uang_tunai_untuk_dari, iuran, nama),
+            aksi = stringResource(R.string.iuran_catat_tunai),
             onDismiss = onDismiss,
             onAksi = { onAksi("") },
         )
         AksiBayar.TOLAK -> AlasanDialog(
-            judul = "Tolak bukti pembayaran?",
-            penjelasan = "Status $nama kembali menjadi Belum Bayar. Alasannya terlihat oleh " +
-                "anggota supaya bisa mengunggah ulang.",
-            aksi = "Tolak",
+            judul = stringResource(R.string.iuran_tolak_bukti_pembayaran_tanya),
+            penjelasan = stringResource(R.string.iuran_status_kembali_menjadi_belum_bayar, nama),
+            aksi = stringResource(R.string.umum_tolak),
             onDismiss = onDismiss,
             onAksi = onAksi,
             minKarakter = MIN_ALASAN_TOLAK,
         )
         AksiBayar.BATALKAN_PELUNASAN -> AlasanDialog(
-            judul = "Batalkan pelunasan?",
-            penjelasan = "Pembayaran $iuran dari $nama tidak lagi dihitung lunas.",
-            aksi = "Batalkan Pelunasan",
+            judul = stringResource(R.string.iuran_batalkan_pelunasan_tanya),
+            penjelasan = stringResource(
+                R.string.iuran_pembayaran_dari_tidak_lagi_dihitung,
+                iuran,
+                nama,
+            ),
+            aksi = stringResource(R.string.iuran_batalkan_pelunasan),
             onDismiss = onDismiss,
             onAksi = onAksi,
             minKarakter = 1,
@@ -207,5 +233,5 @@ internal fun KonfirmasiDialog(
     title = { Text(judul) },
     text = { Text(isi) },
     confirmButton = { LinkButton(aksi, onClick = onAksi) },
-    dismissButton = { LinkButton("Kembali", onClick = onDismiss) },
+    dismissButton = { LinkButton(stringResource(R.string.umum_batal), onClick = onDismiss) },
 )

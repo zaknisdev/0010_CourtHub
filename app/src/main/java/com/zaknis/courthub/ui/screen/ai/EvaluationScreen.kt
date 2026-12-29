@@ -5,6 +5,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -13,6 +14,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.zaknis.courthub.R
 import com.zaknis.courthub.data.model.ScopeAnalisis
 import com.zaknis.courthub.data.model.TipeAnalisis
 import com.zaknis.courthub.data.repository.AiRepository
@@ -56,16 +58,25 @@ fun EvaluationScreen(
     onPesan: (String) -> Unit,
     viewModel: EvaluationViewModel = viewModel(factory = EvaluationViewModel.Factory),
 ) = LayarAnalisis(
-    judul = if (isSaya) "Evaluasi AI Saya" else "Evaluasi Pemain",
-    nama = "Evaluasi",
-    pesanKosong = "Belum ada evaluasi. AI akan menilai performa dari maksimal 10 pertandingan " +
-        "terakhir.",
+    judul = stringResource(
+        if (isSaya) R.string.ai_evaluasi_ai_saya else R.string.ai_evaluasi_pemain,
+    ),
+    nama = stringResource(R.string.ai_evaluasi),
+    pesanKosong = stringResource(R.string.ai_belum_ada_evaluasi_ai_akan),
     pemuat = viewModel.pemuat,
     onBack = onBack,
     onPesan = onPesan,
     bawah = {
         OutlinedButton(onClick = onLatihan, modifier = Modifier.fillMaxWidth()) {
-            Text(if (isSaya) "Rekomendasi Latihan Saya" else "Rekomendasi Latihan Pemain")
+            Text(
+                stringResource(
+                    if (isSaya) {
+                        R.string.ai_rekomendasi_latihan_saya
+                    } else {
+                        R.string.ai_rekomendasi_latihan_pemain
+                    },
+                ),
+            )
         }
     },
 )

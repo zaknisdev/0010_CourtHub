@@ -15,7 +15,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.zaknis.courthub.R
 import com.zaknis.courthub.data.model.Pemain
 import com.zaknis.courthub.ui.component.EmptyState
 import com.zaknis.courthub.ui.component.ErrorState
@@ -56,7 +58,10 @@ fun <T> PilihDialog(
                         SearchField(q, { q = it }, placeholder)
                         val tampil =
                             pilihan.items.filter { nama(it).contains(q.trim(), ignoreCase = true) }
-                        if (tampil.isEmpty()) EmptyState("Tidak ditemukan", lebar)
+                        if (tampil.isEmpty()) EmptyState(
+                            stringResource(R.string.ai_tidak_ditemukan),
+                            lebar,
+                        )
                         LazyColumn(Modifier.heightIn(max = 360.dp)) {
                             items(tampil, key = kunci) {
                                 Box(lebar.clickable { onPilih(it) }) { isi(it) }
@@ -66,7 +71,7 @@ fun <T> PilihDialog(
                 }
             }
         },
-        confirmButton = { LinkButton("Batal", onClick = onDismiss) },
+        confirmButton = { LinkButton(stringResource(R.string.umum_batal), onClick = onDismiss) },
     )
 }
 
@@ -77,10 +82,10 @@ fun PilihPemainDialog(
     onPilih: (Pemain) -> Unit,
     onDismiss: () -> Unit,
 ) = PilihDialog(
-    judul = "Pilih pemain",
+    judul = stringResource(R.string.ai_pilih_pemain),
     pilihan = pilihan,
-    placeholder = "Cari nama",
-    pesanKosong = "Belum ada pemain aktif",
+    placeholder = stringResource(R.string.ai_cari_nama),
+    pesanKosong = stringResource(R.string.ai_belum_ada_pemain_aktif),
     kunci = { it.id },
     nama = { it.nama },
     onCobaLagi = onCobaLagi,

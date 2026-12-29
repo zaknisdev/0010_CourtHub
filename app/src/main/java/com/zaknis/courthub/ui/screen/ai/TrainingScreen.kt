@@ -7,6 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -26,12 +27,12 @@ fun TrainingScreen(
     var showPemain by rememberSaveable { mutableStateOf(false) }
 
     LayarAnalisis(
-        judul = "Rekomendasi Latihan",
-        nama = "Program",
+        judul = stringResource(R.string.ai_rekomendasi_latihan),
+        nama = stringResource(R.string.ai_program),
         pesanKosong = if (state.siap) {
-            "Belum ada program. AI akan menyusunnya dari statistik dan kehadiran."
+            stringResource(R.string.ai_belum_ada_program_ai_akan)
         } else {
-            "Pilih pemain untuk melihat atau membuat program latihannya."
+            stringResource(R.string.ai_pilih_pemain_untuk_melihat_atau)
         },
         pemuat = viewModel.pemuat,
         onBack = onBack,
@@ -48,7 +49,7 @@ fun TrainingScreen(
                     PickerField(
                         // Pemain yang sudah nonaktif tidak ada di daftar pilihan.
                         value = state.terpilih?.nama ?: analisis.hasil?.target?.nama.orEmpty(),
-                        label = "Pemain",
+                        label = stringResource(R.string.umum_pemain),
                         icon = R.drawable.ic_arrow_drop_down,
                         error = null,
                         enabled = !analisis.isMembuat,

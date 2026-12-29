@@ -30,6 +30,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -85,7 +86,9 @@ fun AiHubScreen(
         }
     }
 
-    Scaffold(topBar = { BackTopBar("Analisis AI", onBack) }) { innerPadding ->
+    Scaffold(
+        topBar = { BackTopBar(stringResource(R.string.umum_analisis_ai), onBack) },
+    ) { innerPadding ->
         PullToRefreshBox(
             isRefreshing = riwayat.pemuatan == Pemuatan.SEGARKAN,
             onRefresh = viewModel::segarkan,
@@ -98,6 +101,7 @@ fun AiHubScreen(
                 isGagal = riwayat.errorBerikutnya != null,
                 onMuat = viewModel::muatBerikutnya,
             )
+            val pesanKosong = stringResource(R.string.ai_belum_ada_analisis)
             LazyColumn(
                 Modifier.fillMaxSize(),
                 state = listState,
@@ -110,23 +114,23 @@ fun AiHubScreen(
                     ) {
                         state.kuota?.let { KuotaCard(it) }
                         TombolCepat(
-                            "Rekomendasi Latihan Tim",
-                            "Program latihan dari statistik tim",
+                            stringResource(R.string.ai_rekomendasi_latihan_tim),
+                            stringResource(R.string.ai_program_latihan_dari_statistik_tim),
                             R.drawable.ic_group,
                             onLatihanTim,
                         )
                         TombolCepat(
-                            "Evaluasi Pemain",
-                            "Pilih pemain yang akan dinilai",
+                            stringResource(R.string.ai_evaluasi_pemain),
+                            stringResource(R.string.ai_pilih_pemain_yang_akan_dinilai),
                             R.drawable.ic_person,
                         ) { dialog = DialogHub.PEMAIN }
                         TombolCepat(
-                            "Saran Starting Five",
-                            "Pilih pertandingan mendatang",
+                            stringResource(R.string.ai_saran_starting_five),
+                            stringResource(R.string.ai_pilih_pertandingan_mendatang),
                             R.drawable.ic_basketball,
                         ) { dialog = DialogHub.PERTANDINGAN }
                         Text(
-                            "Riwayat analisis",
+                            stringResource(R.string.ai_riwayat_analisis),
                             style = MaterialTheme.typography.titleMedium,
                             modifier = Modifier.padding(top = 12.dp).semantics { heading() },
                         )
@@ -134,7 +138,10 @@ fun AiHubScreen(
                 }
                 item(key = "filter") {
                     ChipRow {
-                        SelectChip("Semua", state.tipe == null) { viewModel.pilihTipe(null) }
+                        SelectChip(
+                            stringResource(R.string.umum_semua),
+                            state.tipe == null,
+                        ) { viewModel.pilihTipe(null) }
                         TipeAnalisis.entries.forEach {
                             SelectChip(it.label, it == state.tipe) { viewModel.pilihTipe(it) }
                         }
@@ -143,7 +150,7 @@ fun AiHubScreen(
                 isiDaftar(
                     state = riwayat,
                     kunci = { it.id },
-                    pesanKosong = "Belum ada analisis",
+                    pesanKosong = pesanKosong,
                     onCobaLagi = viewModel::cobaLagi,
                     onMuatBerikutnya = viewModel::muatBerikutnya,
                 ) {
@@ -165,10 +172,10 @@ fun AiHubScreen(
             onDismiss = { dialog = null },
         )
         DialogHub.PERTANDINGAN -> PilihDialog(
-            judul = "Pilih pertandingan",
+            judul = stringResource(R.string.ai_pilih_pertandingan),
             pilihan = state.pertandingan,
-            placeholder = "Cari nama lawan",
-            pesanKosong = "Tidak ada pertandingan mendatang",
+            placeholder = stringResource(R.string.umum_cari_nama_lawan),
+            pesanKosong = stringResource(R.string.ai_tidak_ada_pertandingan_mendatang),
             kunci = { it.id },
             nama = { it.lawan },
             onCobaLagi = viewModel::muatPertandingan,
@@ -202,16 +209,21 @@ private fun KuotaCard(kuota: KuotaAi) {
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
-                "Kuota hari ini: ${kuota.terpakai}/${kuota.batas} terpakai",
+                stringResource(R.string.ai_kuota_hari_ini_terpakai, kuota.terpakai, kuota.batas),
                 style = MaterialTheme.typography.titleMedium,
             )
             LinearProgressIndicator(
                 progress = { kuota.terpakai.toFloat() / kuota.batas.coerceAtLeast(1) },
+                trackColor = MaterialTheme.colorScheme.surfaceVariant,
+                drawStopIndicator = {},
                 modifier = Modifier.fillMaxWidth(),
             )
             Text(
-                "Sisa ${kuota.sisa} · kembali penuh pukul " +
-                    "${kuota.resetPada.toLocalTime().formatJam()} WIB",
+                stringResource(
+                    R.string.ai_sisa_kembali_penuh_pukul_wib,
+                    kuota.sisa,
+                    kuota.resetPada.toLocalTime().formatJam(),
+                ),
                 style = MaterialTheme.typography.bodyMedium,
             )
         }
@@ -261,7 +273,7 @@ private fun RiwayatRow(analisis: Analysis, onClick: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         val objek = analisis.target?.nama
-            ?: analisis.match?.let { "vs ${it.lawan}" }
+            ?: analisis.match?.let { stringResource(R.string.umum_vs, it.lawan) }
             ?: analisis.scope.label
         Text(
             "${analisis.tipe.label} · $objek",

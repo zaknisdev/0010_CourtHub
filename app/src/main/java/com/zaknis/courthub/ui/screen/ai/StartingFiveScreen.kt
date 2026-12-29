@@ -1,6 +1,7 @@
 package com.zaknis.courthub.ui.screen.ai
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -9,6 +10,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.zaknis.courthub.R
 import com.zaknis.courthub.data.model.ScopeAnalisis
 import com.zaknis.courthub.data.model.TipeAnalisis
 import com.zaknis.courthub.data.repository.AiRepository
@@ -49,9 +51,9 @@ fun StartingFiveScreen(
     onPesan: (String) -> Unit,
     viewModel: StartingFiveViewModel = viewModel(factory = StartingFiveViewModel.Factory),
 ) = LayarAnalisis(
-    judul = "Saran Starting Five",
-    nama = "Saran",
-    pesanKosong = "Belum ada saran. AI akan memilih 5 pemain inti dari roster pertandingan ini.",
+    judul = stringResource(R.string.ai_saran_starting_five),
+    nama = stringResource(R.string.ai_saran),
+    pesanKosong = stringResource(R.string.ai_belum_ada_saran_ai_akan),
     pemuat = viewModel.pemuat,
     onBack = onBack,
     onPesan = onPesan,

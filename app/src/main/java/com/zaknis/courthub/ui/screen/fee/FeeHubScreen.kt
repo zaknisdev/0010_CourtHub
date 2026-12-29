@@ -36,6 +36,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -89,9 +90,17 @@ fun FeeHubScreen(
     }
 
     Scaffold(
-        topBar = { BackTopBar("Iuran", onBack) { LinkButton("Iuran Saya", onIuranSaya) } },
+        topBar = {
+            BackTopBar(
+                stringResource(R.string.umum_iuran),
+                onBack,
+            ) { LinkButton(stringResource(R.string.umum_iuran_saya), onIuranSaya) }
+        },
         floatingActionButton = {
-            if (state.tab == TabIuran.TAGIHAN) TambahFab("Buat Tagihan", onBuat)
+            if (state.tab == TabIuran.TAGIHAN) TambahFab(
+                stringResource(R.string.iuran_buat_tagihan),
+                onBuat,
+            )
         },
     ) { innerPadding ->
         Column(
@@ -106,7 +115,7 @@ fun FeeHubScreen(
                     Tab(
                         selected = tab == state.tab,
                         onClick = { viewModel.pilihTab(tab) },
-                        text = { Text(tab.label) },
+                        text = { Text(stringResource(tab.label)) },
                         unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
@@ -134,13 +143,17 @@ private fun TagihanTab(q: String, viewModel: FeeHubViewModel, onDetail: (id: Int
     )
 
     Column(Modifier.padding(vertical = 12.dp)) {
-        SearchField(q, viewModel::cari, "Cari periode")
+        SearchField(q, viewModel::cari, stringResource(R.string.iuran_cari_periode))
     }
     PullToRefreshBox(
         isRefreshing = tagihan.pemuatan == Pemuatan.SEGARKAN,
         onRefresh = viewModel::segarkan,
         modifier = Modifier.fillMaxSize(),
     ) {
+        val pesanKosong = stringResource(
+            if (q.isBlank()) R.string.iuran_belum_ada_tagihan_iuran
+            else R.string.iuran_tidak_ada_tagihan_dengan_periode
+        )
         LazyColumn(
             state = listState,
             // Ruang bawah supaya kartu terakhir tidak tertutup FAB.
@@ -151,11 +164,7 @@ private fun TagihanTab(q: String, viewModel: FeeHubViewModel, onDetail: (id: Int
             isiDaftar(
                 state = tagihan,
                 kunci = { it.id },
-                pesanKosong = if (q.isBlank()) {
-                    "Belum ada tagihan iuran"
-                } else {
-                    "Tidak ada tagihan dengan periode itu"
-                },
+                pesanKosong = pesanKosong,
                 onCobaLagi = viewModel::cobaLagi,
                 onMuatBerikutnya = viewModel::muatBerikutnya,
             ) { TagihanCard(it, onClick = { onDetail(it.id) }) }
@@ -187,7 +196,7 @@ private fun TagihanCard(tagihan: Tagihan, onClick: () -> Unit) {
                 )
             }
             Text(
-                "Jatuh tempo ${tagihan.jatuhTempo.formatTanggal()}",
+                stringResource(R.string.umum_jatuh_tempo, tagihan.jatuhTempo.formatTanggal()),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -197,13 +206,13 @@ private fun TagihanCard(tagihan: Tagihan, onClick: () -> Unit) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    "${ringkasan.lunas}/${ringkasan.jumlahTagihan} lunas",
+                    stringResource(R.string.iuran_lunas, ringkasan.lunas, ringkasan.jumlahTagihan),
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.weight(1f),
                 )
                 if (ringkasan.menunggu > 0) {
                     WarnaBadge(
-                        "${ringkasan.menunggu} menunggu verifikasi",
+                        stringResource(R.string.umum_menunggu_verifikasi, ringkasan.menunggu),
                         StatusBayar.MENUNGGU_VERIFIKASI,
                     )
                 }
@@ -231,7 +240,7 @@ private fun RekapTab(state: FeeHubUiState, viewModel: FeeHubViewModel) {
                         if (state.dari != null && state.sampai != null) {
                             formatRentang(state.dari, state.sampai)
                         } else {
-                            "Semua tanggal"
+                            stringResource(R.string.iuran_semua_tanggal)
                         }
                     )
                 },
@@ -240,7 +249,10 @@ private fun RekapTab(state: FeeHubUiState, viewModel: FeeHubViewModel) {
                 },
             )
             if (adaRentang) {
-                LinkButton("Semua tanggal", onClick = { viewModel.pilihRentang(null, null) })
+                LinkButton(
+                    stringResource(R.string.iuran_semua_tanggal),
+                    onClick = { viewModel.pilihRentang(null, null) },
+                )
             }
         }
     }
@@ -283,20 +295,21 @@ private fun RekapTab(state: FeeHubUiState, viewModel: FeeHubViewModel) {
     if (showPengingat) {
         AlertDialog(
             onDismissRequest = { showPengingat = false },
-            title = { Text("Kirim pengingat sekarang?") },
+            title = { Text(stringResource(R.string.iuran_kirim_pengingat_sekarang_tanya)) },
             text = {
                 Text(
-                    "Notifikasi dikirim ke anggota yang belum membayar iuran yang jatuh tempo " +
-                        "3 hari lagi. Yang sudah diingatkan hari ini dilewati."
+                    stringResource(R.string.iuran_notifikasi_dikirim_ke_anggota_yang)
                 )
             },
             confirmButton = {
-                LinkButton("Kirim", onClick = {
+                LinkButton(stringResource(R.string.umum_kirim), onClick = {
                     showPengingat = false
                     viewModel.kirimPengingat()
                 })
             },
-            dismissButton = { LinkButton("Batal", onClick = { showPengingat = false }) },
+            dismissButton = {
+                LinkButton(stringResource(R.string.umum_batal), onClick = { showPengingat = false })
+            },
         )
     }
 }
@@ -309,21 +322,31 @@ private fun LazyListScope.isiRekap(
     item { TotalCard(rekap) }
     item {
         LoadingButton(
-            "Kirim Pengingat Sekarang",
+            stringResource(R.string.iuran_kirim_pengingat_sekarang),
             isLoading = isMengirimPengingat,
             onClick = onPengingat,
         )
     }
 
-    item { JudulBagian("Per periode") }
+    item { JudulBagian(stringResource(R.string.iuran_per_periode)) }
     if (rekap.perPeriode.isEmpty()) {
-        item { EmptyState("Belum ada tagihan pada rentang ini", Modifier.fillMaxWidth()) }
+        item {
+            EmptyState(
+                stringResource(R.string.iuran_belum_ada_tagihan_pada_rentang),
+                Modifier.fillMaxWidth(),
+            )
+        }
     }
     items(rekap.perPeriode) { PeriodeRow(it) }
 
-    item { JudulBagian("Penunggak (${rekap.penunggak.size})") }
+    item { JudulBagian(stringResource(R.string.iuran_penunggak, rekap.penunggak.size)) }
     if (rekap.penunggak.isEmpty()) {
-        item { EmptyState("Tidak ada iuran yang lewat jatuh tempo", Modifier.fillMaxWidth()) }
+        item {
+            EmptyState(
+                stringResource(R.string.iuran_tidak_ada_iuran_yang_lewat),
+                Modifier.fillMaxWidth(),
+            )
+        }
     }
     items(rekap.penunggak, key = { it.anggota.id }) {
         PenunggakRow(it)
@@ -353,7 +376,10 @@ private fun TotalCard(rekap: RekapKas) {
             ) {
                 PersentaseLingkaran(rekap.persentaseTerbayar, hijauProgres())
                 Column(Modifier.weight(1f)) {
-                    Text("Terbayar", style = MaterialTheme.typography.bodyMedium)
+                    Text(
+                        stringResource(R.string.iuran_terbayar),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
                     Text(
                         formatRupiah(rekap.totalTerbayar),
                         style = MaterialTheme.typography.headlineSmall,
@@ -362,12 +388,18 @@ private fun TotalCard(rekap: RekapKas) {
                 }
             }
             Column {
-                BarisNominal("Total tagihan", formatRupiah(rekap.totalTagihan))
-                BarisNominal("Tunggakan lewat jatuh tempo", formatRupiah(rekap.totalTunggakan))
+                BarisNominal(
+                    stringResource(R.string.iuran_total_tagihan),
+                    formatRupiah(rekap.totalTagihan),
+                )
+                BarisNominal(
+                    stringResource(R.string.iuran_tunggakan_lewat_jatuh_tempo),
+                    formatRupiah(rekap.totalTunggakan),
+                )
             }
             if (rekap.menungguVerifikasi > 0) {
                 WarnaBadge(
-                    "${rekap.menungguVerifikasi} menunggu verifikasi",
+                    stringResource(R.string.umum_menunggu_verifikasi, rekap.menungguVerifikasi),
                     StatusBayar.MENUNGGU_VERIFIKASI,
                 )
             }
@@ -382,7 +414,7 @@ private fun PeriodeRow(item: Tagihan) {
         Text(item.periode, style = MaterialTheme.typography.titleSmall)
         ProgresBar(ringkasan.totalTerbayar, ringkasan.totalTagihan)
         Text(
-            "${formatRupiah(ringkasan.totalTerbayar)} dari " +
+            stringResource(R.string.iuran_dari, formatRupiah(ringkasan.totalTerbayar)) +
                 formatRupiah(ringkasan.totalTagihan),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -413,7 +445,7 @@ private fun PenunggakRow(item: Penunggak) {
                 color = MaterialTheme.colorScheme.error,
             )
             Text(
-                "${item.jumlah} tagihan",
+                stringResource(R.string.iuran_tagihan, item.jumlah),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

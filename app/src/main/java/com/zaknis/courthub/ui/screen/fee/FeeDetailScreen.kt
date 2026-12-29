@@ -37,6 +37,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -84,7 +85,10 @@ fun FeeDetailScreen(
 
     Scaffold(
         topBar = {
-            BackTopBar("Detail Tagihan", onBack = { if (!state.isProcessing) onBack() }) {
+            BackTopBar(
+                stringResource(R.string.iuran_detail_tagihan),
+                onBack = { if (!state.isProcessing) onBack() },
+            ) {
                 state.tagihan?.let { tagihan ->
                     MenuTagihan(
                         adaLunas = tagihan.adaLunas,
@@ -104,7 +108,7 @@ fun FeeDetailScreen(
                 .imePadding()
         ) {
             if (state.isProcessing) LinearProgressIndicator(Modifier.fillMaxWidth())
-            SearchField(state.q, viewModel::cari, "Cari nama atau NIM")
+            SearchField(state.q, viewModel::cari, stringResource(R.string.umum_cari_nama_atau_nim))
             StatusBayarChips(state.status, viewModel::pilihStatus)
             PullToRefreshBox(
                 isRefreshing = state.pemuatan == Pemuatan.SEGARKAN,
@@ -127,10 +131,9 @@ fun FeeDetailScreen(
     }
     when (dialog) {
         DialogTagihan.SINKRONKAN -> KonfirmasiDialog(
-            judul = "Sinkronkan anggota?",
-            isi = "Anggota aktif yang belum punya tagihan ini, mis. yang baru bergabung, akan " +
-                "dibuatkan tagihan.",
-            aksi = "Sinkronkan",
+            judul = stringResource(R.string.iuran_sinkronkan_anggota_tanya),
+            isi = stringResource(R.string.iuran_anggota_aktif_yang_belum_punya),
+            aksi = stringResource(R.string.iuran_sinkronkan),
             onDismiss = { dialog = null },
             onAksi = {
                 dialog = null
@@ -138,10 +141,12 @@ fun FeeDetailScreen(
             },
         )
         DialogTagihan.HAPUS -> KonfirmasiDialog(
-            judul = "Hapus tagihan?",
-            isi = "Tagihan ${tagihan?.periode.orEmpty()} beserta bukti pembayaran semua anggota " +
-                "dihapus permanen.",
-            aksi = "Hapus",
+            judul = stringResource(R.string.iuran_hapus_tagihan_tanya),
+            isi = stringResource(
+                R.string.iuran_tagihan_beserta_bukti_pembayaran_semua,
+                tagihan?.periode.orEmpty(),
+            ),
+            aksi = stringResource(R.string.umum_hapus),
             onDismiss = { dialog = null },
             onAksi = {
                 dialog = null
@@ -185,15 +190,22 @@ private fun MenuTagihan(
 
     Box {
         IconButton(onClick = { expanded = true }, enabled = enabled) {
-            Icon(painterResource(R.drawable.ic_more_vert), contentDescription = "Menu tagihan")
+            Icon(
+                painterResource(R.drawable.ic_more_vert),
+                contentDescription = stringResource(R.string.iuran_menu_tagihan),
+            )
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            Item("Ubah", onClick = onUbah)
-            Item("Sinkronkan Anggota") { onDialog(DialogTagihan.SINKRONKAN) }
+            Item(stringResource(R.string.umum_ubah), onClick = onUbah)
             Item(
-                "Hapus",
+                stringResource(R.string.iuran_sinkronkan_anggota),
+            ) { onDialog(DialogTagihan.SINKRONKAN) }
+            Item(
+                stringResource(R.string.umum_hapus),
                 enabled = !adaLunas,
-                keterangan = "Sudah ada pembayaran lunas".takeIf { adaLunas },
+                keterangan = stringResource(
+                    R.string.iuran_sudah_ada_pembayaran_lunas,
+                ).takeIf { adaLunas },
             ) { onDialog(DialogTagihan.HAPUS) }
         }
     }
@@ -215,9 +227,9 @@ private fun DaftarPembayaran(
             pembayaran.isEmpty() -> item {
                 EmptyState(
                     if (state.isFilterAktif) {
-                        "Tidak ada anggota yang cocok dengan pencarian atau filter"
+                        stringResource(R.string.iuran_tidak_ada_anggota_yang_cocok)
                     } else {
-                        "Belum ada anggota yang ditagih"
+                        stringResource(R.string.iuran_belum_ada_anggota_yang_ditagih)
                     },
                     lebar,
                 )
@@ -248,20 +260,34 @@ private fun RingkasanCard(tagihan: Tagihan) {
                     fontWeight = FontWeight.Bold,
                 )
                 Text(
-                    "${formatRupiah(tagihan.nominal)} per anggota · jatuh tempo " +
+                    stringResource(
+                        R.string.iuran_per_anggota_jatuh_tempo,
+                        formatRupiah(tagihan.nominal),
+                    ) +
                         tagihan.jatuhTempo.formatTanggal(),
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
             ProgresBar(ringkasan.lunas.toLong(), ringkasan.jumlahTagihan.toLong())
             Text(
-                "${ringkasan.lunas}/${ringkasan.jumlahTagihan} lunas · " +
-                    "${ringkasan.menunggu} menunggu · ${ringkasan.belumBayar} belum bayar",
+                stringResource(
+                    R.string.iuran_lunas_menunggu_belum_bayar,
+                    ringkasan.lunas,
+                    ringkasan.jumlahTagihan,
+                    ringkasan.menunggu,
+                    ringkasan.belumBayar,
+                ),
                 style = MaterialTheme.typography.bodyMedium,
             )
             Column {
-                BarisNominal("Terbayar", formatRupiah(ringkasan.totalTerbayar))
-                BarisNominal("Total tagihan", formatRupiah(ringkasan.totalTagihan))
+                BarisNominal(
+                    stringResource(R.string.iuran_terbayar),
+                    formatRupiah(ringkasan.totalTerbayar),
+                )
+                BarisNominal(
+                    stringResource(R.string.iuran_total_tagihan),
+                    formatRupiah(ringkasan.totalTagihan),
+                )
             }
         }
     }
