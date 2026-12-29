@@ -23,11 +23,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -41,6 +38,7 @@ import com.zaknis.courthub.data.model.Rekor
 import com.zaknis.courthub.data.model.StatusMatch
 import com.zaknis.courthub.ui.component.BackTopBar
 import com.zaknis.courthub.ui.component.ChipRow
+import com.zaknis.courthub.ui.component.KartuUtama
 import com.zaknis.courthub.ui.component.LinkButton
 import com.zaknis.courthub.ui.component.MuatSaatDekatBawah
 import com.zaknis.courthub.ui.component.PilihanChip
@@ -172,14 +170,8 @@ private fun MatchList(
 
 @Composable
 private fun RekorCard(rekor: Rekor?, jenis: JenisMatch?) {
-    Card(
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer,
-            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-        ),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+    KartuUtama {
+        Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(
                     if (rekor == null) {
@@ -187,8 +179,7 @@ private fun RekorCard(rekor: Rekor?, jenis: JenisMatch?) {
                     } else {
                         stringResource(R.string.pertandingan_rekor, rekor.menang, rekor.kalah)
                     },
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.headlineMedium,
                 )
                 Text(
                     jenis?.label ?: stringResource(R.string.umum_semua_jenis_pertandingan),
@@ -199,8 +190,8 @@ private fun RekorCard(rekor: Rekor?, jenis: JenisMatch?) {
                 Column(horizontalAlignment = Alignment.End) {
                     Text(
                         formatPersen(it),
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = MaterialTheme.colorScheme.primary,
                     )
                     Text(
                         stringResource(R.string.pertandingan_menang),
@@ -223,34 +214,38 @@ private fun MatchCard(match: Match, onClick: () -> Unit) {
         ),
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(
-                judulMatch(match.lawan),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = if (match.isDibatalkan) abuAbu else Color.Unspecified,
-                textDecoration = coretan,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                "${match.tanggal.formatLengkap()} · ${match.jam.formatJam()}",
-                style = MaterialTheme.typography.bodyMedium,
-                color = abuAbu,
-                textDecoration = coretan,
-            )
-            Text(
-                match.lokasi,
-                style = MaterialTheme.typography.bodyMedium,
-                color = abuAbu,
-                textDecoration = coretan,
-            )
-            if (match.status == StatusMatch.SELESAI && match.skor != null) {
-                SkorAkhir(match.skor, match.hasil)
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    match.tanggal.formatLengkap(),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = abuAbu,
+                    textDecoration = coretan,
+                    modifier = Modifier.weight(1f),
+                )
+                if (match.hasil != null) HasilBadge(match.hasil) else StatusMatchBadge(match.status)
             }
-            Row(Modifier.padding(top = 4.dp), Arrangement.spacedBy(8.dp)) {
+            PapanSkor(
+                lawan = match.lawan,
+                skor = match.skor.takeIf { match.status == StatusMatch.SELESAI },
+                tengah = match.jam.formatJam(),
+                coretan = coretan,
+            )
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    match.lokasi,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = abuAbu,
+                    textDecoration = coretan,
+                    modifier = Modifier.weight(1f),
+                )
                 JenisBadge(match.jenis)
-                StatusMatchBadge(match.status)
             }
         }
     }

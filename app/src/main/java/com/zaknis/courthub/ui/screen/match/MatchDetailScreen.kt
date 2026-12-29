@@ -4,7 +4,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -46,6 +46,8 @@ import com.zaknis.courthub.ui.component.AlasanDialog
 import com.zaknis.courthub.ui.component.BackTopBar
 import com.zaknis.courthub.ui.component.ErrorState
 import com.zaknis.courthub.ui.component.InfoRow
+import com.zaknis.courthub.ui.component.KartuPutih
+import com.zaknis.courthub.ui.component.KartuUtama
 import com.zaknis.courthub.ui.component.LinkButton
 import com.zaknis.courthub.ui.component.LoadingState
 import com.zaknis.courthub.util.formatJam
@@ -151,21 +153,26 @@ private fun Isi(detail: MatchDetail, aksi: @Composable () -> Unit) {
                 .verticalScroll(rememberScrollState())
                 .widthIn(max = 560.dp)
                 .fillMaxWidth()
-                .padding(24.dp),
+                .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text(
-                judulMatch(match.lawan),
-                style = MaterialTheme.typography.headlineSmall,
-                textDecoration =
-                    if (match.isDibatalkan) TextDecoration.LineThrough else null,
-            )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                JenisBadge(match.jenis)
-                StatusMatchBadge(match.status)
+            KartuUtama {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    JenisBadge(match.jenis)
+                    StatusMatchBadge(match.status)
+                    if (match.hasil != null) HasilBadge(match.hasil)
+                }
+                PapanSkor(
+                    lawan = match.lawan,
+                    skor = match.skor,
+                    tengah = match.jam.formatJam(),
+                    coretan = if (match.isDibatalkan) TextDecoration.LineThrough else null,
+                )
             }
-            if (match.skor != null) SkorAkhir(match.skor, match.hasil)
-            Column {
+            KartuPutih {
                 InfoRow(stringResource(R.string.umum_tanggal), match.tanggal.formatLengkap())
                 InfoRow(stringResource(R.string.umum_jam), match.jam.formatJam())
                 InfoRow(stringResource(R.string.umum_lokasi), match.lokasi)
@@ -174,15 +181,17 @@ private fun Isi(detail: MatchDetail, aksi: @Composable () -> Unit) {
             if (match.skorBabak.isEmpty()) {
                 Keterangan(stringResource(R.string.pertandingan_skor_belum_diisi))
             } else {
-                TabelSkor(match)
+                KartuPutih { Box(Modifier.padding(horizontal = 16.dp)) { TabelSkor(match) } }
             }
             Judul(stringResource(R.string.umum_roster, detail.roster.size, MAKS_ROSTER))
             if (detail.roster.isEmpty()) {
                 Keterangan(stringResource(R.string.pertandingan_roster_belum_diatur))
             } else {
-                Column {
-                    detail.roster.forEach {
-                        PemainRow(it.nama, it.fotoUrl, it.nomorPunggung, it.posisi)
+                KartuPutih {
+                    Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+                        detail.roster.forEach {
+                            PemainRow(it.nama, it.fotoUrl, it.nomorPunggung, it.posisi)
+                        }
                     }
                 }
             }

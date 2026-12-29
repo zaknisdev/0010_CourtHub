@@ -3,22 +3,27 @@ package com.zaknis.courthub.ui.screen.match
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.zaknis.courthub.R
@@ -29,7 +34,10 @@ import com.zaknis.courthub.data.model.Skor
 import com.zaknis.courthub.data.model.StatusMatch
 import com.zaknis.courthub.data.remote.dto.POSISI_BASKET
 import com.zaknis.courthub.ui.component.AvatarImage
+import com.zaknis.courthub.ui.component.IkonKotak
 import com.zaknis.courthub.ui.component.LabelBadge
+import com.zaknis.courthub.ui.component.Nada
+import com.zaknis.courthub.ui.component.inisial
 import com.zaknis.courthub.ui.theme.GreenDeep
 import com.zaknis.courthub.ui.theme.GreenPale
 import com.zaknis.courthub.ui.theme.RedDeep
@@ -86,6 +94,58 @@ fun SkorAkhir(skor: Skor, hasil: HasilMatch?, modifier: Modifier = Modifier) {
             fontWeight = FontWeight.Bold,
         )
         if (hasil != null) HasilBadge(hasil)
+    }
+}
+
+/** Papan skor: tim di kiri, lawan di kanan, skor atau [tengah] (mis. jam mulai) di antaranya. */
+@Composable
+fun PapanSkor(lawan: String, skor: Skor?, tengah: String, coretan: TextDecoration? = null) {
+    @Composable
+    fun Tim(nama: String, modifier: Modifier, lambang: @Composable () -> Unit) = Column(
+        modifier,
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        lambang()
+        Text(
+            nama,
+            style = MaterialTheme.typography.titleSmall,
+            textAlign = TextAlign.Center,
+            textDecoration = coretan,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+
+    Row(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Tim(NAMA_TIM, Modifier.weight(1f)) {
+            IkonKotak(R.drawable.ic_basketball, Nada.ORANYE, ukuran = 48.dp)
+        }
+        Text(
+            skor?.let { "${it.tim} – ${it.lawan}" } ?: tengah,
+            style = if (skor == null) {
+                MaterialTheme.typography.headlineSmall
+            } else {
+                MaterialTheme.typography.headlineLarge
+            },
+            textDecoration = coretan,
+        )
+        Tim(lawan, Modifier.weight(1f)) {
+            Surface(
+                color = MaterialTheme.colorScheme.surfaceVariant,
+                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                shape = MaterialTheme.shapes.small,
+                modifier = Modifier.size(48.dp).clearAndSetSemantics {},
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Text(inisial(lawan), style = MaterialTheme.typography.titleMedium)
+                }
+            }
+        }
     }
 }
 
