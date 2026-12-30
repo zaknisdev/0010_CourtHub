@@ -58,6 +58,7 @@ import com.zaknis.courthub.ui.component.BuktiDialog
 import com.zaknis.courthub.ui.component.EmptyState
 import com.zaknis.courthub.ui.component.ErrorBanner
 import com.zaknis.courthub.ui.component.ErrorState
+import com.zaknis.courthub.ui.component.KartuUtama
 import com.zaknis.courthub.ui.component.LinkButton
 import com.zaknis.courthub.ui.component.LoadingState
 import com.zaknis.courthub.ui.component.SearchField
@@ -171,19 +172,19 @@ private fun DaftarTagihan(
 
 @Composable
 private fun RingkasanCard(ringkasan: RingkasanSaya) {
-    Card(
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer,
-            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-        ),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Column(Modifier.padding(16.dp)) {
-            BarisNominal(
+    KartuUtama {
+        Column {
+            Text(
                 stringResource(R.string.iuran_belum_lunas),
-                formatRupiah(ringkasan.belumLunas),
-                isTebal = true,
+                style = MaterialTheme.typography.bodyMedium,
             )
+            Text(
+                formatRupiah(ringkasan.belumLunas),
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.Bold,
+            )
+        }
+        Column {
             BarisNominal(
                 stringResource(R.string.iuran_terbayar),
                 formatRupiah(ringkasan.totalTerbayar),

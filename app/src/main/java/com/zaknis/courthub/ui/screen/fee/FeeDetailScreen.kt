@@ -14,8 +14,6 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -52,8 +50,10 @@ import com.zaknis.courthub.ui.component.AvatarImage
 import com.zaknis.courthub.ui.component.BackTopBar
 import com.zaknis.courthub.ui.component.EmptyState
 import com.zaknis.courthub.ui.component.ErrorState
+import com.zaknis.courthub.ui.component.KartuUtama
 import com.zaknis.courthub.ui.component.LoadingState
 import com.zaknis.courthub.ui.component.SearchField
+import com.zaknis.courthub.ui.theme.GreenBarLight
 import com.zaknis.courthub.util.Pemuatan
 import com.zaknis.courthub.util.formatRupiah
 import com.zaknis.courthub.util.formatTanggal
@@ -245,14 +245,8 @@ private fun DaftarPembayaran(
 @Composable
 private fun RingkasanCard(tagihan: Tagihan) {
     val ringkasan = tagihan.ringkasan
-    Card(
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer,
-            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-        ),
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-    ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    KartuUtama(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Column {
                 Text(
                     tagihan.periode,
@@ -268,7 +262,11 @@ private fun RingkasanCard(tagihan: Tagihan) {
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
-            ProgresBar(ringkasan.lunas.toLong(), ringkasan.jumlahTagihan.toLong())
+            ProgresBar(
+                ringkasan.lunas.toLong(),
+                ringkasan.jumlahTagihan.toLong(),
+                warna = GreenBarLight,
+            )
             Text(
                 stringResource(
                     R.string.iuran_lunas_menunggu_belum_bayar,

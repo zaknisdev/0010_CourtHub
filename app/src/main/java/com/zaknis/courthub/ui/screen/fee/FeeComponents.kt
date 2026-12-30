@@ -63,10 +63,15 @@ fun hijauProgres(): Color = if (isSystemInDarkTheme()) GreenBarLight else GreenB
 
 /** Hiasan untuk angka yang sudah tertulis di dekatnya, jadi diabaikan pembaca layar. */
 @Composable
-fun ProgresBar(bagian: Long, total: Long, modifier: Modifier = Modifier) {
+fun ProgresBar(
+    bagian: Long,
+    total: Long,
+    modifier: Modifier = Modifier,
+    warna: Color = hijauProgres(),
+) {
     LinearProgressIndicator(
         progress = { if (total > 0) bagian.toFloat() / total else 0f },
-        color = hijauProgres(),
+        color = warna,
         trackColor = MaterialTheme.colorScheme.surfaceVariant,
         drawStopIndicator = {},
         modifier = modifier.fillMaxWidth().height(8.dp).clearAndSetSemantics {},
