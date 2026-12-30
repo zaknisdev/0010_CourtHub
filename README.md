@@ -214,6 +214,19 @@ Semua pekerjaan latar dibatalkan saat logout atau sesi berakhir. Di Android 13+ 
 | Minggu 2 (22–28 Des) | Jadwal latihan: daftar, kalender, detail, dan form tambah/ubah; presensi: sesi QR, scan/kode, izin, koreksi, rekap; pertandingan: daftar & rekor, roster, skor per babak; statistik: input box score, rata-rata & grafik tren, leaderboard; iuran: tagihan, unggah & verifikasi bukti, catat tunai, rekap kas, pengingat. Minggu 2 selesai |
 | Minggu 3 (mulai 29 Des) | Analisis AI: evaluasi pemain, rekomendasi latihan, saran starting five, riwayat & kuota; notifikasi: sinkronisasi latar, pengingat latihan, riwayat, badge, dan pengaturan; dashboard Beranda Pengurus dan Anggota; laporan: ekspor CSV, tabel offline, bagikan, dan hapus; finishing: keseragaman teks dan tampilan, ikon, splash, konfigurasi rilis, dan dokumentasi |
 
+### Commit per Minggu
+
+Jumlah commit di branch `main` kedua repo, dihitung sampai 30 Desember 2026 (Android `ee82e24`, backend `de55513`):
+
+| Minggu | Android | Backend | Total | Isi commit |
+| --- | ---: | ---: | ---: | --- |
+| Minggu 1 (15–21 Des) | 0 | 4 | 4 | Backend: setup Express dan Supabase, migration dan model, autentikasi |
+| Minggu 2 (22–28 Des) | 7 | 11 | 18 | Android: setup project, akun, anggota, profil, jadwal, presensi, pertandingan, statistik, iuran, analisis AI, notifikasi. Backend: modul untuk fitur yang sama |
+| Minggu 3 (mulai 29 Des) | 42 | 14 | 56 | Android: dashboard, laporan CSV, `strings.xml`, konfigurasi rilis, desain ulang tampilan, screenshot. Backend: dashboard, laporan, pengamanan, data demo, dokumentasi |
+| **Total** | **49** | **29** | **78** | |
+
+Minggu dihitung berdasarkan tanggal commit, jadi bisa berbeda dari tabel progres di atas. Commit pertama repo Android dibuat 25 Desember. Riwayat lengkap: [Android](https://github.com/zaknisdev/0010_CourtHub/commits/main) dan [backend](https://github.com/zaknisdev/0010_CourtHub_backend/commits/main).
+
 ## Status Fitur
 
 | Fitur | Status |
