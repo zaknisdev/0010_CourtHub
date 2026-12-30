@@ -39,9 +39,11 @@ import com.zaknis.courthub.ui.component.BackTopBar
 import com.zaknis.courthub.ui.component.ErrorState
 import com.zaknis.courthub.ui.component.FormColumn
 import com.zaknis.courthub.ui.component.FormTextField
+import com.zaknis.courthub.ui.component.LabelIsian
 import com.zaknis.courthub.ui.component.LoadingButton
 import com.zaknis.courthub.ui.component.LoadingState
 import com.zaknis.courthub.ui.component.PickerField
+import com.zaknis.courthub.ui.component.warnaIsian
 import com.zaknis.courthub.util.formatJam
 import com.zaknis.courthub.util.formatLengkap
 import java.time.LocalDate
@@ -123,13 +125,14 @@ private fun ScheduleFields(state: ScheduleFormUiState, viewModel: ScheduleFormVi
     OutlinedTextField(
         value = input.catatan,
         onValueChange = viewModel::onCatatanChange,
-        label = { Text(stringResource(R.string.jadwal_catatan_opsional)) },
+        label = { LabelIsian(stringResource(R.string.jadwal_catatan_opsional)) },
         isError = errors[ScheduleField.CATATAN] != null,
         supportingText = errors[ScheduleField.CATATAN]?.let { { Text(it) } },
         enabled = enabled,
         keyboardOptions = KeyboardOptions(
             capitalization = KeyboardCapitalization.Sentences,
         ),
+        colors = warnaIsian(),
         minLines = 3,
         maxLines = 6,
         modifier = Modifier.fillMaxWidth(),

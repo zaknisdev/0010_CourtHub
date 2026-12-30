@@ -43,7 +43,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -80,6 +83,26 @@ fun FormColumn(contentPadding: PaddingValues, content: @Composable ColumnScope.(
     }
 }
 
+/**
+ * Label untuk isian ber-[warnaIsian]. Material melubangi latar isian di sekitar label yang sudah
+ * naik, jadi setengah bawahnya ditutup lagi supaya tidak terlihat sebagai kotak lain warna.
+ */
+@Composable
+fun LabelIsian(teks: String) {
+    val latar = MaterialTheme.colorScheme.surfaceContainerHigh
+    Text(
+        teks,
+        Modifier.drawBehind {
+            val jarak = 4.dp.toPx()
+            drawRect(
+                latar,
+                Offset(-jarak, size.height / 2),
+                Size(size.width + jarak * 2, size.height / 2),
+            )
+        },
+    )
+}
+
 /** Isian berlatar putih dengan garis tipis; garisnya baru menonjol saat aktif atau salah. */
 @Composable
 fun warnaIsian(): TextFieldColors {
@@ -88,6 +111,7 @@ fun warnaIsian(): TextFieldColors {
         focusedContainerColor = latar,
         unfocusedContainerColor = latar,
         errorContainerColor = latar,
+        disabledContainerColor = latar,
         unfocusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f),
     )
 }
@@ -114,7 +138,7 @@ fun FormTextField(
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
-        label = { Text(label) },
+        label = { LabelIsian(label) },
         prefix = prefix?.let { { Text(it) } },
         isError = error != null,
         supportingText = (error ?: keterangan)?.let { { Text(it) } },
@@ -152,7 +176,7 @@ fun PickerField(
             value = value,
             onValueChange = {},
             readOnly = true,
-            label = { Text(label) },
+            label = { LabelIsian(label) },
             trailingIcon = { Icon(painterResource(icon), contentDescription = null) },
             isError = error != null,
             supportingText = error?.let { { Text(it) } },
@@ -193,7 +217,7 @@ fun PasswordField(
 
     OutlinedSecureTextField(
         state = state,
-        label = { Text(label) },
+        label = { LabelIsian(label) },
         isError = error != null,
         supportingText = error?.let { { Text(it) } },
         enabled = enabled,

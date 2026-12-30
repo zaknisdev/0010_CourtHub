@@ -44,6 +44,7 @@ import com.zaknis.courthub.ui.component.FormColumn
 import com.zaknis.courthub.ui.component.LinkButton
 import com.zaknis.courthub.ui.component.LoadingButton
 import com.zaknis.courthub.ui.component.LoadingState
+import com.zaknis.courthub.ui.component.warnaIsian
 
 @Composable
 fun ScoreInputScreen(
@@ -188,6 +189,7 @@ private fun RowScope.SkorField(
         isError = isMelebihiBatas(value),
         enabled = enabled,
         singleLine = true,
+        colors = warnaIsian(),
         textStyle = LocalTextStyle.current.copy(textAlign = TextAlign.Center),
         keyboardOptions = KeyboardOptions(
             keyboardType = KeyboardType.Number,

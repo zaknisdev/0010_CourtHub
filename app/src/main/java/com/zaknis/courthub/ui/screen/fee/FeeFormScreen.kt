@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
+import androidx.compose.material3.AssistChipDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -121,6 +123,9 @@ private fun FeeFields(state: FeeFormUiState, viewModel: FeeFormViewModel) {
     AssistChip(
         onClick = viewModel::isiBulanDepan,
         enabled = enabled,
+        colors = AssistChipDefaults.assistChipColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+        ),
         label = {
             Text(stringResource(R.string.iuran_bulan_depan, periodeBulanDepan(hariIniWib())))
         },

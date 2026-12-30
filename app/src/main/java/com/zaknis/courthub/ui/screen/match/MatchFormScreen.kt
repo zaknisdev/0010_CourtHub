@@ -182,6 +182,9 @@ private fun PilihanJenis(
                     onClick = { onPilih(jenis) },
                     shape = SegmentedButtonDefaults.itemShape(index, JenisMatch.entries.size),
                     enabled = enabled,
+                    colors = SegmentedButtonDefaults.colors(
+                        inactiveContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    ),
                     label = { Text(jenis.label, maxLines = 1) },
                 )
             }

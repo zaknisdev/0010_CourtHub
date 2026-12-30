@@ -32,8 +32,10 @@ import com.zaknis.courthub.ui.component.ErrorBanner
 import com.zaknis.courthub.ui.component.ErrorState
 import com.zaknis.courthub.ui.component.FormColumn
 import com.zaknis.courthub.ui.component.FormTextField
+import com.zaknis.courthub.ui.component.LabelIsian
 import com.zaknis.courthub.ui.component.LoadingButton
 import com.zaknis.courthub.ui.component.LoadingState
+import com.zaknis.courthub.ui.component.warnaIsian
 
 @Composable
 fun MemberFormScreen(
@@ -170,12 +172,13 @@ private fun PosisiDropdown(
             value = if (value.isEmpty()) "" else labelPosisi(value),
             onValueChange = {},
             readOnly = true,
-            label = { Text(stringResource(R.string.anggota_posisi_opsional)) },
+            label = { LabelIsian(stringResource(R.string.anggota_posisi_opsional)) },
             isError = error != null,
             supportingText = error?.let { { Text(it) } },
             enabled = enabled,
             singleLine = true,
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
+            colors = warnaIsian(),
             modifier = Modifier
                 .fillMaxWidth()
                 .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable, enabled),
